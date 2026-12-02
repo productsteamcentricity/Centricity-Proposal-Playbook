@@ -42,7 +42,7 @@ TASK-060, TASK-061 and TASK-074 notes) take effect when the record that adds the
 1. **Search first.** Before adding a task, search this file for the KNOWN_ISSUES ID, REQ ID or key words.
    If the owner repeats a request, update the existing task (add the new date and source to its
    evidence line). Never open a second task for the same work.
-2. **New task = next free number.** Next free on 26-Nov-2026: **TASK-092** (TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026). Numbers are never reused,
+2. **New task = next free number.** Next free on 2-Dec-2026: **TASK-094** (TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026). Numbers are never reused,
    renumbered or recycled, even when a task is dropped (mark it SUPERSEDED and say by what).
 3. **Every task records:** title (imperative), workstream (EX, NB, OPS, GOV), status, priority, owner
    chat, depends on, blocked by, acceptance criteria, evidence or next step, related REQ / KNOWN_ISSUES /
@@ -224,6 +224,8 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-089 | Owner requests of 26-Nov-2026: the OneDigital logo size in the deck; "Indicative return range" labels; footnotes (post-expense and pre-tax; debt ranges from category YTM as on a date); `DATA_DATES.debtYtm` | EX | VERIFIED COMPLETE (PR #78, f5c09cd, 28-Nov-2026) | P1 | EX-02 | R |
 | TASK-090 | D116 and D117 data: 539 band changes (515 in `var IRR`, 24 in MASTER) and the removal of 9 matured target-maturity funds | OPS | VERIFIED COMPLETE (PR #76, eb5fce6, 26-Nov-2026) | P1 | OPS-02 | R |
 | TASK-091 | Tools: A) the monthly debt YTM band tool (D117); B) the absolute since-inception return under one year (D116 point 4), with an EX label piece | NB/OPS | PLANNED (A and B separate; after TASK-090 and TASK-089) | P2 | OPS-02 | R |
+| TASK-092 | Owner requests 5 to 7 of 2-Dec-2026: the genuine "Together Forward" OneDigital logo, logos readable on white backgrounds, the "Invictus" preset removed (D119; closes C68) | EX | IN PROGRESS | P1 | EX-02 | R |
+| TASK-093 | Owner requests 1 to 4 of 2-Dec-2026: lock-ins and exit loads against the Reckoner, returns found only on one-pagers (PIPE), debt PMS/AIF ranges, the international funds of the owner's list | OPS/EX | PLANNED (list and contract v1 reviewed, GO WITH CONDITIONS; part waits for the owner's answers; after TASK-092) | P1 | OPS-02 | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).

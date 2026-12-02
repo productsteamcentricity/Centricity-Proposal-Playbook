@@ -18,6 +18,15 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-02 - D119 and the claim for TASK-092 (logos); TASK-093 registered; C97, C98 (docs only)
+
+### Changed
+- `docs/DECISIONS.md`: D119 (the owner's logo requests of 2-Dec-2026).
+- `docs/project-control/ACTIVE_CHANGE_REGISTER.md`: the claim for TASK-092 (EX-02).
+- `TASK_REGISTER.md`: TASK-092 and TASK-093 (the owner's data corrections of 2-Dec-2026; next TASK-094).
+- `docs/KNOWN_ISSUES.md`: C97 (the excluded-fund list and the Zerodha renames) and C98 (the "Remark" exit-load column).
+- `CHAT_REGISTRY.md`, `DECISION_LOG.md` (next D120), `INTEGRATION_AND_REGRESSION_LOG.md` (row #79), `docs/project-control/README.md`.
+
 ## 2026-11-28 - Release record of PR #78 (TASK-089: logo, labels, notes); D118 update; C95, C96 (docs only)
 
 ### Changed
