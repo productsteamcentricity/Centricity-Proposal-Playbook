@@ -105,6 +105,13 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   hybrids out), its 11 exclusions (each still a MASTER record, else it fails with the remedy), and the matched set = the
   class set minus them. `H.debtYtmNote` with and without a debt fund and with an empty date. The Excel and deck notes on
   synthetic proposals; `stampLogo`'s "contain" placement for no aspect, a wide and a tall mark; the pure `logoAlphaBox`.
+- `logo_ink.test.js` (50 checks, added 2-Dec-2026 with TASK-092, D119). It loads the page in a vm with a recording PptxGenJS
+  and a small canvas made of pixel arrays. The presets (OneDigital only, trimmed, sharp enough for the Thank You box). Each kind
+  of logo on both grounds: white, black, gold, several tones, badges with lettering and with cut-out letters, a soft shadow, an
+  opaque card, an SVG, an unreadable file. The plate. `imageGround`. The header after a switch. The whole deck, a single-tab file
+  and a deck without the image sibling: one logo per slide in the right ink, clear of the divider line; every image measured
+  under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
+  `pickedLogo` on to the page need the browser check (section 3, row 12).
 
 CI runs `npm ci` and then the tests on every PR. Add a `<name>.test.js` file beside them for any new
 library function or parser rule.
@@ -190,19 +197,19 @@ Run with the `/verify-dashboard` skill (or the `qa-verifier` agent) against `nod
 | 4 | Allocate 100% | Status "✓ 100.00% allocated — downloads ready"; Section 4 "✓ Ready to export" |
 | 5 | Regular/Direct | Returns change, IRR band does not; switching back restores |
 | 6 | Excel | `Centricity_Investment_Proposal.xlsx`, 13 sheets: Investment Proposal, Rationale, Equity MF, Hybrid MF, Debt MF, PMS, AIF, Listed Direct Equity, Other, Equity Analytics, Debt Analytics, AMC & Liquidity, Overlap Matrix; corpus in B2 |
-| 7 | PowerPoint | 23 slides for the 4-fund selection above (25 before PR #26: the Fund Performance buckets now share slides, D82); logo on every slide; a page number on every native slide; `window.__PPTX_LAYOUT.warnings` empty after the export; switching the logo to Invictus stamps Invictus on every slide |
+| 7 | PowerPoint | 23 slides for the 4-fund selection above (25 before PR #26: the Fund Performance buckets now share slides, D82); logo on every slide; a page number on every native slide; `window.__PPTX_LAYOUT.warnings` empty after the export; switching the logo to OneDigital stamps it on every slide; the logo is white on the black bands and black on the cover, the dividers and Thank You, where no line runs through it (TASK-092) |
 | 8 | Allocation Sheet | Download → Clear All → upload restores the same funds and % ("Loaded 4 instrument(s) — 100.00% allocated") |
 | 9 | Live Output tabs | All 9 render; "⬇ Download slide" works per tab (Performance Sheet = 2 slides since PR #26, 4 before; others 1) |
 | 10 | Credit rating | Debt Analytics doughnut sums to 100%, colours fixed per bucket (`H.CREDIT_COLORS`), same colours in the PPT |
 | 11 | MF Monitor upload | Section 7 card accepts the current monitor: "Updated N schemes · as on …" (session only); since the C19 change it may add "· N rows not merged" (the Sep-2026 Monitor gives 19 in the bake) and must never add "· N rows on unrecognised sheets" |
-| 12 | Logo and notes (TASK-089, D118) | Each logo in the switcher (Centricity, Invictus, OneDigital, an upload) shows its mark "contain" in 200 x 40 px, clear of the switcher's links at 1440 and 1280 px, with no stale mark after switching; in the deck the mark fills its box width or height without stretching. Section 4, the Live Output Investment Proposal tab, Excel sheet 1 and the deck Investment Option slides carry "Indicative returns are post-expense and pre-tax."; with a debt mutual fund in the proposal also the debt-YTM note with `DATA_DATES.debtYtm` |
+| 12 | Logo and notes (TASK-089, D118) | Each logo in the switcher (Centricity, OneDigital, an upload) shows its mark "contain" in 200 x 40 px, clear of the switcher's links at 1440 and 1280 px, with no stale mark after switching; in the deck the mark fills its box width or height without stretching and can be read on every slide. Try uploads too (D119): a black one-tone mark, a mark with a colour, a badge with thin lettering, a JPEG. Section 4, the Live Output Investment Proposal tab, Excel sheet 1 and the deck Investment Option slides carry "Indicative returns are post-expense and pre-tax."; with a debt mutual fund in the proposal also the debt-YTM note with `DATA_DATES.debtYtm` |
 
 ### How to drive exports without downloading files (in-page JavaScript)
 
 - **Excel:** temporarily replace `XLSX.writeFile` with a function that records `wb.SheetNames`, click
   "⬇ Excel Proposal", restore.
 - **PowerPoint:** subclass `window.PptxGenJS` so `addSlide` counts slides (and wraps
-  `slide.addImage` to detect the logo at x 11.21 / y 0.22, or 8.47 / 4.33 on the closing slide) and
+  `slide.addImage` to detect the logo at x 11.21 / y 0.22, x 10.10 / y 0.22 on the cover and dividers, or 8.47 / 4.33 on the closing slide) and
   `writeFile` records instead of saving; click "⬇ PowerPoint"; restore. Do not use
   `write('base64')` — it stalls on a hidden page.
 - **PowerPoint layout (after a change to the export, D82):** after any export,

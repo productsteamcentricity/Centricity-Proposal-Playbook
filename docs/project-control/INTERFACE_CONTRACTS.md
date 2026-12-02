@@ -140,14 +140,14 @@ PMS/AIF schemes), so "every key in MASTER" is not an invariant for them.
 | `PMS_BENCHMARK_PERF`, `PMS_BM_FOR_SUB` (~L3057, ~L3060) | `{index: {r1m..r5y, si}}`; `{sub_category: [index]}` | `pmsBenchmarkPerfFor` (~L3069) -> screen ~L7934, Excel ~L4099, deck ~L5200 | Values unchanged since 20-May-2026 while the tools refresh `PMS_PERFORMANCE.benchmarks` instead (C41, DEC-OPEN-27). |
 | `MF_BM_FOR_SUB`, `MF_BM_PREFERRED` (~L3076, ~L3128) | `{sub_category: Monitor sheet}`; `{sub_category: [preferred index names]}` | `mfBenchmarkPerfFor` | - |
 | `RISK_MATRIX_BENCH_SD` (~L5536) | `{index: SD}` percent points (4) | **no reader** | stale (C10, TASK-053) |
-| `CENTRICITY_LOGO` (~L1229), `LOGO_PRESETS` (~L1231) | data-URI PNG; `{Invictus, OneDigital}` | `loadLogoData` (after `__SELECTED_LOGO`), logo switcher; since TASK-089 `trimLogo` trims the picked logo's transparent margins and sets `window.__SELECTED_LOGO` (the trimmed mark) and `window.__SELECTED_LOGO_ASPECT` (its aspect), which `stampLogo` uses to place it "contain" in its box | - |
+| `CENTRICITY_LOGO` (~L1229), `LOGO_PRESETS` (~L1231) | data-URI PNG; `{OneDigital}` (one white picture; the black one is made at run time, TASK-092) | `loadLogoData` (after `__SELECTED_LOGO`), logo switcher; since TASK-089 `trimLogo` trims the picked logo's transparent margins and sets `window.__SELECTED_LOGO` (the trimmed mark) and `window.__SELECTED_LOGO_ASPECT` (its aspect), which `stampLogo` uses to place it "contain" in its box; since TASK-092 also `window.__SELECTED_LOGO_VIEW` (`{ for, src, aspect, onDark, onLight }`, each ink `{ src, plate }`, null until measured) | - |
 | `BONDS`, `PMS_HOLDINGS` (~L1438-1439) | `{}` | none | dead, kept for parity (C12) |
 
 **(c) Sibling blocks**
 
 | Block (file:line) | Shape | Scale | Size | Writers | Applied by |
 |---|---|---|---|---|---|
-| `EXTRA_SLIDES` (`Centricity_ExtraSlides.js:2`) | `{marketDivider, portfolioDivider, annexureDivider, market:[6], thankyou, disclaimer}` data URIs, every image 2001x1125 | - | 6 keys | `update_market_slides` (`market`), `update_closing_slides` (`disclaimer`, `thankyou`) | read by `buildDeck` (~L4652) |
+| `EXTRA_SLIDES` (`Centricity_ExtraSlides.js:2`) | `{marketDivider, portfolioDivider, annexureDivider, market:[6], thankyou, disclaimer}` data URIs, every image 2001x1125 | - | 6 keys | `update_market_slides` (`market`), `update_closing_slides` (`disclaimer`, `thankyou`) | read by `buildDeck` (~L4652); since TASK-092 the ground under the logo box of every image is measured (`imageGround`), so an image must carry no logo and may be white or black there |
 | `PMS_AIF_TERMS` (`Centricity_PMS_AIF_Terms.js:6`) | `{scheme: [exit_load text, irr_low, irr_high]}` | IRR decimals | 73 | none (hand edit) | read by `parsePMSHoldings` for new PMS/AIF rows only |
 | `var NEW_GIFT` (`Centricity_June_Refresh.js:8`) | MASTER-shaped records, `product_class` "GIFT City" | MASTER scale; house band 0.10-0.12 | 60 (24-Nov-2026, PR #72) | `add_reckoner_funds`; hand edit | `:9` replaces every GIFT City row at load |
 | `var EQ` (`Centricity_June_Refresh.js:12`) | EQUITY_ANALYTICS-shaped | percent | 12 (10 identical to the block, 2 sibling-only) | `merge_pms_aif_analytics` (shared keys) | `:13` assigns into EQUITY_ANALYTICS at every load |
@@ -296,7 +296,8 @@ baseline exposed only the four functions.
 | `_ds` | read-only test hook | design-system objects (section 7) | `pptx_layout.test.js:43` |
 
 Inputs the exports read: `DATA_DATES`, `RATIONALE`, `RISK_MATRIX`, `EXTRA_SLIDES`, `__SELECTED_LOGO`
-(fallback `CENTRICITY_LOGO`), `benchmarksFor`, `mfBenchmarkPerfFor`, `pmsBenchmarkPerfFor` and the `H`
+(fallback `CENTRICITY_LOGO`), `__SELECTED_LOGO_VIEW` (used only if its `src` is `__SELECTED_LOGO` and it holds both inks),
+`__SELECTED_LOGO_ASPECT`, the page functions `trimLogo` and `imageGround`, `benchmarksFor`, `mfBenchmarkPerfFor`, `pmsBenchmarkPerfFor` and the `H`
 members `aggEquityScoped`, `aggDebtScoped`, `aggAMC`, `aggLiquidity`, `computeOverlap`,
 `eligibleOverlapFunds`, `isExpectedReturn`, `riskFlagged`, `netAllocation`, `tenureFor`, `orderSelected`,
 `rollupReturns`, `effectiveReturn`, `buildOverlapPng`, `sortFundsByTaxonomy`, `defaultStrategy`, `acIdx`.
@@ -326,7 +327,7 @@ empty MASTER). `bake_month` runs none.
 |---|---|---|---|
 | `applyPmsPerformance()` | defined ~L2975, run ~L3054: for PMS/AIF records, alias (pinned or `null`) else fuzzy match (3 or more shared tokens); copies non-null perf fields onto the record and sets `_pms_source` | page at load; captured by `bake_month` into the baseline; `H.isExpectedReturn` reads `_pms_source` | a change alters both the page and the next bake (section 8) |
 | `linkIdcwToGrowth()` | defined ~L1462, run ~L1474: aliases IDCW analytics keys to their `(G)` name when missing | page at load; adds 0 today: every IDCW key's `(G)` name already exists (28 equity and 3 hybrid are identical baked copies; the 3 debt `(G)` entries hold their own data) | as above |
-| UI -> helper globals | `__SELECTED_LOGO`, `__EQ_EXCLUDE`, `__DB_EXCLUDE` set by `App` (~L9131-9133) | `loadLogoData`, scoped aggregator defaults | rename all producers and consumers together |
+| UI -> helper globals | `__SELECTED_LOGO`, `__SELECTED_LOGO_ASPECT`, `__SELECTED_LOGO_VIEW` (all from `pickedLogo`), `__EQ_EXCLUDE`, `__DB_EXCLUDE` set by `App` (~L9131-9133) | `loadLogoData`, scoped aggregator defaults | rename all producers and consumers together |
 | Upload status | rail handlers treat `{ok, message}` / `{ok:false, error}` and then call `onDataChanged`, which slices `window.MASTER` back into React state | every REFRESH parser | a parser must keep the `ok` / `message` / `error` keys |
 | Share link `#p=` | `base64url(JSON {c: corpus, u: unit, r: riskProfile, s: [{n: fund name, p: pct, st?: strategy}]})`; the encoder `buildUrl` (~L7306, `btoa` ~L7318) is dead code inside the unrendered `SharePanel_REMOVED` (~L7298; listed as dead code in `ARCHITECTURE_AND_DEPENDENCY_MAP.md` section 5.5), so the page creates no new links today (Correction 2-Nov-2026); only the decoder `loadFromHash` (~L8894, called ~L9100) is live; names resolved through `H.resolveFundName` | anyone opening a link | **links already sent must keep decoding**: never rename or drop a key; add keys only as optional |
 | Allocation sheet | download: sheet "Allocation", headers `Asset Class, Product Class, Instrument Name, % Total, Amount (Cr.)` plus a TOTAL row; upload: tolerant header match, names via `H.resolveFundName` (~L6604-6660) | owner round-trip | keep the headers readable by the upload |
@@ -455,7 +456,7 @@ measurement".
 |---|---|
 | `DS` (~L4290) | `W 13.333`, `H 7.5` (LAYOUT_WIDE, inches); content edges `X 0.25`, `R 13.083`, `CW = R - X`; `TOP 1.08` (first content y below the header band and gold strip); `FOOT 7.34` (bottom of the footer zone; gold rule at 7.40); `STAMP_H 0.26`, `GAP 0.14`, `LINE 1.2` (line height = 1.2 x font size), `STAMP_W 3.7`, `PNUM_W 0.45`, `TITLE_W 11.0`; type scale `pt {title 22, titleMin 16, h2 13, note 8.5, stamp 10, pnum 9}`; `CELL_M [0.04, 0.07, 0.04, 0.07]` inches; `BORDER` 0.5 pt BFBFBF |
 | `TXT` (~L4310) | `width(s, pt, bold)` in inches from one fixed Cambria advance-width table (unknown characters err wide); `lines(s, w, pt, bold)` greedy word wrap with `SLACK 0.97`, memoised; `longestWord`. Font-independent, so Node tests and the browser agree |
-| `applyMaster(slide, title, logoData)` (~L4369) | header band, gold strip, title upper-cased and shrunk a point at a time (not below 16) to fit `TITLE_W`, logo on every slide, gold footer rule, slide number |
+| `applyMaster(slide, title, logoData)` (~L4369) | header band, gold strip, title upper-cased and shrunk a point at a time (not below 16) to fit `TITLE_W`, logo on every slide (white ink on the band; `logoData` is the object of `loadLogoData`, `{ aspect, onDark, onLight }`, since TASK-092), gold footer rule, slide number |
 | `footerBlock(notes, stamp)` / `drawFooter(slide, fb)` (~L4389-4412) | notes wrap to the width left of the stamp and grow upward from the footer line; the "as on" stamp sits bottom right; returns `bottom`, the lowest y content may reach |
 | `contentSlide(title, notes, stamp)` (~L4663, inside `buildDeck`) | the only sanctioned way to start a native content slide; returns `{s, bottom}` |
 | `columnWidths(cols, rows, width)` (~L4468) | `cols = [{wrap, min, prefer}]`; returns widths, or `null` when the columns cannot fit at their minimum |
