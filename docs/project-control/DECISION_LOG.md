@@ -1459,8 +1459,8 @@ Status: ANSWERED.
 
 ## 2.1 Load-bearing approved decisions a Moderator must know
 
-`docs/DECISIONS.md` holds D1-D118 (never reused). Statuses there: Open D2, D58; D43 "Active (premise reopened)";
-Superseded D4, D5, D41, D45, D69. Next free: **D119**. The one-line summaries below are pointers; read the entry
+`docs/DECISIONS.md` holds D1-D119 (never reused). Statuses there: Open D2, D58; D43 "Active (premise reopened)";
+Superseded D4, D5, D41, D45, D69. Next free: **D120**. The one-line summaries below are pointers; read the entry
 before acting on it.
 
 | D | Title (short) | Status in DECISIONS.md | Why it matters now |
@@ -1573,3 +1573,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 26-Nov-2026 | D116 (band corrections, matured removals, absolute since-inception) and D117 (debt MF ranges from the category average YTM) recorded; D115 points 1 and 3 superseded. | MOD-03 |
 | 26-Nov-2026 | D118 recorded (the logo, the "Indicative Return Range" labels, the return-basis and debt notes; TASK-089). | MOD-03 |
 | 28-Nov-2026 | D118 updated: the owner kept the note "Indicative returns are post-expense and pre-tax." with no debt carve-out; TASK-089 merged (PR #78). | MOD-03 |
+| 2-Dec-2026 | D119 recorded (the OneDigital logo, readable logos on white, the Invictus preset removed; TASK-092). The answers on the debt PMS/AIF ranges, the international ranges and the other data corrections (TASK-093) are awaited. | MOD-03 |

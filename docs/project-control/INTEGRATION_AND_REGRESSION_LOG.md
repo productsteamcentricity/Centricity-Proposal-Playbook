@@ -137,9 +137,9 @@ Previous baselines: `f5c2431` (PR #29 merge, 30-Oct-2026, S7; the baseline named
 
 ---
 
-## 4. Per-PR integration table (#1-#78)
+## 4. Per-PR integration table (#1-#79)
 
-Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #78 on 18-28-Nov-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 78 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
+Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #79 on 18-Nov to 2-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 79 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
 check was SUCCESS and its `publish` job SKIPPED by design (publish runs only on `main`); every one of the 30
 post-merge push runs on `main` had `verify` = success and `publish` = success (VERIFIED job by job with
 `gh run view`; recounted from all 124 jobs on 2-Nov-2026). All merges
@@ -231,6 +231,7 @@ written down at the time.
 | #76 | 26-Nov-2026 | `eb5fce6` / 45847410705 | data/2026-11-task090-debt-bands | OPS | OPS-02 | TASK-090 debt bands (539) and 9 matured removals (D116, D117) | 7 files: site/index.html, the IRR sibling, docs | PR run success | 7 of 7 = site/ (MOD-03) | site S18; High risk; Gate B GO WITH CONDITIONS; the owner's yes before the merge |
 | #77 | 27-Nov-2026 | `b77a244` / 45948315903 | docs/mod-03-release-pr76-d118-20261126 | GOV | MOD-03 | Release record of PR #76; D118; claim of TASK-089 | 10 files, docs only | success | 7 of 7 | site stays S18 |
 | #78 | 28-Nov-2026 | `f5c09cd` / 46068326666 | fix/labels-logo-footnotes | EX | EX-02 | TASK-089: logo fix, "Indicative Return Range" labels, return-basis and debt notes, DATA_DATES.debtYtm (D118) | 13 files: site/index.html (code, CSS, one DATA_DATES key), a new test, docs | PR run 45950931283 success | 7 of 7 = site/ (MOD-03) | site S19; High risk; Gate B GO WITH CONDITIONS (met); the owner's wording answer and yes before the merge |
+| #79 | 28-Nov-2026 | `cde7a1c` / 46071491979 | docs/mod-03-release-pr78-20261128 | GOV | MOD-03 | Release record of PR #78; D118 update; C95, C96 | 15 files, docs only | success | 7 of 7 | site stays S19 |
 
 ### 4.1 Totals (VERIFIED)
 

@@ -10,7 +10,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 - **IDs.** D1–D59 are inherited from the outgoing owner's working notes, numbered as in the handover
   archaeology pass. D60–D69 were taken during the transfer (16-Oct-2026); D70 onward come from the
   tool fixes that followed it, except that D84 onward are owner decisions taken in chat (D84 to D86, D92 and D93
-  sit under the "Risk matrix" heading, D87, D88, D97 and D107 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D118 under "Data model &
+  sit under the "Risk matrix" heading, D87, D88, D97 and D107 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 under "Data model &
   taxonomy"). IDs are never reused.
 - **Status.** `Active` = in force. `Superseded` = replaced (the entry says by what). `Open` = not
   decided yet, or the agreed action is not done.
@@ -152,6 +152,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D116 | 24-Nov-2026 | 191 band corrections approved (most later superseded for debt MF by D117); the var IRR copy edited directly; 9 matured target-maturity funds removed; a fund under one year shows its ABSOLUTE since-inception return, not a blank (replaces D115 point 3) (owner) | Data | Active |
 | D117 | 26-Nov-2026 | Debt MF indicative ranges from the category average YTM: October = the owner's file; from November the MF Monitor mean rounded to the nearest 0.25% (half-up) then +-0.25%, footnote dated to the portfolio month-end; Medium to Long Duration -> Long Term, Gilt 10Y -> Government Securities; CRISIL-IBX FS index funds 7.00-7.50%; index/target-maturity funds within 3 months of maturity -> Overnight (owner) | Data | Active |
 | D118 | 26-Nov-2026 | Logo fix by measurement for all logos; "Indicative Return Range" labels; the note "Indicative returns are post-expense and pre-tax."; a debt note dated by DATA_DATES.debtYtm for the D117 YTM-banded set (H.isDebtMutualFund); the invisible Thank You logo a separate item (owner) | Data | Active |
+| D119 | 2-Dec-2026 | The OneDigital logo is the genuine Centricity mark with "Together Forward"; every logo is drawn in black on white surfaces and in white on dark ones; the "Invictus" preset is removed (owner) | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1386,6 +1387,24 @@ and the entry says so. "—" means no date is recorded.
 - **Update 28-Nov-2026 (owner):** asked whether the debt mutual fund ranges (category YTM, gross of TER) need an exception in
   point 3, the owner kept the wording exactly: "Indicative returns are post-expense and pre-tax." No carve-out; the debt
   note of point 5 stays beside it. The owner said "Yes, publish" after the sample deck; TASK-089 merged as PR #78 (`f5c09cd`).
+
+#### D119 - The OneDigital logo, logos that can be read on every surface, and the Invictus preset removed (TASK-092)
+`Active` - 2-Dec-2026 (chat with MOD-03) - **owner decision**
+- **Context:** the OneDigital and Invictus presets were drawn imitations (a globe symbol and a serif face). Every preset is
+  white, so no logo could be read on the five white slides of a full deck (cover, three dividers, Thank You; C68).
+- **Decision:** the owner asked (2-Dec-2026): "Update the logo for One-digital on the platform. Its is the centricity's logo
+  with Together Forward written below it rather than Invictus Private Wealth"; "change the color of all the logos on white
+  background to black for visibility and clarity"; "Remove the Invictus Logo from the platform as well".
+- **How (MOD-03, shown to the owner; the owner can still change them):**
+  1. The artwork is the desk's own master file, not redrawn. The surface decides the ink, from one picture.
+  2. A logo with real colours or a second tone is never recoloured; it gets a plain plate only where most of it would be lost.
+  3. On the cover and the dividers the logo moves 1.11 in to the left, off the vertical line of the artwork.
+  4. "Remove the Invictus logo" means the "Invictus" preset. The default Centricity logo, which carries the line "Invictus
+     Private Wealth", and the "(Invictus)" tags in bond names stay unless the owner says otherwise.
+- **Rationale:** the owner's request; a logo nobody can see is worth nothing to the client.
+- **Consequences:** supersedes D118 point 4 (dark variants from the desk are no longer needed). The change is High risk: the
+  owner sees sample decks of both presets before the merge.
+- **Source:** the owner's chat message of 2-Dec-2026 (MOD-03).
 
 ### Analytics & credit
 
