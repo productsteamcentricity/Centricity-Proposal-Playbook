@@ -705,9 +705,10 @@ Three cards. The changes they make are **session-only**.
   tables show published figures only.
 
 **Fund performance tables** (3-Dec-2026, TASK-093, D114): the Performance Sheet, Excel sheets 3-8 and the deck's Fund Performance slides
-- They show published figures only. A range mid-point (`H.isExpectedReturn`) is a dash there. Bonds and fixed deposits still show theirs (`PERF_KEEP_NAME` is empty since group B). Northern Arc Money Market Alpha Fund shows its own after-fee returns (Class A3, as on 30-Sep-2026) as plain figures; Sundaram F.I.R.S.T. shows a `track` record.
-- A record may carry `track`: returns that must not enter the rupee totals, because they are in US dollars, belong to another fund or
-  strategy, are before fees or are not confirmed as after fees. 11 records carry one (group B added JioBlackRock Advantage World, Aditya Birla Emerging Market, Edelweiss Greater China Fund, Sundaram F.I.R.S.T. and Neo Yield Enhancer). `applyPmsPerformance` skips a record with `track`, so the vendor file does not change it; a proposal still uses the range mid-point (Neo's 1Y: 9.50%*). Only these tables show them, without "*", with a label beside the name
+- They show published figures only. A range mid-point (`H.isExpectedReturn`) is a dash there. Bonds and fixed deposits still show theirs (`PERF_KEEP_NAME` is empty since group B). Northern Arc Money Market Alpha Fund shows its own after-fee returns (Class A3, as on 30-Sep-2026) as plain figures.
+- Neo Yield Enhancer (before fees), Sundaram F.I.R.S.T. (Moderate variant) and Inquant Debt Plus (both not confirmed as after fees) show their own printed returns as on 31-Oct-2026 as plain figures with a label (`ret_note`), in the proposal and its totals too (the owner, 3-Dec-2026). When one is held, one sentence says so (`H.returnFeesNote`): under Section 4 and the Live Output proposal, under Excel sheet 1, and on the deck's Fund Performance slides that hold it. It never names a `track` record.
+- A record may carry `track`: returns that must not enter the rupee totals, because they are in US dollars or belong to another fund or
+  strategy. 8 records carry one (group B added JioBlackRock Advantage World, Aditya Birla Emerging Market and Edelweiss Greater China Fund; Inquant left). `applyPmsPerformance` skips a record with `track` or `ret_note`, so the vendor file does not change it; a proposal uses the range mid-point for a `track` record. Only these tables show them, without "*", with a label beside the name
   (`ret_note`: whose record, currency, as-on date). The "Portfolio Weighted" row leaves them out, and a note says so under that
   table or on that slide.
 - Section 4, the Live Output "Investment Proposal" tab, Excel sheet 1 and the Investment Option slides are unchanged: the recorded
@@ -750,8 +751,8 @@ Three cards. The changes they make are **session-only**.
 - eq% = Σ pct over asset_class ∈ {Equity, Global, Global Funds}, with a ±0.005 tolerance.
 
 **Liquidity**, checked in this order:
-1. Overrides by exact name, word and note together (`LIQ_OVERRIDE`): 50 funds whose terms are printed in a source (3-Dec-2026, TASK-093; 27 in group A,
-   group B adds 23, among them GIFT City funds, four SIFs and Inquant; before: Carnelian Bharat Amritkaal and Vedartha).
+1. Overrides by exact name, word and note together (`LIQ_OVERRIDE`): 51 funds whose terms are printed in a source (3-Dec-2026, TASK-093; 27 in group A,
+   group B adds 24, among them GIFT City funds, four SIFs and Inquant; before: Carnelian Bharat Amritkaal and Vedartha).
 2. ELSS → Close Ended, 3-year lock-in.
 3. A sub-category containing "Solution" → Close Ended, 5-year lock-in.
 4. Otherwise `LIQUIDITY_MAP[product_class]` (all SIFs: Open Ended, "Redemption as per the scheme's terms"; four have their printed redemption days in `LIQ_OVERRIDE`).

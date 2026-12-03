@@ -215,8 +215,8 @@ line, never off the file name.
     MASTER AIF funds that would lose their row (the deck no longer carries them), re-run with
     `--accept-missing <that many>` only after the owner has read the names (October 2026: 3, D105).
     `node tools/merge_aif_performance.js "$M/Monthly Investment Reckoner - <Month Year>.pptx"`
-    - **15a. Hand-kept records (no tool; 3-Dec-2026, TASK-093).** Re-read the 11 `track` records (slides 74 Neo, 76 Sundaram, 103 JioBlackRock, 104 Aditya Birla of the November 2026 deck are the new ones; Edelweiss Greater China Fund: October Offshore deck, slide 65),
-      the two desk exit loads, Northern Arc's plain returns (slide 79), the four hand-kept lists (`BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`), the minimums and the Select cards
+    - **15a. Hand-kept records (no tool; 3-Dec-2026, TASK-093).** Re-read the 8 `track` records (slides 103 JioBlackRock and 104 Aditya Birla of the November 2026 deck are the new ones; Edelweiss Greater China Fund: October Offshore deck, slide 65),
+      the two desk exit loads, the own printed returns with a dated label (74 Neo, 76 Sundaram, 97 Inquant, 79 Northern Arc), the four hand-kept lists (`BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`), the minimums and the Select cards
       against the new deck (`docs/OPERATING_MANUAL.md`, "Hand-kept fund terms and records"). Step 15 also refreshes the index rows
       under the PMS and AIF tables, which clients see under `DATA_DATES.pms`.
 16. **PMS/AIF look-through** (only when the file is supplied). Record the `look-through as on` line

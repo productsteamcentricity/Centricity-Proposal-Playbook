@@ -419,14 +419,14 @@ of the fund itself", never that no return is published: the performance tables m
 
 **Hand-kept fund terms and records** (3-Dec-2026, TASK-093 groups A and B). No tool refreshes these stores. Re-read them every month (monthly
 process, step 15a), and write them only through `tools/lib/blocklib.js` or a reviewed edit:
-- **`track` and `ret_note` on a record** (11: Inquant Debt Plus Fund, ICICI Prudential PIPE Fund, Motilal Oswal Alternative Investment
+- **`track` and `ret_note` on a record** (8: ICICI Prudential PIPE Fund, Motilal Oswal Alternative Investment
   (Inbound), Alchemy India Long Term Fund (Inbound), DSP Global Equity Fund (Outbound), Abans Multi Asset Fund, and since group B JioBlackRock Advantage World,
-  Aditya Birla Emerging Market, Edelweiss Greater China Fund, Sundaram F.I.R.S.T. and Neo Yield Enhancer). Use `track` when a
-  document prints returns that must not enter the rupee totals: a US dollar record, another strategy's or a master fund's record,
-  or one not confirmed as after fees. The label must say whose record it is, the currency and the as-on date. Never put such a
+  Aditya Birla Emerging Market and Edelweiss Greater China Fund). Use `track` when a
+  document prints returns that must not enter the rupee totals: a US dollar record, another strategy's or a master fund's record. The label must say whose record it is, the currency and the as-on date. Never put such a
   figure in `r1y`, `si` and so on, and never fill both. **A GIFT City record is stored twice** (`NEW_GIFT` and MASTER); an Offshore
-  record only in `var OFFSHORE`. `applyPmsPerformance` skips a record that has `track`, so the vendor file cannot bring an older basis back (Neo Yield Enhancer). Northern Arc is not a `track` record: its own after-fee returns stand as plain figures.
-- **`LIQ_OVERRIDE`** (50 funds): the word and its note go together, and each needs a printed source. The word moves the Portfolio
+  record only in `var OFFSHORE`. `applyPmsPerformance` skips a record that has `track` or `ret_note`, so the vendor file cannot bring an older basis back.
+- **Own printed returns with a label** (the owner, 3-Dec-2026): Neo Yield Enhancer (before fees), Sundaram F.I.R.S.T. (Moderate variant) and Inquant Debt Plus (both not confirmed as after fees), and Northern Arc (after fees): plain figures from the one-pager with a dated `ret_note`, no `track`. They stand in the proposal and count in every total. The words "before fees" or "not confirmed as after fees" in `ret_note` drive the sentence under the tables (`H.feeLabel`, `H.returnFeesNote`): keep them exactly. **A `ret_note` stops the vendor file for that fund, so a person must refresh its figures and date each Reckoner month;** deleting the label hands the fund back to the vendor file.
+- **`LIQ_OVERRIDE`** (51 funds): the word and its note go together, and each needs a printed source. The word moves the Portfolio
   Liquidity percentages that clients see, also when an old proposal is opened again.
 - **`window.PMS_EXIT_LOAD_DESK`** (2 PMS): it wins over the vendor text for good, so a later real change of the load stays hidden until
   someone re-reads the Reckoner.
