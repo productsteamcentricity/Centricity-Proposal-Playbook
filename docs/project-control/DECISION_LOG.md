@@ -527,7 +527,7 @@ new task if the answer is yes. Related: REQ-PPT-127.
 - **Maintenance.** (b) Ongoing content upkeep (INFERRED).
 - **Risks and reversibility.** Reversible.
 - **Documented recommendation (not a decision).** No recommendation documented.
-- **Record the answer as.** A new `Dnn`; if yes, a new requirement (REQ-096 or later) and a task.
+- **Record the answer as.** A new `Dnn`; if yes, a new requirement (the next free REQ ID) and a task.
 
 ### DEC-OPEN-24 What "full testing" of the new build means
 
@@ -1574,3 +1574,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 26-Nov-2026 | D118 recorded (the logo, the "Indicative Return Range" labels, the return-basis and debt notes; TASK-089). | MOD-03 |
 | 28-Nov-2026 | D118 updated: the owner kept the note "Indicative returns are post-expense and pre-tax." with no debt carve-out; TASK-089 merged (PR #78). | MOD-03 |
 | 2-Dec-2026 | D119 recorded (the OneDigital logo, readable logos on white, the Invictus preset removed; TASK-092). The answers on the debt PMS/AIF ranges, the international ranges and the other data corrections (TASK-093) are awaited. | MOD-03 |
+| 3-Dec-2026 | D119 updated: the owner published the logos and kept the default Centricity logo as it is; TASK-092 merged (PR #81). The nine recommendations on the data corrections are still open. | MOD-03 |

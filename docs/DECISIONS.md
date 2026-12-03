@@ -1405,6 +1405,9 @@ and the entry says so. "—" means no date is recorded.
 - **Consequences:** supersedes D118 point 4 (dark variants from the desk are no longer needed). The change is High risk: the
   owner sees sample decks of both presets before the merge.
 - **Source:** the owner's chat message of 2-Dec-2026 (MOD-03).
+- **Update 3-Dec-2026 (owner):** asked whether to publish with "Invictus Private Wealth" kept on the default logo or to make
+  "Together Forward" the default, the owner answered "Yes, publish" (the first choice), with the final sample decks of both
+  presets at hand. TASK-092 merged as PR #81 (`1e01a66`).
 
 ### Analytics & credit
 
