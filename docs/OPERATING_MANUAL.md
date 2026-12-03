@@ -874,14 +874,26 @@ The bake prints the refresh-only rows it did not merge, a `WARN` for each expect
 missing or empty, and a `CHECK` of MASTER funds on no sheet, and it fails on any fund row on a sheet
 in neither list. What to do with each: `tools/README.md` §6.
 
-(Added 18-Nov-2026, TASK-067; owner decisions D94 and D103.) **The young-fund rule runs inside the bake,
+(Added 3-Dec-2026, TASK-091B; D116 point 4 and D123.) **Since-inception figures: yearly or absolute.** The MF monitors give a *yearly*
+rate for every fund, also after two weeks; the SIF monitor gives the *absolute* return for every fund, also after two years. The page shows
+an absolute figure with "#" and one note below the table, and leaves it out of the Portfolio Weighted since-inception return.
+- `si_abs` beside `si` says which one it is: `true` = absolute, `false` = yearly. Without it: MF, ETF and Direct plans are yearly, SIF is
+  absolute, PMS and AIF are absolute below one year on `DATA_DATES.pms`. One reader: `H.isAbsoluteSi` (for a `track` record pass `H.perfRow(fund)`).
+- MF and ETF under one year: the bake stores (1 + rate)^(days/365) - 1, marked. SIF from one year on: `parseSif` stores
+  (1 + absolute)^(365/days) - 1, `si_abs: false`. Both need the **real NAV date**: a wrong date gives wrong published figures, so the dates
+  are required and tested against the file's own funds.
+- `si` and `si_abs` are always written in the same step. Never set one alone.
+- A Direct figure brings its own mark and launch date (`H.toDirect`); some Direct plans are older than their Regular plan.
+- **Trap: an upload in Section 7** has no reliable NAV date for the MF files, so funds under one year show "—" since inception for that session.
+- **Trap: a rollback.** See `docs/DEPLOYMENT.md`, "Rollback": the code that labels the figures must not be removed while the data hold marks.
+
+(Added 18-Nov-2026, TASK-067; owner decision D94.) **The young-fund rule runs inside the bake,
 not in the page.** After the Regular merge, `bake_month.js` applies `tools/lib/fund_life.js` to every
 MF record (`Mutual Fund`, `Mutual Funds`, `ETF`, `Index Fund`) that this Monitor refreshed:
 - a return for a period longer than the fund's life is set to null. A period's start is the NAV date
   minus N calendar months, the day clamped to the month end (`mtd`: the last day of the previous
   month); the field is cleared when the inception is after that start, kept when it equals it;
-- a fund younger than one year (inception after the NAV date minus 12 months) loses its `si` only
-  when it is beyond ±300% (3.0 as a decimal, D103); every other young-fund `si` stays.
+- `si` is not touched by this rule (until 3-Dec-2026 a young fund lost it beyond ±300%, D103; see above).
 
 Why it is needed: the Monitor itself leaves such cells blank, but the parser's non-null merge (D81)
 never clears a stored value, so a Regular plan renamed from its older Direct plan kept the Direct
@@ -895,15 +907,14 @@ field is deleted, so Direct mode shows the Regular value (`H.toDirect`). On the 
 rule for all of them); any other cleared field shows "-", and the fund performance tables show "-" for it. A cleared period value that
 the Monitor itself published (the merge changed it) is listed under `WARN period values this Monitor
 published and the rule cleared`: the Monitor's inception and its own figure disagree, so ask the owner. Fund life is measured to the monitors'
-**real NAV dates**: `--nav-date` (Regular) and `--nav-date-direct` (Direct), both defaulting to the
-as-on date and limited to 7 days from it (D91, D99; October 2026: 2026-11-02 and 2026-10-30).
+**real NAV dates**: `--nav-date` (Regular) and `--nav-date-direct` (Direct), both required
+and limited to 7 days from the as-on date (D91, D99; October 2026: 2026-11-02 and 2026-10-30).
 `rebuild_directperf.js` requires `--nav-date`. New gates fail the bake on a refreshed MF record with a
 missing or non-ISO inception, or an inception after the NAV date, that carries a return (without a
 return it is a WARN: the August 2026 monitors list funds before their allotment), a Direct key
 whose rows disagree on inception, and any return beyond ±300% left on a refreshed MF record or in
-DIRECT_PERF. **Trap:** the page's Section 7 uploader does not apply this rule, and SIF, PMS and AIF
-young funds keep their `si` (KNOWN_ISSUES C51): an upload in the browser can bring the cleared values
-back until the next bake.
+DIRECT_PERF. **Trap:** the page's Section 7 uploader does not apply this rule to the period returns
+(KNOWN_ISSUES C51): an upload in the browser can bring the cleared values back until the next bake.
 
 The full monthly order, as run for Aug-2026. **`rename_schemes.js` comes first** — see the next
 section for why. Every step is dry-run by default; read the gates before adding `--apply`.
@@ -1106,8 +1117,13 @@ into `Centricity_SIF_Refresh.js`'s `var SIF` block the same way the MF Monitor i
 `MASTER`:
 
 ```bash
-node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --apply # --as-on added 16-Oct-2026
+node tools/merge_sif_monitor.js "<SIF monitor, Regular plans>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30 --apply
 ```
+
+(3-Dec-2026, TASK-091B, D123.) `--nav-date` is required: from one year after launch the since-inception figure becomes a yearly rate on that
+date. Use the Regular file only (the desk also sends a Direct file with the same scheme names; the tool stops on it), and the NAV date, not the day
+the file was made. A blank launch date in the file never overwrites a stored one. An upload uses the date of the picker, the file name or the
+banner in the same way; without any date every figure stays absolute ("#"). A heading with "CAGR" is refused.
 
 It runs **the sibling's own `REFRESH.parseSif`** in a `vm` sandbox — the same parser the Section 7
 card calls — so a bake and an upload of one file produce byte-identical data. There is no second

@@ -18,6 +18,26 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-03 - Since-inception returns: absolute ones marked "#" (TASK-091B, D116 point 4, D123; `data/2026-12-task091b-abs-si`)
+
+### Added
+- The fund performance tables (screen, Excel, deck) mark an absolute since-inception return with "#" and explain it in one note. It stays out of the Portfolio Weighted since-inception return. At once: 30 SIF, 4 PMS and AIF figures and 2 labelled records; mutual funds and ETFs follow with the November bake.
+- `H.isAbsoluteSi`, `H.perfWeighted`; `tools/lib/si_basis.js`, `tools/lib/page_guard.js`, `tools/data/si_checks.json`; `tools/test/absolute_si.test.js` (132 checks); four lines in `verify_page.js`; the column `si_abs` in Master Data.
+
+### Changed
+- `bake_month.js` converts the yearly rate of a fund under one year to the absolute return, and stops on a wrong NAV date, a changed heading or an implausible figure. `--nav-date` and `--nav-date-direct` are required.
+- `merge_sif_monitor.js` requires `--nav-date`, accepts only the Regular file, and gives SIFs over one year a yearly rate.
+- An MF upload in the page leaves the since-inception cell of a fund under one year empty for that session.
+- A fund under one year no longer loses its since-inception figure beyond 300% (D103); UTI BSE India Sector Leaders ETF stays blank until the desk answers (D123).
+
+### Fixed
+- The debt-fund exclusions follow a renamed fund (C97). C66 fixed in code; C51 partly.
+
+### Notes
+- No data block changes. Rollback rule: `docs/DEPLOYMENT.md`.
+
+---
+
 ## 2026-12-03 - Release record of PR #86 (TASK-093 group B); C115 to C120; claim of TASK-091B (docs only)
 
 ### Changed

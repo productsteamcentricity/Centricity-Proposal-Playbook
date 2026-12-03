@@ -57,7 +57,12 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    **A dry run that exits 1 failed a gate: stop and read the gates.** Exit 2 is a usage or input
    error (unknown flag, bad `--as-on`, missing value, duplicate input, a missing source or `--html` path
    in every tool). Exit 0 still needs a full read.
-   `merge_sif_monitor.js` requires `--as-on`. PMS-alias, Reckoner and AIF pins live only in
+   `bake_month.js` requires `--nav-date` and `--nav-date-direct`, and `merge_sif_monitor.js` requires `--as-on` and `--nav-date`
+   (the real NAV date of each file: they set the since-inception figures, D116 and D123). The SIF step takes **the Regular file
+   only**: `node tools/merge_sif_monitor.js "<M>/<SIF monitor, Regular plans>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30`.
+   When the sheet shows two dates, take the NAV date (November 2026: 30-Nov, not 1-Dec). A since-inception figure that the bake
+   refuses is never guessed: ask, record the answer in `tools/data/si_checks.json`; any change to that file makes the refresh High risk.
+   PMS-alias, Reckoner and AIF pins live only in
    `tools/data/pins.json`; the PMS/AIF look-through pins are still the `PIN` map in
    `merge_pms_aif_analytics.js` (D75); the FoF look-through pins are `H.FOF_UNDERLYING` in the page code
    (D111). All are keyed by MASTER name: a rename of a FoF pin's key or target (`rename_schemes.js`) needs a pin update by

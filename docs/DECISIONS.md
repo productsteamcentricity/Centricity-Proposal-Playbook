@@ -10,7 +10,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 - **IDs.** D1–D59 are inherited from the outgoing owner's working notes, numbered as in the handover
   archaeology pass. D60–D69 were taken during the transfer (16-Oct-2026); D70 onward come from the
   tool fixes that followed it, except that D84 onward are owner decisions taken in chat (D84 to D86, D92 and D93
-  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119, D121 and D122 under "Data model &
+  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 and D121 to D123 under "Data model &
   taxonomy"). IDs are never reused.
 - **Status.** `Active` = in force. `Superseded` = replaced (the entry says by what). `Open` = not
   decided yet, or the agreed action is not done.
@@ -136,7 +136,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D100 | 18-Nov-2026 | October analytics as on 31-Oct-2026 replace the 30-Sep analytics (owner) | Data | Active |
 | D101 | 18-Nov-2026 | Answers for the October Reckoner run and the four labels: Karma kept, three products added, C4, C5, C6, C38 settled (owner; DEC-OPEN-11, DEC-OPEN-36 c and part of d) | Reckoner | Active |
 | D102 | 18-Nov-2026 | October Reckoner run: 2 Select drops, keep list confirmed, ranges for Aionios, Sundaram SISOP and Equinova Edge, Mosaic Series I badge removed, PMS performance as on 30-Sep-2026 (owner; DEC-OPEN-36) | Reckoner | Active |
-| D103 | 18-Nov-2026 | A fund younger than one year loses its since-inception figure only beyond +-300% (owner; refines D94) | Data | Active |
+| D103 | 18-Nov-2026 | A fund younger than one year loses its since-inception figure only beyond +-300% (owner; refines D94) | Data | Superseded by D116 point 4 (built in TASK-091B) |
 | D104 | 18-Nov-2026 | Further desk facts for the October Reckoner run: Karma's 30-Sep factsheet, Equinova exit load 1% for 1 year, Alchemy Leaders row is 30-Sep, three AIFs are Cat II/III not GIFT City (owner) | Reckoner | Active |
 | D105 | 18-Nov-2026 | The October Reckoner run as approved ("Approve all"): label "30th September 2026", the blanks (one expected figure per fund), APMI-derived figures, 5 PMS name links, the three-AIF override, Phillip Growth, Mosaic II exit load, SageOne from the deck; Karma WB AUM and Neo net figures pending (owner; answers DEC-OPEN-04) | Reckoner | Active |
 | D106 | 19-Nov-2026 | October MF cycle: five funds added by hand (classes as proposed), no expected range yet for them and Lakshya Overnight, the ICICI exit-load text, the JioBlackRock "*" figures, two unusual since-inception figures kept (owner) | Data | Active |
@@ -156,6 +156,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D120 | 3-Dec-2026 | One named Moderator per project, short-lived workers, the cheapest model that does the job, one review round in proportion to risk, usage modes, a compact history updated twice a month, early succession, a transfer package on request: `docs/project-control/OPERATING_SYSTEM.md` (owner) | Process | Active |
 | D121 | 3-Dec-2026 | The owner's answers on TASK-093: PR #83 published (liquidity words, Reckoner index rows, labelled records, two notes, category texts); debt PMS/AIF ranges = one-pager expected YTM less the fixed management fee, a single figure rounded to 0.5 into a 0.5-wide range; international ranges in rupees; Neo Yield Enhancer October returns; SIFs Open Ended; Canara Robeco from the Direct monitor; the Reckoner one-pager of every fund read each month (owner); updated the same evening: own one-pager returns count in the totals, with a label; group B approved | Data | Active; group A published in PR #83 and group B in PR #86 (3-Dec-2026) |
 | D122 | 3-Dec-2026 | Every month the returns of the PMS that are not in the Investment Reckoner are looked up on the APMI website, at the data month-end, with APMI shown as the source (owner) | Data | Active |
+| D123 | 3-Dec-2026 | How D116 point 4 is built: "#" marks an absolute since-inception return; a SIF over one year shows a yearly rate on its NAV date; UTI BSE India Sector Leaders ETF stays blank until the desk answers (Moderator, with the owner's go-ahead to publish when every check passes) | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1444,6 +1445,20 @@ and the entry says so. "—" means no date is recorded.
 - **Today:** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha (31-Oct figures live since D108). The page does not name APMI beside them yet; that comes with the next data change.
 - **Consequences:** a step in `MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill, to come with the release record of PR #86 (both files are in that PR).
 - **Source:** the owner's chat messages of 3-Dec-2026 (MOD-04).
+
+#### D123 - "#" for an absolute since-inception return; a yearly rate for a SIF over one year; one fund stays blank
+`Active` - 3-Dec-2026 (MOD-04) - **Moderator decision** under D116 point 4; the owner agreed to publish when every check and the final review pass
+- **Context:** D116 point 4: a fund under one year shows its absolute return since inception, marked as absolute. The MF monitors give a yearly rate for every fund; the SIF monitor gives an absolute return for every fund, also for SIFs over one year.
+- **Decision:**
+  1. "#" after the figure marks an absolute since-inception return, with the note "# Since-inception return is absolute (total return since launch), not a yearly rate." under the fund performance tables on screen, in Excel and in the deck. A "#" figure is left out of the Portfolio Weighted since-inception return (it cannot be averaged with yearly rates).
+  2. Mutual funds and ETFs under one year: absolute = (1 + yearly rate)^(days since launch / 365) - 1, on the monitor's real NAV date. The yearly rate that the monitor printed is not shown.
+  3. SIFs: under one year the monitor's own absolute figure, marked "#". From one year on: yearly rate = (1 + absolute)^(365 / days) - 1 on the NAV date, not marked.
+  4. PMS and AIF: the sources already print absolute figures under one year. They are marked by the age of the fund on `DATA_DATES.pms`. A `track` record carries its own mark.
+  5. A figure that does not fit the fund's other returns stops the bake. The answer is recorded in `tools/data/si_checks.json` and never guessed. **UTI BSE India Sector Leaders ETF** (Regular and Direct) stays blank until the desk answers: the November monitor gives 55.88% since 15-Sep-2026, an index fund on the same index 9.49%.
+- **Rationale:** a yearly rate from a few weeks is a projection and misleads (KNOWN_ISSUES C20, C43, C66); a total return for more than a year beside yearly rates misleads too.
+- **Alternatives / supersedes:** a blank under one year (D115 point 3) and the +-300% bound (D103): replaced.
+- **Consequences:** TASK-091B. The data follow with the November bake and the November SIF run; until then mutual funds keep the October figures, and only SIF, PMS and AIF figures carry "#".
+- **Source:** D116; the Moderator's message of 3-Dec-2026 (MOD-04); the pre-check of TASK-091B.
 
 ### Analytics & credit
 

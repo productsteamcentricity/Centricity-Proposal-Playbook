@@ -93,7 +93,7 @@ Portfolio Review Portal"), and a re-issue sometimes reaches only one of them: ch
 | 7 | `Listed Direct Equity_<date>.xlsx` (returns: the 3M…5Y returns file, with ISINs) | Monthly | desk/vendor | `merge_direct_equity_returns.js` | Top | 34 columns: `BRetSimplebse_<ddMonyyyy>_3M` … `_5Y_CAGR`, `CD_ISIN No`, and close/prev date and price per tenor. About 8,400–8,650 rows. |
 | 8 | `Expense Ratio_<Month>.xlsx` | Monthly | desk/vendor | `merge_expense_exitload.js --expense` | Top | `Scheme Name`, `Ratio`, `Direct Plan Ratio`, `Base Expratio`, `Direct Plan Base Expratio`. |
 | 9 | `Exit Load_<Month>.xlsx` | Monthly | desk/vendor | `merge_expense_exitload.js --exitload` | Top | `Scheme Name` and `Remark` (prose). Since Sep-2026 also a numeric `Exit Load` column. |
-| 10 | `SIF Monitor_<date>.xlsx` | Monthly | desk/vendor | `merge_sif_monitor.js` | Top | One sheet with about 30 scheme rows. Returns columns plus `Category`, `Asset Type` (`Equity`/`Hybrid`), `Class Name`, `Sub Category`, `Remark`. |
+| 10 | `SIF Monitor_<date>.xlsx` (the Regular file) | Monthly | desk/vendor | `merge_sif_monitor.js` | Top | One sheet with about 30 scheme rows. Returns columns plus `Category`, `Asset Type` (`Equity`/`Hybrid`), `Class Name`, `Sub Category`, `Remark`. |
 | 11 | `Fund Manager Data_<date>.xlsx` | Monthly | desk/vendor | `merge_fund_managers.js` (after the bake) | Top | `Scheme Name`, `Inception Date`, `Fund Manager`, `From Date`, `To Date`, with interleaved `Scheme Name: …` group rows. About 13,600 rows. |
 | 12 | `Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx` | Monthly | **made in-house** (no producer now, B8; from the October cycle the inputs come from the MF dashboard, D86, D92, D93: the tool that turns its data pack into this layout, TASK-022, is not built) | `merge_risk_matrix.js` | Top | Sheets `Risk Ratios & 3Y Rolling` and `Data Flags`. A1 reads `RISK RATIOS & 3Y ROLLING RETURNS - ALL MUTUAL FUNDS (AS ON …)`. Header row 4: `Fund Name`, `CMV`, `Wt %`, `Beta`, `SD (Ann.)`, `Alpha` …, `3Y Rolling`. |
 | 13 | `Monthly Outlook Pagers_<ship month>.pptx` | Monthly | desk | PowerPoint render, then `update_market_slides.js` | Top | 5–6 slides titled `EQUITY UPDATE`, `DEBT UPDATE`, `COMMODITY UPDATE`, `OVERALL MARKET UPDATE`. |
@@ -323,7 +323,12 @@ exceptions are noted under their files:
   file has one). `merge_sif_monitor.js` requires `--as-on` (since 19-Oct-2026; missing → exit 2) and
   fails a gate unless the date the parser stamps equals it. `Inception Date` is read as the true
   calendar day (`isoDayLite`; KNOWN_ISSUES A6).
-- **Size:** 29 schemes in Aug and 30 in Sep (16 Equity, 14 Hybrid).
+- **Regular and Direct (Nov-2026):** the desk sends two files, `SIF Monitor_(30-November-26) - Regular.xlsx` and `SIF_Direct_30 Nov 2026.xlsx`.
+  **Only the Regular file is used.** The Direct file names the same schemes with "Direct Plan"; `merge_sif_monitor.js` stops on it (exit 1, nothing written).
+- **Since inception** is the absolute return since launch for every scheme (heading "Absolute"). From one year after launch the parser turns it into a
+  yearly rate on the NAV date (D123); `--nav-date YYYY-MM-DD` is required. When a sheet shows two dates, take the NAV date: November 2026 has
+  30-Nov-2026 as the NAV date and 1-Dec-2026 as the day of the file. October 2026: NAV date 2-Nov-2026 under the label "31st October 2026" (D99).
+- **Size:** 29 schemes in Aug, 30 in Sep (16 Equity, 14 Hybrid) and 35 in Nov (30 match a SIF record, 5 are not on the page).
 
 ### 11. Fund Manager Data
 
