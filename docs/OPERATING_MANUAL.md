@@ -538,8 +538,9 @@ dividers and Market Update slides never had one — their top-right is empty by 
 
 **The logo is measured, never stretched** (27-Nov-2026, TASK-089, D118). When a logo is picked, `trimLogo` (beside
 `LogoSwitcher`) trims its fully transparent margins once on a canvas and records the mark's aspect
-(`window.__SELECTED_LOGO_ASPECT`). An SVG keeps its own source and only its aspect is measured; an image above about 25
-megapixels is not scanned. The trimmed view is keyed by its source, so a previous logo never shows. `stampLogo` then
+(`window.__SELECTED_LOGO_ASPECT`). An SVG and an image above about 25 megapixels are not trimmed: their aspect is the
+picture's own width / height, and their ink is measured on a copy whose longer side is 1600 px; they keep their own source where
+their own ink is used, and reach the deck as a PNG where they are redrawn in the other ink (corrected 3-Dec-2026, Gate B of PR #81). The trimmed view is keyed by its source, so a previous logo never shows. `stampLogo` then
 places the mark "contain" in its box: the full width or the full height, whichever the aspect allows; right-aligned in
 `LOGO_HEADER` and `LOGO_DIVIDER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
 (a vm, no canvas) the box is used as before. Why: a logo file can carry wide transparent margins, and the whole-image
@@ -559,8 +560,9 @@ black on a light one; only one picture is stored, and the other ink is made from
   part, such as a JPEG card, never. Marks between 2:1 and 3:1 get no plate: a 3:1 limit would put Centricity's own gold on
   a black plate.
 - **The export never trusts a leftover.** `loadLogoData` uses the header's measurement (`window.__SELECTED_LOGO_VIEW`) only if it
-  was made from the picked logo and holds both inks; otherwise it measures the logo itself. An export clicked in the same
-  instant as a switch is therefore right.
+  was made from the picked logo and holds both inks; otherwise it measures the logo itself. An export clicked after a
+  switch is therefore right; only a script that exports within about 15 milliseconds of the change, before the page has taken
+  over an uploaded logo, can still carry the previous one (as before TASK-092).
 - A new preset is one white or black PNG with transparency, trimmed, about 1300 px wide, in `window.LOGO_PRESETS`. Do not add
   a second picture for the other ink.
 - The default "Centricity" logo reads "Invictus Private Wealth" and is only 446 px wide, so it is a little soft on the Thank You slide

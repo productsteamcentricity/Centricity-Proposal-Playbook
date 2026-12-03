@@ -77,6 +77,8 @@ and 7 of 7 live SHA-256).
 
 ## 3. Last verified baseline
 
+**Update 3-Dec-2026 (MOD-03): `main` = `origin/main` = `1e01a66` (PR #81, TASK-092, the logos, D119; site content S20). site/index.html sha256 4cc68ab4... (logo code and `LOGO_PRESETS`; every other data block byte-identical), Centricity_ExtraSlides.js fc355f0a... (key `portfolioDivider`); the other four siblings and robots.txt unchanged; verify_page identical to S19 (MASTER effective 7,714, 0 duplicates, 0 script errors); npm test 11 files; live 7 of 7 equal `site/`; push run 47050298649 success. Recovery: restore `backups/2026-12-02_pre-task-092/` or `git revert -m 1 1e01a66` while nothing is on top; afterwards a fix-forward PR (contract v3, field 11).**
+
 **Update 28-Nov-2026 (MOD-03): `main` = `origin/main` = `f5c09cd` (PR #78, TASK-089, the logo fix, the "Indicative Return Range" labels and the return-basis and debt notes, D118; site content S19). Code and CSS only in site/index.html (sha256 bfdddd39...) plus the new `DATA_DATES.debtYtm` "31st October 2026"; the five siblings unchanged; verify_page identical to S18 except the DATA_DATES line (MASTER effective 7,714, 0 duplicates, 0 script errors); `H.isDebtMutualFund` 488; npm test 10 files; live 7 of 7 equal `site/`; push run 46068326666 success. Recovery: `git revert -m 1 f5c09cd`.**
 
 **Update 26-Nov-2026 (MOD-03): `main` = `origin/main` = `eb5fce6` (PR #76, TASK-090, the D116/D117 debt bands and 9 matured removals; site content S18). index.html sha256 6311cfc8...; IRR sibling e55c569f...; verify_page: MASTER effective 7,714, every other line unchanged, 0 duplicates, 0 script errors; var IRR 2,056; DEBT_ANALYTICS 512; DIRECT_PERF 1,718; npm test 9 files; live 7 of 7 equal `site/`; push run 45847410705 success. Recovery: restore `backups/2026-11-26_pre-task090/` or `git revert -m 1 eb5fce6`.**
@@ -137,9 +139,9 @@ Previous baselines: `f5c2431` (PR #29 merge, 30-Oct-2026, S7; the baseline named
 
 ---
 
-## 4. Per-PR integration table (#1-#79)
+## 4. Per-PR integration table (#1-#81)
 
-Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #79 on 18-Nov to 2-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 79 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
+Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #81 on 18-Nov to 3-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 81 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
 check was SUCCESS and its `publish` job SKIPPED by design (publish runs only on `main`); every one of the 30
 post-merge push runs on `main` had `verify` = success and `publish` = success (VERIFIED job by job with
 `gh run view`; recounted from all 124 jobs on 2-Nov-2026). All merges
@@ -232,6 +234,8 @@ written down at the time.
 | #77 | 27-Nov-2026 | `b77a244` / 45948315903 | docs/mod-03-release-pr76-d118-20261126 | GOV | MOD-03 | Release record of PR #76; D118; claim of TASK-089 | 10 files, docs only | success | 7 of 7 | site stays S18 |
 | #78 | 28-Nov-2026 | `f5c09cd` / 46068326666 | fix/labels-logo-footnotes | EX | EX-02 | TASK-089: logo fix, "Indicative Return Range" labels, return-basis and debt notes, DATA_DATES.debtYtm (D118) | 13 files: site/index.html (code, CSS, one DATA_DATES key), a new test, docs | PR run 45950931283 success | 7 of 7 = site/ (MOD-03) | site S19; High risk; Gate B GO WITH CONDITIONS (met); the owner's wording answer and yes before the merge |
 | #79 | 28-Nov-2026 | `cde7a1c` / 46071491979 | docs/mod-03-release-pr78-20261128 | GOV | MOD-03 | Release record of PR #78; D118 update; C95, C96 | 15 files, docs only | success | 7 of 7 | site stays S19 |
+| #80 | 2-Dec-2026 | `10cc6c5` / 46890550415 | docs/mod-03-d119-claim-092-20261202 | GOV | MOD-03 | D119; claim of TASK-092; TASK-093 registered; C97, C98 | 9 files, docs only | success | 7 of 7 | site stays S19 |
+| #81 | 3-Dec-2026 | `1e01a66` / 47050298649 | fix/logo-ink | EX | EX-02 | TASK-092: the OneDigital logo, readable logos on every surface, the Invictus preset removed (D119) | 13 files: site/index.html, Centricity_ExtraSlides.js (one key), a new test, docs | PR run 46897864345 success | 7 of 7 = site/ (MOD-03) | site S20; High risk; Gate B GO WITH CONDITIONS, GO, GO; the owner's yes before the merge |
 
 ### 4.1 Totals (VERIFIED)
 

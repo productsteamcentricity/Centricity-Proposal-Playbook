@@ -18,6 +18,18 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-03 - Release record of PR #81 (TASK-092: logos); claim for TASK-093 group A; C99 (docs only)
+
+### Changed
+- `docs/project-control/ACTIVE_CHANGE_REGISTER.md`: TASK-092 released at the merge of PR #81 (`1e01a66`, 3-Dec-2026, after Gate B
+  and the owner's yes); the claim for TASK-093 group A (OPS-02).
+- `docs/DECISIONS.md` D119: the owner kept the default Centricity logo as it is.
+- `docs/KNOWN_ISSUES.md`: C68 closed; C99 (Direct since-inception returns beside the Regular launch date).
+- `docs/OPERATING_MANUAL.md`: two sentences on the logos corrected (SVG and very large uploads; an export at the moment of a switch).
+- `REQUIREMENTS_AND_CHANGE_REGISTER.md`: REQ-096 and REQ-097. `CLAUDE.md`: the headline notes D119.
+- `TASK_REGISTER.md`, `CHAT_REGISTRY.md`, `INTEGRATION_AND_REGRESSION_LOG.md` (baseline `1e01a66`, rows #80 and #81),
+  `DECISION_LOG.md`, `docs/project-control/README.md`, `docs/PROJECT_STATE.md`.
+
 ## 2026-12-02 - Logos: the real OneDigital mark, readable on every surface; Invictus preset removed (TASK-092, D119, REQ-096; `fix/logo-ink`)
 
 ### Changed

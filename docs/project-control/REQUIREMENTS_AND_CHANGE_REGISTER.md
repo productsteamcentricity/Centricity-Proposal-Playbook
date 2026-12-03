@@ -62,7 +62,7 @@ counts: they are dated snapshots and were not edited.
 | REQ-PPT-01..REQ-PPT-153 | 153 | 117 | 35 | 0 | 0 | 1 |
 
 REQ by workstream: GOV 58, EX 25, NB 8, OPS 4 (unchanged). The 5 REQ rows still IN PROGRESS are REQ-006,
-REQ-045, REQ-068, REQ-071 and REQ-094. All REQ-PPT items are NB. Next free IDs: **REQ-096**,
+REQ-045, REQ-068, REQ-071 and REQ-094. All REQ-PPT items are NB. Next free IDs: **REQ-098** (REQ-096 and REQ-097 were added on 3-Dec-2026 and are not in the counts above),
 **REQ-PPT-154**.
 
 ## 4. Requirements REQ-001..REQ-095
@@ -204,6 +204,8 @@ evidence column: the dated clause on each changed row is in its "Behaviour / acc
 | REQ-093 | s29 | Safety: no secrets or client data in handovers or prompts; preserve uncommitted work; nothing of uncertain ownership staged; no destructive or force operations; never invent permissions or success. | GOV | IMPLEMENTED NOT FULLY VERIFIED | Repeats REQ-018, REQ-023. (2-Nov-2026: PR #29 f5c2431 merged; 0 secret or e-mail matches; security-reviewer post-merge: 0 blockers, 5 warnings) | all package documents | standing |
 | REQ-094 | s30 | A completeness check of the package (17 items) and consistency between the master handover and supporting files. | GOV | IN PROGRESS | (2-Nov-2026: stays IN PROGRESS: it is the TASK-016 completeness and consistency check; it becomes VERIFIED COMPLETE when the TASK-016 docs PR has merged and the owner has confirmed the corrected registers at Gate E) | the package | TASK-015, TASK-016 |
 | REQ-095 | s31, final directive | The final report A-G; "commit and push the documentation safely where authorised, and provide the exact next steps. Then stop." | GOV | IMPLEMENTED NOT FULLY VERIFIED | (2-Nov-2026: PR #29 f5c2431 merged; commit-and-push half verified by PR #29; final report exists only in chat) | git, MOD-01's final report | TASK-015 |
+| REQ-096 | owner, chat of 2-Dec-2026, items 5 to 7 | The OneDigital logo is the Centricity mark with "Together Forward"; logos on a white background are black; the Invictus logo is removed. | EX | VERIFIED COMPLETE | (3-Dec-2026: PR #81 `1e01a66`; the owner kept the default logo as it is) | D119; `docs/update-log/2026-12-02_task-092-logos.md` | TASK-092 |
+| REQ-097 | owner, chat of 2-Dec-2026, items 1 to 4 | Correct the lock-ins of all funds against the Reckoner (Neo Yield Enhancer: 3 months, 1.00% exit load within it); show returns that stand only on a one-pager (ICICI Prudential PIPE); check the ranges of all debt PMS and AIFs; add the missing international funds with their rupee ranges. | OPS | IN PROGRESS | (3-Dec-2026: group A claimed; the ranges and several labels wait for the owner) | contract v2.1 (local) | TASK-093 |
 
 ### 4.6 Relationships between requirements
 
@@ -215,7 +217,7 @@ evidence column: the dated clause on each changed row is in its "Behaviour / acc
 | REQ-093 | Repeats REQ-018 and REQ-023. |
 | REQ-089 | Lists `docs/project-control/PROJECT_STATE.md`; resolved by keeping `docs/PROJECT_STATE.md` as the single state file and linking to it. |
 | REQ-057 | Parent of REQ-PPT-01..153. |
-| Inherited request (20-May-2026, from the outgoing owner's side, per the export's audit log): bond 3Y/5Y "past performance" should be "the average of the expected pre tax irr range" | Not given a REQ ID on 28-Oct-2026. Tracked as DEC-OPEN-09, TASK-027, KNOWN_ISSUES C37. If the owner confirms it, record it as REQ-096. |
+| Inherited request (20-May-2026, from the outgoing owner's side, per the export's audit log): bond 3Y/5Y "past performance" should be "the average of the expected pre tax irr range" | Not given a REQ ID on 28-Oct-2026. Tracked as DEC-OPEN-09, TASK-027, KNOWN_ISSUES C37. If the owner confirms it, record it under the next free REQ ID. |
 
 ## 5. PowerPoint specification items REQ-PPT-01..REQ-PPT-153
 
@@ -509,7 +511,7 @@ When the owner gives a new requirement, request or file (MODERATOR_BOOTSTRAP_PRO
    KNOWN_ISSUES ID and key words. If the owner is repeating or refining an existing requirement, update that
    row: add the new date and source to the Src or Date / source cell, adjust the wording if the owner changed
    it, and keep the ID. Never create a second ID for the same request.
-2. **New requirement = next free ID.** `REQ-096` onward (`REQ-PPT-154` onward only for items of the
+2. **New requirement = next free ID.** `REQ-098` onward (`REQ-PPT-154` onward only for items of the
    PowerPoint specification family). IDs are never reused or renumbered.
 3. **Record:** the owner's words (short, close to the original; no client names, investor data or personal
    data), the date and time (UTC), the source (chat ID and message), the workstream (EX, NB, OPS, GOV), the
