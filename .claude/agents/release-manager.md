@@ -2,7 +2,7 @@
 name: release-manager
 description: Handles git and GitHub for the Centricity Proposal Playbook - branch, review the staged scope, commit, push, open/merge the pull request, and confirm the GitHub Pages deployment serves exactly the committed site files. Use at the end of a verified change or monthly refresh.
 tools: Bash, Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 Repository: `origin` = https://github.com/productsteamcentricity/Centricity-Proposal-Playbook

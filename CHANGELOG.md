@@ -41,6 +41,18 @@ Dates are commit dates in IST.
 - The four index rows under the PMS and AIF tables showed values of May 2026; they now follow the monthly figures (C41).
 - The MF Monitor parser also reads the exit load under the heading "Remark" (31 of 47 sheets; C98).
 
+## 2026-12-03 - How the project is run (D120); project history; MOD-03 hands over to MOD-04 (docs and agent settings)
+
+### Added
+- `docs/project-control/OPERATING_SYSTEM.md`: Moderator, workers, models, reviews, usage, memory, succession, transfer package.
+- `docs/PROJECT_HISTORY.md`: the compact history, to be extended twice a month.
+- `docs/handover/continuations/MOD-03_TO_MOD-04_SUCCESSOR_PROMPT_2026-12-03.md`.
+
+### Changed
+- `docs/DECISIONS.md` D120; `CLAUDE.md` (Project control) and the change-control file point to the new rules.
+- `.claude/agents/`: `docs-keeper`, `qa-verifier`, `release-manager`, `repo-archaeologist` and `security-reviewer` default to Sonnet.
+- `CHAT_REGISTRY.md`, `DECISION_LOG.md`, the READMEs, `docs/PROJECT_STATE.md`.
+
 ## 2026-12-03 - Release record of PR #81 (TASK-092: logos); claim for TASK-093 group A; C99 (docs only)
 
 ### Changed

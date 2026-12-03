@@ -53,7 +53,8 @@ Registry names, in the format `[CHAT-ID] | [WORKSTREAM] | [RESPONSIBILITY] | [ST
 ```text
 MOD-01 | Project-Wide | Master Project Moderator                    | RETIRED
 MOD-02 | Project-Wide | Master Project Moderator                    | RETIRED
-MOD-03 | Project-Wide | Master Project Moderator                    | ACTIVE
+MOD-03 | Project-Wide | Master Project Moderator                    | RETIRED
+MOD-04 | Project-Wide | Master Project Moderator (Meridian, M4)     | ACTIVE
 ARC-01 | Project-Wide | Codebase Integrity & Integration Guardian   | ACTIVE
 NB-01  | NB - New build     | P1 tool risks A1, A3, A4 (TASK-003)         | COMPLETED (archived)
 NB-02  | NB - New build     | Five P3 tool and UI follow-ups (TASK-011)   | COMPLETED (archived)
@@ -63,14 +64,15 @@ EX-01  | Playbook EX - Existing dashboard | Full browser acceptance (TASK-064) |
 OPS-01 | Playbook OPS - Monthly data operations | October 2026 update, run A (Reckoner) and read-only preparation of run B | SUPERSEDED
 OPS-02 | Playbook OPS - Monthly data operations | October 2026 update (Reckoner run and funds run)          | ACTIVE
 NB-04  | NB - New build     | Young-fund rule in the MF bake (TASK-067, D94, D103) | COMPLETED
-EX-02  | Playbook EX - Existing dashboard | Look-through code fixes C72, C74 (bundle 2 of D110); C73 later | ACTIVE
+EX-02  | Playbook EX - Existing dashboard | Look-through code fixes C72, C74 (bundle 2 of D110); C73 later | COMPLETED
 ```
 
 | ID | Status | Session id | Title in the app | Tasks | Works in | Successor |
 |---|---|---|---|---|---|---|
 | MOD-01 | RETIRED | `local_11e29451` | Investment Proposal Dashboard architecture | none open (TASK-015 released at the merge of PR #29); 12 completed incl. TASK-015 | main checkout, `main` | MOD-02 |
 | MOD-02 | RETIRED (17-Nov-2026) | `local_cecc2f4c` | Investment Proposal Dashboard | none open; done: TASK-016, TASK-079 (the handover, PRs #37 and #38); TASK-018 (GOV-01; merged 9-Nov-2026 as PR #35) | main checkout, `main` | MOD-03 |
-| MOD-03 | ACTIVE (from 17-Nov-2026) | `local_ce891716` (another Claude account than MOD-02) | File path reference | TASK-080 (done); the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md) | main checkout, `main` | none |
+| MOD-03 | RETIRED from MOD-04's first confirmation to the owner (3-Dec-2026 or later; early succession, D120; two compactions) | `local_ce891716` (another Claude account than MOD-02) | File path reference | TASK-080 (done); the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md) | main checkout, `main` | none |
+| MOD-04 | ACTIVE from its first confirmation to the owner (3-Dec-2026 or later; until then MOD-03 stays responsible): Moderator Meridian, M4 | recorded by MOD-04 in its first record | [star] Proposal Playbook / Moderator Meridian / M4 | the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md); first PR #83 (TASK-093) | main checkout, `main` | none |
 | ARC-01 | ACTIVE | none (subagent `integration-guardian`) | none | Gate B reviews; first review 2-Nov-2026 (TASK-015, GO WITH CONDITIONS); contract pre-check of TASK-018 3-Nov-2026 (GO WITH CONDITIONS, C1-C9); DIFF REVIEW (head `28e1d4e`) and DELTA REVIEW (`29e0d32`) of the TASK-018 branch 9-Nov-2026 (GO WITH CONDITIONS) | read-only | none |
 | NB-01 | COMPLETED (archived) | `local_d2d575b3` | Fix the three P1 tool risks before the next refresh | TASK-003 | worktree `focused-wright-d50bee` | none |
 | NB-02 | COMPLETED (archived) | `local_1f914af1` | Small tool and UI follow-ups from the 19-Oct fixes | TASK-011 | worktree `adoring-boyd-7028f6` (the app reuses the folder for OPS-01 since 9-Nov-2026) | none |
@@ -80,7 +82,7 @@ EX-02  | Playbook EX - Existing dashboard | Look-through code fixes C72, C74 (bu
 | OPS-01 | SUPERSEDED (18-Nov-2026, by OPS-02: the owner chose a new chat in MOD-03's account; not running since 9-Nov-2026 21:49 UTC) | `local_ab19558f`; session ids of sub-chats are recorded shortened to 8 characters (SEC-05, DEC-OPEN-29) | OPS-01 October update: Reckoner run | TASK-020 (steps 14, 14a, 15, 17: dry runs only, stopped at gates), TASK-021 and TASK-024 (read-only preparation); no claim | worktree `adoring-boyd-7028f6` (the folder that was NB-02 worktree, reused by the app; app session branch `claude/ops-01-reckoner-a11e94` and task branch `data/2026-09-4`, both at `ddd0304`, local only, 0 commits; TASK-061 must skip it) | OPS-02 |
 | OPS-02 | ACTIVE (20-Nov-2026: the October analytics (PR #52), Reckoner (PR #54) and MF cycle (PR #57) merged; the November Market Update slides merged (PR #60); the November Reckoner run (PR #63) and the "Other Funds Analytics" hybrid refresh (PR #65, D109) merged; bundle 1 of the follow-up fixes merged (PR #68, D110); TASK-088 (PR #72) and TASK-090 (PR #76, D116/D117) merged; claim recorded for TASK-093 group A; contracts written: TASK-091A v5 (one short check at its claim) and TASK-091B v2.1 with its addendum) | `local_61c7130f` | OPS-02 October 2026 update: preparation | TASK-020 (Reckoner run), TASK-029 (labels), read-only preparation of TASK-021 and TASK-024 | worktree `.claude/worktrees/investment-proposal-dashboard-c68580` (the app reused the unused folder; app branch `claude/ops-02-october-prep-55402a`, at `91d11cd`); branch `data/2026-10-analytics` merged (PR #52); branches `data/2026-10-analytics` (PR #52) and `data/2026-09-5` (PR #54) merged | none |
 | NB-04 | COMPLETED (18-Nov-2026: PR #47 merged, `44590d4`; holds nothing) | `local_20daef41` | NB-04 Young-fund rule in the MF bake (D94) | TASK-067 (and TASK-023 through the October bake) | worktree `.claude/worktrees/competent-neumann-0880fa` (app branch `claude/competent-neumann-0880fa`, cut from `a3dce51`); task branch `feat/task-067-young-fund-rule` (merged as PR #47) | none |
-| EX-02 | ACTIVE (from 22-Nov-2026; TASK-086 (PR #70) and TASK-087 (PR #74) and TASK-089 (PR #78, D118) and TASK-092 (PR #81, D119) merged; no claim) | `local_e9d4d1cf` | EX-02 Look-through code fixes (C72, C74) | bundle 2 of D110 (C72 FoF strict matching with owner pins; C74 non-stock rows out of the equity top-20); bundle 3 (C73) later, after the arbitrage rule | its own worktree (app-created, started by MOD-03 on 22-Nov-2026 at the owner's "Approve all"); task branch `fix/lookthrough-fof-nonstock` planned | none |
+| EX-02 | COMPLETED (3-Dec-2026; from 22-Nov-2026; TASK-086 (PR #70) and TASK-087 (PR #74) and TASK-089 (PR #78, D118) and TASK-092 (PR #81, D119) merged; no claim) | `local_e9d4d1cf` | EX-02 Look-through code fixes (C72, C74) | bundle 2 of D110 (C72 FoF strict matching with owner pins; C74 non-stock rows out of the equity top-20); bundle 3 (C73) later, after the arbitrage rule | its own worktree (app-created, started by MOD-03 on 22-Nov-2026 at the owner's "Approve all"); task branch `fix/lookthrough-fof-nonstock` planned | none |
 
 Workstreams (prefixes): **EX** existing dashboard, **NB** new build, **OPS** monthly data operations,
 **GOV** governance and continuity. EX-01 and GOV-01 were started by the owner on 2-Nov-2026; OPS-01 was started by MOD-02 on 9-Nov-2026 (before that no OPS
@@ -164,7 +166,7 @@ held. MOD-02 makes no further change. The fields below are its record as of the 
 | Successor | MOD-03 (ACTIVE from 17-Nov-2026) |
 | Retirement reason | Replaced on the owner's instruction of 17-Nov-2026 after four automatic compactions; successor MOD-03. RETIRED at the merge of the TASK-080 docs PR, after MOD-03 validated the handover (continuations README section 9). |
 
-### MOD-03 | Project-Wide | Master Project Moderator | ACTIVE
+### MOD-03 | Project-Wide | Master Project Moderator | RETIRED
 
 | Field | Value |
 |---|---|
@@ -172,7 +174,7 @@ held. MOD-02 makes no further change. The fields below are its record as of the 
 | Title in the app | File path reference (set by the app, VERIFIED `get_session self`; not renamed: the owner may rename it) |
 | How it starts | Started 17-Nov-2026 14:22:10 UTC by the owner in a new chat on the main checkout (Code tab), with the successor prompt [MOD-02_TO_MOD-03_SUCCESSOR_PROMPT_2026-11-17.md](../handover/continuations/MOD-02_TO_MOD-03_SUCCESSOR_PROMPT_2026-11-17.md) and MOD-02's note of 17-Nov-2026 on top (the local file `01_PASTE_THIS_INTO_THE_NEW_CHAT.md`, version 2.1). |
 | Responsibility | As MOD-02: the primary contact of the owner; coordinates EX, NB, OPS and GOV; decomposes requirements into tasks and assigns them; grants and records file claims; keeps the registers; consults ARC-01; runs Gate D (merge = publish) and docs-only changes itself; manages the handover of sub-chats and of itself. |
-| Status | ACTIVE from the merge of the TASK-080 docs PR (17-Nov-2026), after it validated the handover ([`../update-log/2026-11-17_task-080-validation.md`](../update-log/2026-11-17_task-080-validation.md)). QUEUED from 17-Nov-2026 (defined by MOD-02) until then. Model and settings: claude-opus-5-5, effort high, permission mode auto (VERIFIED `get_session self`). |
+| Status | (3-Dec-2026: RETIRED when MOD-04 confirms, D120.) ACTIVE from the merge of the TASK-080 docs PR (17-Nov-2026), after it validated the handover ([`../update-log/2026-11-17_task-080-validation.md`](../update-log/2026-11-17_task-080-validation.md)). QUEUED from 17-Nov-2026 (defined by MOD-02) until then. Model and settings: claude-opus-5-5, effort high, permission mode auto (VERIFIED `get_session self`). |
 | Context state | 0 compactions (17-Nov-2026). |
 | Assigned tasks | TASK-080 (VERIFIED COMPLETE at the merge of its docs PR). Next: the owner's decisions in the order of DECISION_LOG section 1.2 (DEC-OPEN-35 answered 17-Nov-2026: D97; DEC-OPEN-36 next), TASK-081, the October update (who runs it, OPS-01 in the old account or OPS-02 here, is the owner's choice), then the rest of [TASK_REGISTER.md](TASK_REGISTER.md). |
 | Working directory and branch | The main checkout on `main`; it never leaves it. The ban on `git checkout`, `git switch`, `git merge` and `git pull` there applies whenever OneDrive is not running or any `.git` file is cloud-only (`CLAUDE.md` "Project control"; 17-Nov-2026: running, 0 of 988 cloud-only). |
@@ -425,7 +427,7 @@ owner decides DEC-OPEN-22. The fields below are its record as of 17-Nov-2026.
 
 1. **IDs.** `<PREFIX>-<nn>` with the prefixes MOD (Moderator), ARC (Guardian), EX, NB, OPS, GOV
    (workstream sub-chats). Unique and sequential within a prefix; never reused or renumbered, even after a
-   chat is retired or superseded. Next free on 23-Nov-2026: EX-03, NB-05, OPS-03, GOV-02, ARC-02, MOD-04
+   chat is retired or superseded. Next free on 3-Dec-2026: EX-03, NB-05, OPS-03, GOV-02, ARC-02, MOD-05
    (EX-01 and GOV-01 were allocated on 2-Nov-2026, OPS-01 on 9-Nov-2026, MOD-03 on 17-Nov-2026, OPS-02 and NB-04 on 18-Nov-2026, EX-02 on 22-Nov-2026); external labels: EXT-PR-06. A successor always gets
    a new ID (MOD-02 is not "MOD-01 continued").
 2. **One record per chat**, headed by its name line `[CHAT-ID] | [WORKSTREAM] | [RESPONSIBILITY] | [STATUS]`
@@ -467,6 +469,7 @@ owner decides DEC-OPEN-22. The fields below are its record as of 17-Nov-2026.
 |---|---|---|---|---|---|---|
 | 28-Oct-2026 | MOD-01 -> MOD-02 | Moderator replacement; successor scenario B, clean tree (no work in progress to carry) | `handover/mod-01-to-mod-02-20261028` (from `2b2a397`) | [MASTER_HANDOVER_2026-10-28_v1.md](../handover/MASTER_HANDOVER_2026-10-28_v1.md), [EXISTING_DASHBOARD_HANDOVER_2026-10-28_v1.md](../handover/EXISTING_DASHBOARD_HANDOVER_2026-10-28_v1.md), [NEW_BUILD_HANDOVER_2026-10-28_v1.md](../handover/NEW_BUILD_HANDOVER_2026-10-28_v1.md), [CODEBASE_GUARDIAN_HANDOVER_2026-10-28_v1.md](../handover/CODEBASE_GUARDIAN_HANDOVER_2026-10-28_v1.md), [MOD-01_TO_MOD-02_SUCCESSOR_PROMPT_2026-10-28.md](../handover/continuations/MOD-01_TO_MOD-02_SUCCESSOR_PROMPT_2026-10-28.md), the `docs/project-control/` registers | The owner's order (27-Oct-2026 15:25 UTC, re-issued 28-Oct-2026 05:33 UTC) | IN PROGRESS. Complete when the branch is merged (MOD-02 records the merge SHA and PR number in this row) and MOD-02 confirms the handover (TASK-016). Update 2-Nov-2026: COMPLETE. Merged as PR #29, merge `f5c2431` (30-Oct-2026 07:46:59 UTC). MOD-02 confirmed the handover after TASK-016 (record: `docs/update-log/2026-11-02_task-016-validation.md`). |
 | 17-Nov-2026 | MOD-02 -> MOD-03 | Moderator replacement; successor scenario B, clean tree (no work in progress to carry; OPS-01 holds a worktree with no commit) | `handover/mod-02-to-mod-03-20261117` (cut from `origin/main`, `b47069b` on 17-Nov-2026) | [MASTER_HANDOVER_2026-11-17_v2.md](../handover/MASTER_HANDOVER_2026-11-17_v2.md), [MOD-02_TO_MOD-03_SUCCESSOR_PROMPT_2026-11-17.md](../handover/continuations/MOD-02_TO_MOD-03_SUCCESSOR_PROMPT_2026-11-17.md), the `docs/project-control/` registers | The owner order (handover master prompt pasted 17-Nov-2026 06:27 UTC) and four automatic compactions of MOD-02 (2-Nov-2026 11:22 and 19:14 UTC, 9-Nov-2026 07:36 UTC, 17-Nov-2026 06:28 UTC) | IN PROGRESS. Complete when the branch is merged (MOD-03 records the merge SHA and PR number in this row) and MOD-03 has validated and confirmed the handover. |
+| 3-Dec-2026 | MOD-03 -> MOD-04 | Moderator replacement at a natural break (D120); clean tree; PR #83 open with OPS-02 | none (docs PR of D120) | [MOD-03_TO_MOD-04_SUCCESSOR_PROMPT_2026-12-03.md](../handover/continuations/MOD-03_TO_MOD-04_SUCCESSOR_PROMPT_2026-12-03.md) | context of about 660,000 tokens | MOD-04 ACTIVE |
 
 Notes:
 - A first attempt started on 27-Oct-2026 15:25 UTC stopped at 15:31 UTC; nothing was committed.

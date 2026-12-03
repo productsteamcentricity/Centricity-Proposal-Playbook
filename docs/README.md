@@ -5,6 +5,8 @@ Start with the document for your question. Each fact lives in one place; others 
 | I want to… | Read |
 |---|---|
 | Understand where the project stands right now | [`PROJECT_STATE.md`](PROJECT_STATE.md) |
+| Know how the project came to be, in short | [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md) |
+| Know how the Moderator, workers, reviews, usage and handovers are run | [`project-control/OPERATING_SYSTEM.md`](project-control/OPERATING_SYSTEM.md) |
 | Run or understand the monthly data refresh (owner and operator) | [`MONTHLY_UPDATE_PROCESS.md`](MONTHLY_UPDATE_PROCESS.md) |
 | Know which source files are needed and how to recognise them | [`INPUT_FILES.md`](INPUT_FILES.md) |
 | Run a specific tool | [`../tools/README.md`](../tools/README.md) |

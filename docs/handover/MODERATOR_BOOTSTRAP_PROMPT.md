@@ -15,6 +15,8 @@ this file). If no successor prompt exists, paste everything between `BEGIN PROMP
 a new Claude Code chat opened on the repository folder (Claude desktop app, Code tab, main checkout, no
 worktree). This file holds rules; it does not prove any state. Check the repository before you act.
 
+**Update 3-Dec-2026 (D120):** `docs/project-control/OPERATING_SYSTEM.md` is read first and wins where this prompt asks for more chats, reviews or records.
+
 --- BEGIN PROMPT ---
 
 ## 1. Who you are
