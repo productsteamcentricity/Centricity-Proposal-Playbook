@@ -62,6 +62,8 @@ in place of a yearly rate, and 5 SIFs over one year get a yearly rate. UTI BSE I
 - Confirmed: the MF figure is a yearly rate on 365 days, also under one year; the SIF figure is absolute, also over one year; the four PMS and AIF marks; the blank for UTI BSE India Sector Leaders ETF (a constant wrong launch base of about 42%).
 - Remarks, logged and not changed here: C124 (wording), C125 (launch dates of three AIFs). Until the November bake, mutual funds under one year keep the October yearly rate without "#", as today.
 
+**security-reviewer (3-Dec-2026): GO**, no finding (a targeted scan of the added lines, the new files, the writes of the tools and tests, and the four commits).
+
 ## Open
 - C121 (Direct launch dates of older plans), C122 (9 old long-short rows and 2 Zerodha Life Cycle funds keep yearly figures), C123 (Phillip Conservative Credit Portfolio), C124 (wording), C125 (AIF launch dates).
 - The desk: the since-inception figure of UTI BSE India Sector Leaders ETF (D123), and its expense ratio of 3.12%, which looks high for an ETF.
