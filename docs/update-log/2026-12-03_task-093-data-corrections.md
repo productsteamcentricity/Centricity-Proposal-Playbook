@@ -3,7 +3,7 @@
 **Run:** 3-Dec-2026, branch `data/2026-12-task093-corrections` from `origin/main` `f66fe36` (PR #82; `site/` as on `1e01a66`). Operator: Claude Code, chat
 OPS-02 (workstream OPS), Moderator MOD-03. **Request:** REQ-097 (the owner, 2-Dec-2026). **Decisions used:** D112, D113, D114 point 2.
 **Risk:** High (client-facing figures and texts; a change outside the monthly tools). Contract v2 with v2.1; the claim: `docs/project-control/ACTIVE_CHANGE_REGISTER.md`.
-Pre-check and delta check (Guardian, financial, adversarial): GO WITH CONDITIONS, all met before the claim. **Not merged until Gate B and the owner's yes.**
+Pre-check and delta check (Guardian, financial, adversarial): GO WITH CONDITIONS, all met before the claim. **Merged 3-Dec-2026 as PR #83 (`6c3e3a5`) after Gate B and the owner's yes; live 7 of 7 equal `site/`.**
 
 ## Sources
 

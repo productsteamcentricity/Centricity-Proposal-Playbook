@@ -126,7 +126,7 @@ are open. Next free: DEC-OPEN-37.
 | DEC-OPEN-24 | What "full testing" of the new build means | owner | TASK-034 | before DEC-OPEN-14 | MOD-01 advice of 21-Oct |
 | DEC-OPEN-25 | One Moderator for both projects, or one each | owner | CHAT_REGISTRY | - | yes (one per project) |
 | DEC-OPEN-26 | Request the outgoing owner's chat export | owner | TASK-073 | time-sensitive | no |
-| DEC-OPEN-27 | Source of the PMS/AIF benchmark rows | owner (+ desk) | TASK-065 | - | no |
+| DEC-OPEN-27 | Source of the PMS/AIF benchmark rows | owner (+ desk) | TASK-065 | ANSWERED 3-Dec-2026 (D121) | n/a (answered) |
 | DEC-OPEN-28 | Which dashboard "the portfolio dashboard" meant | owner | - | - | not applicable (a question) |
 | DEC-OPEN-29 | Public-repository hygiene: old-repository locators, staff identities | owner (+ compliance) | TASK-075 | after DEC-OPEN-13 | yes (a) |
 | DEC-OPEN-30 | Which Sortino formula the Portfolio Matrix uses from October | owner (+ desk, DESK-16) | TASK-022 | ANSWERED 9-Nov-2026 (D92) | n/a (answered) |
@@ -597,6 +597,8 @@ depends on the outgoing owner's availability. Unblocks: TASK-073. Related: REQ-0
 
 Decider: owner (+ desk). Raised: 28-Oct-2026 handover fact sheets (new KNOWN_ISSUES C41). Unblocks: TASK-065.
 Related: C41.
+
+**ANSWERED 3-Dec-2026 (D121): option (a), the monthly Reckoner is the source; published in PR #83 (C41 and TASK-065 closed).**
 
 - **The problem.** PMS and AIF tables show benchmark rows (for example NIFTY 50 TRI) on screen, in Excel and in the
   deck. They read a fixed block in the page (`window.PMS_BENCHMARK_PERF`) that no tool updates; it last changed on
@@ -1576,3 +1578,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 2-Dec-2026 | D119 recorded (the OneDigital logo, readable logos on white, the Invictus preset removed; TASK-092). The answers on the debt PMS/AIF ranges, the international ranges and the other data corrections (TASK-093) are awaited. | MOD-03 |
 | 3-Dec-2026 | D119 updated: the owner published the logos and kept the default Centricity logo as it is; TASK-092 merged (PR #81). The nine recommendations on the data corrections are still open. | MOD-03 |
 | 3-Dec-2026 | D120 recorded (how the project is run: OPERATING_SYSTEM.md). | MOD-03 |
+| 3-Dec-2026 | D121 recorded (the owner's answers on TASK-093); DEC-OPEN-27 answered; TASK-093 group A merged (PR #83). | MOD-04 |

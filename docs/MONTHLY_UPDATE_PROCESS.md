@@ -89,6 +89,8 @@ not ask the desk for them.
 **When the monthly Reckoner is released (the "Reckoner cycle"; the deck is titled one month ahead of
 its data)**
 
+The Investment Reckoner is the main source of the monthly update (D121): read the one-pager of every fund, not only the tables, and suggest useful improvements to the owner.
+
 | # | File | What it updates |
 |---|---|---|
 | 14 | `PMS_Scheme_Performance_<Month Year>.xlsx` | PMS returns |

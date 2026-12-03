@@ -18,7 +18,21 @@ Dates are commit dates in IST.
 
 ---
 
-## 2026-12-03 - Lock-ins, exit loads, one-pager returns and index rows (TASK-093 group A, REQ-097; `data/2026-12-task093-corrections`)
+## 2026-12-03 - Release record of PR #83 (TASK-093 group A); D121; C102 to C107 (docs only)
+
+### Changed
+- `docs/project-control/ACTIVE_CHANGE_REGISTER.md`: TASK-093 group A released at the merge of PR #83 (`6c3e3a5`, 3-Dec-2026, after Gate B and the owner's yes);
+  the claim for group B (OPS-03).
+- `docs/DECISIONS.md` D121: the owner's answers on TASK-093 (ranges, notes, liquidity words, records, the Reckoner one-pager rule). DEC-OPEN-27 answered;
+  TASK-065 closed.
+- `docs/KNOWN_ISSUES.md`: C41 and C98 closed; C102 to C107 added.
+- `docs/MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill: one line, the Reckoner is the main source and every one-pager is read.
+- Registers: TASK_REGISTER, CHAT_REGISTRY (MOD-04 session, MOD-03 retired, OPS-02 completed, OPS-03 planned), INTEGRATION_AND_REGRESSION_LOG (baseline S21, rows
+  #82 to #84), REQUIREMENTS_AND_CHANGE_REGISTER (REQ-097), DECISION_LOG, INTERFACE_CONTRACTS, project-control README, PROJECT_STATE, CLAUDE.md headline.
+
+---
+
+## 2026-12-03 - Lock-ins, exit loads, one-pager returns and index rows (TASK-093 group A, REQ-097; `data/2026-12-task093-corrections`, PR #83)
 
 ### Added
 - Silverdale Target Return Fund Jun 2030 (Offshore Funds): MASTER effective 7,714 -> 7,715.
