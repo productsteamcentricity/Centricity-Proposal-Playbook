@@ -53,9 +53,16 @@ in place of a yearly rate, and 5 SIFs over one year get a yearly rate. UTI BSE I
 - `verify_page`: as the base, plus "since inception absolute 36 (PMS/AIF: 4, labelled records: 2, SIF: 30)", Direct plans 0, SIFs with a yearly rate 0, basis unknown 1.
 
 ## Reviews (Gate C)
-@@REVIEWS@@
+**qa-verifier (3-Dec-2026): PASS on all 7 checks, no fault.** Headless Edge, Microsoft Excel and PowerPoint, on this page, on the base page and on the copy with the trial November data.
+- Screen: "#" on exactly the marked figures, the note only under tables that hold one, the weighted cells checked by hand (Equity 16.89%; a table with only "#" figures shows a dash).
+- Excel against the base: 11 cells differ (7 number formats, 4 note rows), no repair message. Deck against the base: only the 3 slides with a "#" differ; render and bounds check clean, 0 layout warnings.
+- A proposal without "#": 0 differences in Excel and deck. Direct mode, the three uploads (SIF, Regular, Direct) and Master Data (31 columns, 34 TRUE): as designed.
+
+**financial-data-reviewer (3-Dec-2026): PASS WITH REMARKS, no wrong figure.** Five funds recomputed from the source cells (JioBlackRock Large Cap and Nifty 50 Index, Regular and Direct; Quant Nifty 50 Index; Edelweiss Altiva Hybrid; Quants Qsif Equity Ex-Top 100), then the whole trial store: 2,102 Regular names and 1,669 Direct plans.
+- Confirmed: the MF figure is a yearly rate on 365 days, also under one year; the SIF figure is absolute, also over one year; the four PMS and AIF marks; the blank for UTI BSE India Sector Leaders ETF (a constant wrong launch base of about 42%).
+- Remarks, logged and not changed here: C124 (wording), C125 (launch dates of three AIFs). Until the November bake, mutual funds under one year keep the October yearly rate without "#", as today.
 
 ## Open
-- C121 (Direct launch dates of older plans), C122 (9 old long-short rows and 2 Zerodha Life Cycle funds keep yearly figures), C123 (Phillip Conservative Credit Portfolio).
-- The desk: the since-inception figure of UTI BSE India Sector Leaders ETF (D123).
+- C121 (Direct launch dates of older plans), C122 (9 old long-short rows and 2 Zerodha Life Cycle funds keep yearly figures), C123 (Phillip Conservative Credit Portfolio), C124 (wording), C125 (AIF launch dates).
+- The desk: the since-inception figure of UTI BSE India Sector Leaders ETF (D123), and its expense ratio of 3.12%, which looks high for an ETF.
 - The November rename has 4 ambiguous Zerodha pairs (two ETF pairs with the same launch date): the owner decides in the November cycle.

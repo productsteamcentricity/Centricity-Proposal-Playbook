@@ -34,7 +34,7 @@ Dates are commit dates in IST.
 - The debt-fund exclusions follow a renamed fund (C97). C66 fixed in code; C51 partly.
 
 ### Notes
-- No data block changes. Rollback rule: `docs/DEPLOYMENT.md`.
+- No data block changes. Rollback rule: `docs/DEPLOYMENT.md`. New in KNOWN_ISSUES: C121 to C125.
 
 ---
 
