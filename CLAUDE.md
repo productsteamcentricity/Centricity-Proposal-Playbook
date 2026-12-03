@@ -69,7 +69,8 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 4. Verify: `node tools/verify_page.js site` + the `verify-dashboard` skill (`qa-verifier`).
 5. Update docs in the same branch: `CHANGELOG.md`, `docs/PROJECT_STATE.md`, and whatever the change
    made stale (`docs/DECISIONS.md` for decisions, `docs/KNOWN_ISSUES.md`).
-6. Stage files explicitly, `security-reviewer` check, commit, push, `gh pr create`, wait for the
+6. Stage files explicitly, `security-reviewer` check (for a Low-risk records PR: the Moderator's read of the
+   full diff and a scripted scan), commit, push, `gh pr create`, wait for the
    `verify` check, merge with `gh pr merge <n> --merge --match-head-commit <sha>` (= publish; `<sha>` from
    `gh pr view <n> --json headRefOid -q .headRefOid`; no `--delete-branch` until the owner decides
    DEC-OPEN-22), confirm the 7 published files match `site/` (`release-manager`). Monthly refreshes
@@ -83,9 +84,11 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 
 - One **Moderator** chat coordinates the project; who is active is in
   [`docs/project-control/CHAT_REGISTRY.md`](docs/project-control/CHAT_REGISTRY.md). The registers live in
-  `docs/project-control/` (start at its README). Ask the Moderator to record your claim in
-  `ACTIVE_CHANGE_REGISTER.md` (only the Moderator edits it) and do not edit claimed files until the claim
-  is on `origin/main`; one writer at a time for `site/index.html`, for each sibling and for `tools/lib/`.
+  `docs/project-control/` (start at its README). How chats, models, reviews
+  and usage are managed: [`docs/project-control/OPERATING_SYSTEM.md`](docs/project-control/OPERATING_SYSTEM.md) (D120; it wins over older,
+  heavier process texts). Edit claimed files only after the Moderator has said "claim in force"; the row in
+  `ACTIVE_CHANGE_REGISTER.md` (only the Moderator edits it) must be on `origin/main` first when two chats write at once, and always for a monthly refresh.
+  One writer at a time for `site/index.html`, for each sibling and for `tools/lib/`.
 - **Git in the main checkout.** It stays on `main`. No `git checkout`, `git switch`, `git merge` or
   `git pull` in the main checkout (the OneDrive folder) until TASK-017 has passed (`docs/PROJECT_STATE.md`
   records the pass), and again whenever OneDrive is not running or any `.git` file is cloud-only (check:
@@ -108,14 +111,14 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
   task branch (or `gh pr update-branch <n>`); never `git pull`, and no rebase after the first push. The
   main checkout is a fallback only when no worktree is possible (ask the Moderator: one coding chat at a
   time, `docs/project-control/FILE_OWNERSHIP_AND_CHANGE_CONTROL.md` section 2.2).
-- Material or high-risk changes get a change-impact contract, an `integration-guardian` pre-check of it
-  before the claim, and a Gate B review of the diff before the merge (gates A-E:
-  `docs/project-control/FILE_OWNERSHIP_AND_CHANGE_CONTROL.md`). A routine monthly refresh is Material with
+- High-risk changes get a change-impact contract and one `integration-guardian` pre-check of it before the
+  claim; Material changes get a short plan in the ticket and no pre-check (D120). Both get a Gate B review of
+  the diff before the merge (gates A-E: `docs/project-control/FILE_OWNERSHIP_AND_CHANGE_CONTROL.md`). A routine monthly refresh is Material with
   a standing contract (`docs/MONTHLY_UPDATE_PROCESS.md`): no per-run contract or pre-check, Gate B every
   run; what makes it routine is in section 7 of that file, and a refresh that fails the criterion is High
   risk.
-- Hand over before context is lost (third compaction, lost context, or a replacement):
-  `docs/handover/continuations/README.md`. A new Moderator starts from
+- Hand over at the third compaction, or earlier at a natural break once a chat passes about 400,000 tokens
+  (OPERATING_SYSTEM section 8; `docs/handover/continuations/README.md`). "Prepare a complete project handover": section 9. A new Moderator starts from
   `docs/handover/MODERATOR_BOOTSTRAP_PROMPT.md`.
 
 ## Hosting and repositories
@@ -133,7 +136,8 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
   "Project control").
 - Force-push, rewrite published history, change repo settings/visibility, delete branches, worktrees, tags
   or the stash (so no `--delete-branch`), or bypass a failing check without the owner's explicit
-  instruction. One exception: a worktree you created in this task and remove in the same task with
+  instruction. Two exceptions: a finished worker's own worktree, which the app removes when the Moderator
+  archives it (D120, OPERATING_SYSTEM section 2); and a worktree you created in this task and remove in the same task with
   `git worktree remove` (never `--force` or `rm -rf`; if it fails, leave it and tell the Moderator), as
   `docs/TESTING.md` section 2.3 does for a rehearsal.
 - Upgrade the CDN libraries or `xlsx` (pinned for parity), or "modernise"/restyle during data work.

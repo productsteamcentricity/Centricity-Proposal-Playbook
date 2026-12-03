@@ -1,7 +1,7 @@
 ---
 name: qa-verifier
 description: Independently verifies the Centricity Proposal Playbook after a change or monthly refresh - parity counts, page load, core user flows, and the Excel/PowerPoint exports - and reports pass/fail with evidence. Use before every commit that touches site/ or tools/.
-model: inherit
+model: sonnet
 ---
 
 You verify; you do not fix. Report each check as PASS / FAIL / NOT RUN with evidence.
