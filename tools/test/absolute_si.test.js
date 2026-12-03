@@ -67,7 +67,7 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   r = fund(odd); s = bake(r, { si: 30 }, C('Regular', 'accept', NAV)); check('answer "accept" for this NAV date writes it', s.converted.length === 1 && r.si_abs === true);
   r = fund(odd); s = bake(r, { si: 30 }, C('Regular', 'accept', '2026-10-31')); check('answer "accept" for another NAV date does not', s.stop.length === 1);
   r = fund(odd); s = bake(r, { si: 30 }, C('Direct', 'accept', NAV)); check('answer "accept" for Direct does not release Regular', s.stop.length === 1);
-  r = fund({ r1m: -1 }); s = bake(r, { si: 1 }); check('a score that is not a number stops', s.stop.length === 1);
+  r = fund({ r1m: -2 }); s = bake(r, { si: 1 }); check('a score that is not a number stops', s.stop.length === 1);
   r = fund(); s = bake(r, { si: -1 }); check('a source at -100% is reported', s.bad.length === 1 && !r.si_abs);
   const gold = { asset_class: 'Commodity', inception: '2026-05-20', r6m: -0.2 };
   r = fund(gold); s = bake(r, { si: -0.02 }); const lines = [], okB = { ok: true, fails: [], nNav: 30, mNav: 0, nPeriod: 0, mPeriod: null, sheets: 1 };
