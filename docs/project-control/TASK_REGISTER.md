@@ -42,7 +42,7 @@ TASK-060, TASK-061 and TASK-074 notes) take effect when the record that adds the
 1. **Search first.** Before adding a task, search this file for the KNOWN_ISSUES ID, REQ ID or key words.
    If the owner repeats a request, update the existing task (add the new date and source to its
    evidence line). Never open a second task for the same work.
-2. **New task = next free number.** Next free on 2-Dec-2026: **TASK-094** (TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026). Numbers are never reused,
+2. **New task = next free number.** Next free on 3-Dec-2026: **TASK-094** (TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026). Numbers are never reused,
    renumbered or recycled, even when a task is dropped (mark it SUPERSEDED and say by what).
 3. **Every task records:** title (imperative), workstream (EX, NB, OPS, GOV), status, priority, owner
    chat, depends on, blocked by, acceptance criteria, evidence or next step, related REQ / KNOWN_ISSUES /
@@ -197,7 +197,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-062 | Export, then drop `stash@{0}` | GOV | NOT STARTED | P3 | MOD-02 | H |
 | TASK-063 | Retention rule for `backups/` | GOV | UNKNOWN / NEEDS INVESTIGATION | P3 | MOD-02 | H |
 | TASK-064 | Full browser acceptance on the live build | EX | IMPLEMENTED NOT FULLY VERIFIED | P1 | EX-01 (idle; results to be recorded by TASK-081) | R |
-| TASK-065 | PMS/AIF benchmark rows from the decided source | NB | BLOCKED | P2 | MOD-02 assigns | O |
+| TASK-065 | PMS/AIF benchmark rows from the decided source | NB | VERIFIED COMPLETE (closed by TASK-093, PR #83, 3-Dec-2026) | P2 | OPS-02 | O |
 | TASK-066 | 12 unreachable RISK_MATRIX keys; effective-MASTER key check (sequence after TASK-022: same file) | NB | NOT STARTED | P2 | MOD-02 assigns | E |
 | TASK-067 | Since-inception outliers: `si` bound in the MF bake | OPS/NB | VERIFIED COMPLETE (PR #47, `44590d4`, 18-Nov-2026; data applied by the October bake, TASK-021) | - | NB-04 | Done |
 | TASK-068 | Compare the two PMS/AIF holdings parsers | NB | NOT STARTED | P3 | MOD-02 assigns (on request) | E |
@@ -225,7 +225,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-090 | D116 and D117 data: 539 band changes (515 in `var IRR`, 24 in MASTER) and the removal of 9 matured target-maturity funds | OPS | VERIFIED COMPLETE (PR #76, eb5fce6, 26-Nov-2026) | P1 | OPS-02 | R |
 | TASK-091 | Tools: A) the monthly debt YTM band tool (D117); B) the absolute since-inception return under one year (D116 point 4), with an EX label piece | NB/OPS | PLANNED (A and B separate; after TASK-090 and TASK-089) | P2 | OPS-02 | R |
 | TASK-092 | Owner requests 5 to 7 of 2-Dec-2026: the genuine "Together Forward" OneDigital logo, logos readable on white backgrounds, the "Invictus" preset removed (D119; closes C68) | EX | VERIFIED COMPLETE (PR #81, 1e01a66, 3-Dec-2026) | P1 | EX-02 | R |
-| TASK-093 | Owner requests 1 to 4 of 2-Dec-2026: lock-ins and exit loads against the Reckoner, returns found only on one-pagers (PIPE), debt PMS/AIF ranges, the international funds of the owner's list | OPS/EX | IN PROGRESS (group A claimed 3-Dec-2026; group B waits for the owner's answers) | P1 | OPS-02 | R |
+| TASK-093 | Owner requests 1 to 4 of 2-Dec-2026: lock-ins and exit loads against the Reckoner, returns found only on one-pagers (PIPE), debt PMS/AIF ranges, the international funds of the owner's list | OPS/EX | IN PROGRESS (group A VERIFIED COMPLETE, PR #83, 6c3e3a5, 3-Dec-2026; group B claimed for OPS-03, in force on the Moderator's word; D121) | P1 | OPS-02 (A), OPS-03 (B) | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).
@@ -605,7 +605,7 @@ acceptance criteria; **Next** next step; **Rel** related REQ / KNOWN_ISSUES / Dn
 - Rel: R4; D67.
 
 #### TASK-065 PMS/AIF benchmark rows: implement the decided source
-- WS NB | Status BLOCKED | P2 | Owner: MOD-02 assigns | Dep: DEC-OPEN-27 | Blk: owner decision
+- WS NB | Status VERIFIED COMPLETE (closed by TASK-093, PR #83, 3-Dec-2026; D121) | P2 | Owner: OPS-02 | Dep: DEC-OPEN-27 (answered)
 - Accept: screen (~L7934), Excel (~L4099) and deck (~L5200) benchmark rows (grep `pmsBenchmarkPerfFor`) show
   the decided source (the monthly `PMS_PERFORMANCE.benchmarks`, or a refreshed `PMS_BENCHMARK_PERF`, grep
   ~L3057); a test; C41 closed; `INTERFACE_CONTRACTS.md` updated if the reader changes.

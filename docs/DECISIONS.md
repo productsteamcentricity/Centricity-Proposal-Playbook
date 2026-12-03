@@ -10,7 +10,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 - **IDs.** D1–D59 are inherited from the outgoing owner's working notes, numbered as in the handover
   archaeology pass. D60–D69 were taken during the transfer (16-Oct-2026); D70 onward come from the
   tool fixes that followed it, except that D84 onward are owner decisions taken in chat (D84 to D86, D92 and D93
-  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 under "Data model &
+  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 and D121 under "Data model &
   taxonomy"). IDs are never reused.
 - **Status.** `Active` = in force. `Superseded` = replaced (the entry says by what). `Open` = not
   decided yet, or the agreed action is not done.
@@ -154,6 +154,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D118 | 26-Nov-2026 | Logo fix by measurement for all logos; "Indicative Return Range" labels; the note "Indicative returns are post-expense and pre-tax."; a debt note dated by DATA_DATES.debtYtm for the D117 YTM-banded set (H.isDebtMutualFund); the invisible Thank You logo a separate item (owner) | Data | Active |
 | D119 | 2-Dec-2026 | The OneDigital logo is the genuine Centricity mark with "Together Forward"; every logo is drawn in black on white surfaces and in white on dark ones; the "Invictus" preset is removed (owner) | Data | Active |
 | D120 | 3-Dec-2026 | One named Moderator per project, short-lived workers, the cheapest model that does the job, one review round in proportion to risk, usage modes, a compact history updated twice a month, early succession, a transfer package on request: `docs/project-control/OPERATING_SYSTEM.md` (owner) | Process | Active |
+| D121 | 3-Dec-2026 | The owner's answers on TASK-093: PR #83 published (liquidity words, Reckoner index rows, labelled records, two notes, category texts); debt PMS/AIF ranges = one-pager expected YTM less the fixed management fee, a single figure rounded to 0.5 into a 0.5-wide range; international ranges in rupees; Neo Yield Enhancer October returns; SIFs Open Ended; Canara Robeco from the Direct monitor; the Reckoner one-pager of every fund read each month (owner) | Data | Active; group B not yet published |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1409,6 +1410,21 @@ and the entry says so. "—" means no date is recorded.
 - **Update 3-Dec-2026 (owner):** asked whether to publish with "Invictus Private Wealth" kept on the default logo or to make
   "Together Forward" the default, the owner answered "Yes, publish" (the first choice), with the final sample decks of both
   presets at hand. TASK-092 merged as PR #81 (`1e01a66`).
+
+#### D121 - The owner's answers on TASK-093: ranges, notes, liquidity words and records
+`Active` - 3-Dec-2026 (chat with MOD-04) - **owner decision**
+- **Context:** the owner's requests of 2-Dec-2026 (REQ-097) and the recommendation list of TASK-093 (group A published as PR #83, `6c3e3a5`, after Gate B and the owner's "Yes, publish"; group B waits for the answers below).
+- **Decision:**
+  1. **Published in PR #83:** liquidity words of 13 funds to Open Ended (four of them from earlier Reckoners) and Vedartha Series 1 to Close Ended; the monthly Reckoner is the source of the PMS and AIF index rows (settles DEC-OPEN-27); labelled records of six funds outside the totals; the two notes; the category texts; Silverdale Target Return Fund Jun 2030 at 11-13%.
+  2. **Debt PMS and AIF ranges:** the expected YTM printed on the one-pager minus the fixed management fee only, also where a performance fee exists; a single figure is rounded to the nearest 0.5 and becomes a 0.5-wide range that contains it. To come with group B: Vivriti Short Term 12-12.5, Sundaram F.I.R.S.T. 9-9.5 (Moderate), Northern Arc 9-9.5, Phillip 9.5-10, Mosaic Series II 13-14, Neo Yield 9-10, Inquant 11.5-13.5, Vivriti Diversified Bond III 14-15, UTI Structured Debt IV 14.5-16.5, Neo Infra Income II 16-18, InCred Credit Opportunities III 14.5-15.5; the last five (counting from Inquant) carry words that say "before performance fee".
+  3. **International ranges, in rupees:** Ashoka WhiteOak Emerging and Aditya Birla Emerging Market 15-17; both Parag Parikh funds, JioBlackRock, Ionic, DSP, Demeter and Marcellus Global Equity 13-15; Abans 9-11; Newport 9-10; Edelweiss Greater China 15-17; BeeGlobal 25-30.
+  4. **Neo Yield Enhancer:** the October returns of the one-pager, which are gross, labelled and outside the totals (the label is MOD-04's proposal, shown for approval with group B).
+  5. **SIFs:** Open Ended under liquidity. GIFT City funds: case by case, from each fund's one-pager.
+  6. **November debt MF ranges:** Canara Robeco YTMs from the Direct monitor of 30-Nov (the Regular file holds stale ones); Shriram, stale in both files, stays out of the averages.
+  7. **Standing rule:** the Investment Reckoner is the main source of the monthly update: the one-pager of every fund is read, not only the tables, and useful improvements are suggested (one line in `MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill).
+- **Not commented on** (prepared as proposed and shown before they publish): the notes, the method of the monthly debt ranges, the 20 November launches, SIF yearly since-inception figures, master fund records.
+- **Consequences:** group B (TASK-093, OPS-03, High risk) carries 2 to 5 and the SIF words; DEC-OPEN-27 answered; C41, C98 and TASK-065 closed by PR #83; new C102 to C107.
+- **Source:** the owner's chat answers of 3-Dec-2026 (MOD-04).
 
 ### Analytics & credit
 

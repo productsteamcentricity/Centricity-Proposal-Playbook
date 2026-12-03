@@ -529,7 +529,7 @@ together (VERIFIED).
 
 | Problem | Contract affected | Tracked in |
 |---|---|---|
-| PMS/AIF benchmark rows read a static literal no tool writes; `PMS_PERFORMANCE.benchmarks` is write-only | 2.3 (a), (b) | C41; DEC-OPEN-27; TASK-065 |
+| PMS/AIF benchmark rows read a static literal no tool writes; `PMS_PERFORMANCE.benchmarks` is write-only | 2.3 (a), (b) | CLOSED 3-Dec-2026 (TASK-093, PR #83; C41, DEC-OPEN-27, TASK-065, D121): the rows read the monthly block |
 | 12 RISK_MATRIX keys are unreachable after the SIF sibling runs; `merge_risk_matrix.js` checks keys against the baseline MASTER | 2.2, 2.3 (a) | C42; TASK-066 |
 | No `si` bound in the MF bake; one ETF carries 297,765% since inception | 2.3 (a), 2.5 | C43 (P1); TASK-067; DEC-OPEN-07 |
 | Two PMS/AIF holdings parsers (page and tool) | 4.2 | A29; TASK-068 |
