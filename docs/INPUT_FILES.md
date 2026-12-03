@@ -143,6 +143,8 @@ exceptions are noted under their files:
   - Debt-style sheets (21 of them) have 34–40 columns. B12 holds a **date** in place of `AUM (Cr.)`.
     The other columns include `Latest NAV(Rs)`, `YTM (%)`, `Average Maturity Years`,
     `Modified Duration Years` and rating buckets.
+  - **The exit load has two headings** (C98, 3-Dec-2026): 31 of the 47 data sheets head it `Remark` (under `Load Info` on the row above),
+    the others `[Exit Load]`. `parseMfMonitor` reads `[Exit Load]`, else `Exit Load`, else `Remark`.
   - A fund row needs a numeric AUM in column B. The fund list ends at `Average` or `BenchMark`. Index
     rows below `BenchMark` are kept as category benchmarks (`site/index.html:3377-3387`).
   - Five sheets are not in the parser's `SHEET_MAP` (`site/index.html:3162-3209`): `Home` (no data)

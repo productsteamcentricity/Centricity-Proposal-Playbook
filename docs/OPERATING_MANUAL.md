@@ -413,7 +413,27 @@ deliberately kept (the owner's choice, C85).
 Proposal" tab, the deck and the Excel "Investment Proposal" sheet (a number with the format `General"*"`, plus a
 note row; C91: the star shows in Excel only). Young mutual funds are included (D114). Every 1Y/3Y/5Y total comes from
 `H.weightedReturns`. The fund performance tables (screen, Excel sheets 3-8, deck) show published figures only and
-keep "-". `H.computeKPIs` still has its own copy of the mid-point rule (C92): change both together.
+keep "-" (in the code since TASK-093: `H.perfValue`, see the next section). The note behind "*" stands in three places that must say the same: the
+deck's `STAR_NOTE`, the last note row of Excel sheet 1, and the tooltip on the screen cells. It says "Not past performance" and "no after-fee rupee return
+of the fund itself", never that no return is published: the performance tables may show a labelled record for the same period. `H.computeKPIs` still has its own copy of the mid-point rule (C92): change both together.
+
+**Hand-kept fund terms and records** (3-Dec-2026, TASK-093). No tool refreshes these four stores. Re-read them every month (monthly
+process, step 15a), and write them only through `tools/lib/blocklib.js` or a reviewed edit:
+- **`track` and `ret_note` on a record** (six: Inquant Debt Plus Fund, ICICI Prudential PIPE Fund, Motilal Oswal Alternative Investment
+  (Inbound), Alchemy India Long Term Fund (Inbound), DSP Global Equity Fund (Outbound), Abans Multi Asset Fund). Use `track` when a
+  document prints returns that must not enter the rupee totals: a US dollar record, another strategy's or a master fund's record,
+  or one not confirmed as after fees. The label must say whose record it is, the currency and the as-on date. Never put such a
+  figure in `r1y`, `si` and so on, and never fill both. **A GIFT City record is stored twice** (`NEW_GIFT` and MASTER); an Offshore
+  record only in `var OFFSHORE`.
+- **`LIQ_OVERRIDE`** (27 funds): the word and its note go together, and each needs a printed source. The word moves the Portfolio
+  Liquidity percentages that clients see, also when an old proposal is opened again.
+- **`window.PMS_EXIT_LOAD_DESK`** (2 PMS): it wins over the vendor text for good, so a later real change of the load stays hidden until
+  someone re-reads the Reckoner.
+- **`tenure`** on a record wins over the class text.
+`fund_terms.test.js` checks their consistency and names a fund that was renamed or removed. It cannot know that a document changed.
+
+**The index rows under the PMS and AIF tables** (C41, 3-Dec-2026, TASK-093) come from `PMS_PERFORMANCE.benchmarks`, which step 15 refreshes
+from the deck. They stand under the date `DATA_DATES.pms`, which that step does not set (C57): refresh both in the same run.
 
 **Return-basis notes and `DATA_DATES.debtYtm`** (27-Nov-2026, TASK-089, D118). The client-facing range is the
 "Indicative Return Range". Every proposal carries `H.RETURN_BASIS_NOTE` ("Indicative returns are post-expense and

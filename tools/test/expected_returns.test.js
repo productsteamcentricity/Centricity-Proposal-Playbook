@@ -101,7 +101,7 @@ try {
         check(`${key} ${k}: ${want ? 'starred' : 'not starred'}`, !!(cell && cell.z === STAR) === want, cell && cell.z);
       });
     }
-    check('a note row explains the star', rows.some(x => typeof x[0] === 'string' && x[0].startsWith('* No return is published for this period')));
+    check('a note row explains the star', rows.some(x => typeof x[0] === 'string' && /^[*] Not past performance: .* where no after-fee rupee return of the fund itself is available for this period[.]$/.test(x[0])));
     // A user's override is shown as entered, unstarred.
     const wb2 = workbook(H.applyOverrides([{ fund: SYN.aif, pct: 100, r3yOv: 0.2 }]));
     const r2 = wb2 ? sheetRows(wb2, 'Investment Proposal').findIndex(x => x[0] === '   ' + SYN.aif.name) : -1;
@@ -109,7 +109,7 @@ try {
     check('an override is shown as entered, unstarred', !!c2 && close(c2.v, 0.2) && c2.z !== STAR, c2 && (c2.v + ' ' + c2.z));
     // Nothing expected -> no note row.
     const wb3 = workbook([{ fund: SYN.published, pct: 100 }]);
-    check('no note row when nothing is starred', !!wb3 && !sheetRows(wb3, 'Investment Proposal').some(x => typeof x[0] === 'string' && x[0].startsWith('* No return')));
+    check('no note row when nothing is starred', !!wb3 && !sheetRows(wb3, 'Investment Proposal').some(x => typeof x[0] === 'string' && x[0].startsWith('* Not past performance')));
     // D112 (a): the market-cap bucket label (only the market-cap block: a sector may also be called "Others").
     const eq = sheetRows(wb, 'Equity Analytics');
     const a = eq.findIndex(x => x[0] === 'Market Cap Allocation'), b = eq.findIndex(x => x[0] === 'Top 10 Sectors');

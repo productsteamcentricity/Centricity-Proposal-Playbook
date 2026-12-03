@@ -110,6 +110,22 @@ const rec = (name, extra) => Object.assign({ name, asset_class: 'Hybrid', produc
     check('mapped sheet: new fund created as before', e && e.sub_category === 'Large Cap' && r.newFunds === 1);
     check('empty refresh-only sheet: no error, listed as empty', r.ok && r.emptySheets.includes('Hybrid'));
   }
+  // 6. The exit load is read from "[Exit Load]" or "Exit Load", and from "Remark" on the sheets that have neither
+  //    (31 of the Monitor's 47; KNOWN_ISSUES C98). Both headings occur in one file.
+  {
+    const W = load([rec('Zeta Liquid Fund-Reg(G)', { exit_load: 'old' }), rec('Eta Large Cap Fund-Reg(G)', { exit_load: 'old' }), rec('Theta Hybrid FoF-Reg(G)', { exit_load: 'old' }), rec('Iota Mid Cap Fund-Reg(G)', { exit_load: 'old' })]);
+    await W.REFRESH.parseMfMonitor(workbook([
+      ['Liquid', sheet(DEBT_HDR.concat('Remark'), [['Zeta Liquid Fund-Reg(G)', 300, 0, 0.5, 1.6, 3.2, 7.1, 0.2, 6.4, 0.1, 0.1, 'Graded: 0.0070% to 0.0045% up to day 6']])],
+      ['Large Cap Fund', sheet(HDR.concat('Remark', '[Exit Load]'), [['Eta Large Cap Fund-Reg(G)', 900, 0, 1, 0, 0, 0, 1, 80, 15, 5, 0, 'a remark', '1% on or before 1Y']])],
+      ['Hybrid', sheet(HDR.concat('Remark'), [['Theta Hybrid FoF-Reg(G)', 10, 0, 1, 0, 0, 0, 1, 60, 20, 10, 10, '0.25% on or before 15D']])],
+      ['Mid Cap Fund', sheet(HDR, [['Iota Mid Cap Fund-Reg(G)', 10, 0, 1, 0, 0, 0, 1, 0, 100, 0, 0]])],
+    ]), {});
+    const el = n => (W.MASTER.find(x => x.name === n) || {}).exit_load;
+    check('exit load: from "Remark" on a debt sheet', el('Zeta Liquid Fund-Reg(G)') === 'Graded: 0.0070% to 0.0045% up to day 6', el('Zeta Liquid Fund-Reg(G)'));
+    check('exit load: "[Exit Load]" wins over "Remark"', el('Eta Large Cap Fund-Reg(G)') === '1% on or before 1Y', el('Eta Large Cap Fund-Reg(G)'));
+    check('exit load: from "Remark" on a refresh-only sheet', el('Theta Hybrid FoF-Reg(G)') === '0.25% on or before 15D', el('Theta Hybrid FoF-Reg(G)'));
+    check('exit load: a sheet with neither heading keeps the stored text', el('Iota Mid Cap Fund-Reg(G)') === 'old', el('Iota Mid Cap Fund-Reg(G)'));
+  }
 
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

@@ -141,7 +141,7 @@ const noDagger = x => x.endsWith(DAGGER) ? x.slice(0, -DAGGER.length) : x;
     const names = c.sel.map(x => x.fund.name);
     const once = (label, slides) => {
       const t = slides.flatMap(tableTexts).map(noDagger);
-      const missing = names.filter(nm => t.filter(x => x === nm).length !== 1);
+      const missing = (label === 'Fund Performance' ? c.sel.map(x => H.perfName(x.fund)) : names).filter(nm => t.filter(x => x === nm).length !== 1);
       check(`${c.name}: ${label} lists every instrument once`, !missing.length, missing.slice(0, 3).join(' | '));
     };
     const io = fam(/^INVESTMENT OPTION( \(|$)/);
