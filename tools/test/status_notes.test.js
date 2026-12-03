@@ -125,20 +125,27 @@ check('every SIF is Open Ended and none says "lock-in"', SIFS.every(f => H.class
   const real = bad.filter(b => !KNOWN.some(k => b.startsWith(k))); check('debt PMS/AIF and GIFT City: the same range in MASTER, var IRR, the terms map and NEW_GIFT', n > 200 && real.length === 0, real.slice(0, 4).join(' | '));
 }
 
-// ---- 8. records of the tables only ----
+// ---- 8. a fund's own printed returns, and the records of the tables only ----
 const Y = ['r1y', 'r3y', 'r5y'], KEYS = ['r1m', 'r3m', 'r6m', 'r1y', 'r2y', 'r3y', 'r5y', 'r10y', 'si'];
-for (const n of ['Sundaram F.I.R.S.T. Debt PMS', 'Neo Yield Enhancer']) {
+for (const [n, label] of [['Neo Yield Enhancer', 'before'], ['Sundaram F.I.R.S.T. Debt PMS', 'open'], ['Inquant Debt Plus Fund', 'open']]) {
   const f = get(n); if (!f) { check('on the page: ' + n, false); continue; } const mid = (f.irr_low + f.irr_high) / 2;
-  check(`${n}: a labelled record and no plain return`, !!f.track && typeof f.track.si_abs === 'boolean' && /fees/i.test(f.ret_note || '') && KEYS.every(k => f[k] == null));
-  check(`${n}: the proposal shows the mid-point with the star`, Y.every(k => H.isExpectedReturn(f, k) && Math.abs(H.effectiveReturn(f, k) - mid) < 1e-12) && Math.abs(H.weightedReturns([{ fund: f, pct: 100 }]).r1y - mid) < 1e-12);
+  check(`${n}: its own returns with a dated label, no record of the tables only`, !f.track && f.r1y != null && f.si != null && H.feeLabel(f) === label && /as on \d{1,2}-[A-Z][a-z]{2}-20\d\d/i.test(f.ret_note || ''), f.ret_note);
+  check(`${n}: the proposal and the totals show its own 1Y, without the star`, !H.isExpectedReturn(f, 'r1y') && H.effectiveReturn(f, 'r1y') === f.r1y && Math.abs(f.r1y - mid) > 1e-9 && Math.abs(H.weightedReturns([{ fund: f, pct: 100 }]).r1y - f.r1y) < 1e-12);
+  check(`${n}: a period without a figure shows the mid-point with the star`, Y.filter(k => f[k] == null).every(k => H.isExpectedReturn(f, k) && Math.abs(H.effectiveReturn(f, k) - mid) < 1e-12));
+  check(`${n}: the performance tables show the same figure`, H.perfValue(f, 'r1y') === f.r1y && H.perfValue(f, 'r3y') === f.r3y);
 }
-check('Sundaram: 9.25%', get('Sundaram F.I.R.S.T. Debt PMS') && H.fmtPct(H.effectiveReturn(get('Sundaram F.I.R.S.T. Debt PMS'), 'r1y')) === '9.25%', 'a new range? then change this line with it');
-{ // a vendor row never feeds such a record
-  const keep = { p: W.PMS_PERFORMANCE, a: W.PMS_PERF_ALIAS, M: W.MASTER }, a = { name: 'ZZ Record Alpha', product_class: 'PMS', track: { r1y: 0.1 } }, b = { name: 'ZZ Vendor Beta', product_class: 'PMS' };
-  W.MASTER = [a, b]; W.PMS_PERF_ALIAS = { [a.name]: 'A', [b.name]: 'B' }; W.PMS_PERFORMANCE = { pms: { A: { r1y: 0.5, aum: 7 }, B: { r1y: 0.6 } } }; W.applyPmsPerformance();
+const bef = get('Neo Yield Enhancer'), opn = get('Inquant Debt Plus Fund'), usd = M.find(f => f.track), F_B = 'Past returns of ' + bef.name + ' are before fees.', F_O = 'Past returns of ' + opn.name + ' are not confirmed as after fees.', F_2 = 'Past returns of ' + bef.name + ' are before fees; those of ' + opn.name + ' are not confirmed as after fees.';
+check('fees note: each kind alone, both, none', H.returnFeesNote(sel([plain, bef])) === F_B && H.returnFeesNote(sel([opn])) === F_O && H.returnFeesNote(sel([opn, bef])) === F_2 && H.returnFeesNote(sel([plain, usd])) === null, H.returnFeesNote(sel([opn, bef])));
+check('fees note: a master fund record "before the own fee" is not named', M.filter(f => f.track).every(f => H.feeLabel(f) === null) && H.feeLabel({ track: { r1y: 0.1 }, ret_note: 'Before fees; as on 31-Oct-2026' }) === null);
+check('fees note: Section 4 and Live Output, only when held', section4([bef, opn]).includes(F_2) && live([bef, opn]).includes(F_2) && !section4([plain]).includes('Past returns of') && !live([plain]).includes('Past returns of'));
+check('the note about left-out records: every such record is in US dollars or of another fund or strategy', /^Records in US dollars or of another fund or strategy are left out/.test(H.TRACK_NOTE) && M.filter(f => f.track).every(f => /US dollar|not this fund's own/i.test(f.ret_note)), M.filter(f => f.track && !/US dollar|not this fund's own/i.test(f.ret_note)).map(f => f.name).join(' | '));
+{ // a vendor row feeds neither a record of the tables only nor a fund with its own dated label
+  const keep = { p: W.PMS_PERFORMANCE, a: W.PMS_PERF_ALIAS, M: W.MASTER }, a = { name: 'ZZ Record Alpha', product_class: 'PMS', track: { r1y: 0.1 } }, b = { name: 'ZZ Vendor Beta', product_class: 'PMS' }, c = { name: 'ZZ Own Gamma', product_class: 'PMS', r1y: 0.11, r3y: null, ret_note: 'as on 31-Oct-2026' };
+  W.MASTER = [a, b, c]; W.PMS_PERF_ALIAS = { [a.name]: 'A', [b.name]: 'B', [c.name]: 'C' }; W.PMS_PERFORMANCE = { pms: { A: { r1y: 0.5, aum: 7 }, B: { r1y: 0.6 }, C: { r1y: 0.7, r3y: 0.7 } } }; W.applyPmsPerformance();
+  check('a vendor row does not feed a fund with its own dated label', c.r1y === 0.11 && c.r3y == null && c._pms_source == null, JSON.stringify(c));
   check('a vendor row does not feed a record of the tables only', a.r1y == null && a.aum == null && a._pms_source == null && b.r1y === 0.6, JSON.stringify([a, b]));
   W.PMS_PERFORMANCE = keep.p; W.PMS_PERF_ALIAS = keep.a; W.MASTER = keep.M;
-  const neo = (W.PMS_PERF_ALIAS || {})['Neo Yield Enhancer']; check('Neo still has a vendor row, and it is not used', !!neo && !!W.PMS_PERFORMANCE.pms[neo] && get('Neo Yield Enhancer').r1y == null);
+  const neo = (W.PMS_PERF_ALIAS || {})['Neo Yield Enhancer']; check('Neo still has a vendor row, and it is not used', !!neo && !!W.PMS_PERFORMANCE.pms[neo] && get('Neo Yield Enhancer').r1y !== W.PMS_PERFORMANCE.pms[neo].r1y);
 }
 
 // ---- 9. uploaded names ----
@@ -156,17 +163,20 @@ class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', do
 const words = s => s.items.filter(i => i.t).map(i => Array.isArray(i.t) ? i.t.map(x => x.text).join('') : String(i.t)).join('\n');
 (async () => {
   try {
-    const all = [closed, intl, inb, focus[0], ...fee], want = [H.returnBasisNote(sel(all)), [N_CL, N_IN, N_IB].join(' ')];
+    const all = [closed, intl, inb, focus[0], bef, ...fee], want = [H.returnBasisNote(sel(all)), [N_CL, N_IN, N_IB].join(' ')];
     const xl = list => { let wb = null; const k = XLSX.writeFile; XLSX.writeFile = b => { wb = b; }; try { EX.exportXlsx(sel(list), 100, M); } finally { XLSX.writeFile = k; } return wb; };
     const col = wb => XLSX.utils.sheet_to_json(wb.Sheets['Investment Proposal'], { header: 1, defval: null }).map(r => r[0]);
-    const wb = xl(all); check('Excel: both notes on the proposal sheet', want.every(t => col(wb).includes(t)));
+    const wb = xl(all); check('Excel: all notes on the proposal sheet', want.concat(F_2).every(t => col(wb).includes(t)));
+    { const g = XLSX.utils.sheet_to_json(wb.Sheets['Investment Proposal'], { header: 1, defval: null }).find(r => String(r[0]).trim() === bef.name); check('Excel: its own 1Y on the proposal sheet', !!g && g.includes(bef.r1y), JSON.stringify(g)); }
     check('Excel: Focused List on no sheet', wb.SheetNames.length > 5 && wb.SheetNames.every(n => !JSON.stringify(wb.Sheets[n]).includes(FOCUS)));
-    const w0 = col(xl([plain])); check('Excel: a plain proposal has the plain sentence only', w0.includes(BASE) && !w0.some(t => /performance fee|Closed to new|closed or restricted|Resident Indians/.test(String(t))));
+    const w0 = col(xl([plain])); check('Excel: a plain proposal has the plain sentence only', w0.includes(BASE) && !w0.some(t => /performance fee|Closed to new|closed or restricted|Resident Indians|Past returns of/.test(String(t))));
 
     W.PptxGenJS = Pptx; H.buildOverlapPng = () => null;
     const deck = async list => { await EX.exportPpt(sel(list), 100, 'Cr'); return Pptx.last.slides.map(words); };
     const d = await deck(all), inv = d.filter(t => t.includes(BASE.slice(0, 40)));
     check('deck: both notes under the Investment Option table', inv.length > 0 && inv.every(t => want.every(x => t.includes(x))), inv[0]);
+    const perf = Pptx.last.slides.filter(s => s.items.some(i => i.t && /^Fund Performance/i.test(String(i.t)))), holds = s => s.items.some(i => i.r && i.r.some(x => x[0] && [bef, opn].some(f => String(x[0].text).startsWith(f.name))));
+    check('deck: the fees note on the performance slides that hold such a fund, and only there', perf.some(holds) && d.every((t, k) => t.includes(F_2) === (perf.includes(Pptx.last.slides[k]) && holds(Pptx.last.slides[k]))), d.map((t, k) => t.includes(F_2) ? k + 1 : '').filter(Boolean).join());
     check('deck: no layout warning with the longest notes', W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.length === 0, W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings[0]);
     check('deck: Focused List on no slide', !Pptx.last.slides.some(s => JSON.stringify(s.items.map(i => i.r || i.t)).includes(FOCUS)));
     const ES = W.EXTRA_SLIDES, thanks = ES && ES.thankyou; if (ES) ES.thankyou = null;   // the written disclaimer stands in for the picture
