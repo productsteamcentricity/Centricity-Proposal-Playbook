@@ -69,8 +69,9 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    (11 named exclusions beside it; `labels_notes.test.js` fails if one is renamed or removed: update the list with the
    operator's YTM list, in a code PR).
    **Standing rule (D121):** the Investment Reckoner is the main source of the monthly update. Read the one-pager of every fund, not only the tables, and suggest useful improvements to the owner.
-   **Step 15a, by hand (TASK-093):** re-read the six `track` records and the two desk exit loads against the new Reckoner; after
-   a rename, `npm test` (`fund_terms.test.js`) names a `LIQ_OVERRIDE` fund that is gone. These are hand-kept: a changed term or
+   **Step 15a, by hand (TASK-093):** re-read the 11 `track` records (new in group B: slides 74 Neo, 76 Sundaram, 103 JioBlackRock, 104 Aditya Birla of the November 2026 deck; Edelweiss Greater China Fund: October Offshore deck, slide 65), the two desk exit loads,
+   Northern Arc's plain returns (slide 79), the four hand-kept lists (`BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`), the minimums and the 44 Select cards against the new Reckoner; after
+   a rename, `npm test` (`fund_terms.test.js`, `status_notes.test.js`) names a `LIQ_OVERRIDE` fund that is gone or an international mutual fund that came, went or was renamed. These are hand-kept: a changed term or
    basis is the owner's call, and a correction makes the refresh non-routine (OPERATING_MANUAL, "Hand-kept fund terms and records").
    Read the bake's `refresh-only rows not merged` list every month (C19, D80): a new fund on one of
    the four refresh-only Monitor sheets is added to MASTER by hand with the owner, never by the bake

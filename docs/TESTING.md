@@ -112,7 +112,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   and a deck without the image sibling: one logo per slide in the right ink, clear of the divider line; every image measured
   under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
   `pickedLogo` on to the page need the browser check (section 3, row 12).
-- `fund_terms.test.js` (154 checks, added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
+- `fund_terms.test.js` (220 checks since TASK-093 group B, 154 before; added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
   Performance Sheet and proposal tab, and runs the real Excel and deck exports. Every name in `LIQ_OVERRIDE` and
   `PMS_EXIT_LOAD_DESK` is on the page (it names one that is gone); the desk load wins over a changed vendor text, for the named
   funds only; no Select card contradicts the liquidity word; a mid-point is a dash and a published figure is not; a `track` record has no plain return, has a dated label, shows
@@ -120,6 +120,11 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   the slides that hold one; no text on the page says that no return is published, and the star note fits on one line; ELSS exit loads; the parser's three
   headings; the index rows equal `PMS_PERFORMANCE.benchmarks` in all seven periods; GIFT City records agree in `NEW_GIFT` and MASTER.
   After a rename or a Reckoner run a failure here usually means: correct the hand-kept entry it names, with the owner.
+- `status_notes.test.js` (73 checks, added 3-Dec-2026 with TASK-093 group B, D121). It loads the page and its siblings in a vm with a small stand-in for React, so the real picker, switch list, Section 4,
+  Live Output and Select card are rendered, and it drives the real Excel, deck and upload code. It checks the tags, words and notes by fund (`H.fundTags`, `H.rangeWords`, `H.returnBasisNote`,
+  `H.statusNote`), the minimums (`H.MIN_BY_NAME`, the SIF rule by fund house), the lock-in texts, and that every stored copy of a range agrees (C108 names the two known exceptions). Every hand-kept list
+  is compared with the page: a pinned international mutual fund that comes, goes or is renamed fails with its name, and somebody reads its source before the list changes. No figure of a month is pinned.
+  55 one-line breaks were tried on a copy of the page; all 55 were caught. After a rename or a Reckoner run, a failure here means: read the source of the fund it names and correct the list, with the owner.
 
 CI runs `npm ci` and then the tests on every PR. Add a `<name>.test.js` file beside them for any new
 library function or parser rule.

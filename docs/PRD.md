@@ -538,7 +538,9 @@ Five tiles. Each profile is an **equity band** (equity includes Global Funds):
   - MF funds: Sharpe, Sortino, Beta, Std Dev and Alpha tiles, plus the benchmark.
   - PMS / AIF / unlisted / GIFT: a details grid.
   - Then "Shortlisting Parameters" (the rationale).
-- A "Min ₹50 L / ₹1 Cr / ₹5 Cr" pill.
+- A "Min ₹50 L / ₹1 Cr / ₹5 Cr" pill (a SIF reads "Min ₹10 L per fund house").
+- Status tags (`H.fundTags`, component `FundTags`; TASK-093 group B, D121): "Closed to new investments", "Fresh investment restricted", "Not for resident Indians" and "Focused List". The same tags stand in the "Switch instrument" list and, except the Focused List, in Section 4 (the Select card shows closed, Inbound and Focused List).
+- Four debt funds read "before performance fee" beside the range (`H.rangeWords`; picker and switch list).
 - An `AC › sub-category` tag.
 - Pills: IRR band, 1Y, 3Y, 5Y and AUM. For Direct Equity the pills are mcap bucket, M-Cap and returns. Negative values are red.
 - Button: `+ Add`, `✓ Added`, or a disabled `Corpus too small`.
@@ -551,9 +553,12 @@ Five tiles. Each profile is an **equity band** (equity includes Global Funds):
 | PMS named "Neo … Yield Enhancer" | 1 |
 | Any other PMS | 0.50 |
 | Any other AIF | 1 |
+| Four PMS/AIF by name (`H.MIN_BY_NAME`): Singularity Equity Fund I 5, Carnelian Bharat Amritkaal 5, InCred Growth Partners II 2, SageOne Core 2 | by name, before the rows above |
+| Any SIF | 0.10 (Rs 10 lakh) per investor and fund house |
 | Everything else | 0 |
 
-These minimums are enforced at add time, in the stepper, in the table and at the export gate.
+These minimums are enforced at add time, in the stepper, in the table and at the export gate (below the minimum the downloads are disabled, as for PMS and AIF). SIFs of one fund house
+(`getAMC`) count together: a fund still needs the minimum less what the other SIFs of that house already hold in the proposal (`H.minNeeded`, `H.minText`). The per-fund-house rule is to be confirmed by the desk.
 
 **Adding a fund**
 - The initial pct is `min(remaining>0 ? remaining : 5, 5)`, raised to the minimum if needed.
@@ -700,10 +705,9 @@ Three cards. The changes they make are **session-only**.
   tables show published figures only.
 
 **Fund performance tables** (3-Dec-2026, TASK-093, D114): the Performance Sheet, Excel sheets 3-8 and the deck's Fund Performance slides
-- They show published figures only. A range mid-point (`H.isExpectedReturn`) is a dash there. Bonds and fixed deposits, and two funds
-  that wait for the owner (Sundaram F.I.R.S.T. Debt PMS, Northern Arc Money Market Alpha Fund), still show theirs.
+- They show published figures only. A range mid-point (`H.isExpectedReturn`) is a dash there. Bonds and fixed deposits still show theirs (`PERF_KEEP_NAME` is empty since group B). Northern Arc Money Market Alpha Fund shows its own after-fee returns (Class A3, as on 30-Sep-2026) as plain figures; Sundaram F.I.R.S.T. shows a `track` record.
 - A record may carry `track`: returns that must not enter the rupee totals, because they are in US dollars, belong to another fund or
-  strategy, or are not confirmed as after fees. Only these tables show them, without "*", with a label beside the name
+  strategy, are before fees or are not confirmed as after fees. 11 records carry one (group B added JioBlackRock Advantage World, Aditya Birla Emerging Market, Edelweiss Greater China Fund, Sundaram F.I.R.S.T. and Neo Yield Enhancer). `applyPmsPerformance` skips a record with `track`, so the vendor file does not change it; a proposal still uses the range mid-point (Neo's 1Y: 9.50%*). Only these tables show them, without "*", with a label beside the name
   (`ret_note`: whose record, currency, as-on date). The "Portfolio Weighted" row leaves them out, and a note says so under that
   table or on that slide.
 - Section 4, the Live Output "Investment Proposal" tab, Excel sheet 1 and the Investment Option slides are unchanged: the recorded
@@ -712,6 +716,7 @@ Three cards. The changes they make are **session-only**.
 **Exit load as shown** (`H.exitLoadFor`, 3-Dec-2026, TASK-093)
 - The stored text. An ELSS fund with a blank or "Nil" exit load reads "3-year lock-in; Nil exit load thereafter".
 - The desk's exit load (`PMS_EXIT_LOAD_DESK`, 2 PMS) wins over the vendor's.
+- A retirement or children's fund (sub-category "Solution Oriented"; 23 of 24) reads "5-year lock-in or until retirement age" or "until the child turns 18, whichever is earlier", then "Nil exit load thereafter" or the end of its load (group B). Tata Children's already named it.
 
 **Return labels and notes** (27-Nov-2026, TASK-089, D118)
 - The band shown for each fund and for the proposal is labelled "Indicative Return Range" everywhere a client or the
@@ -722,6 +727,11 @@ Three cards. The changes they make are **session-only**.
   ETF, minus 11 named records whose range is not their category YTM), a second note names the date of the YTM data:
   "Indicative ranges for debt mutual funds are based on the category average YTM as on <DATA_DATES.debtYtm>."
   (`H.debtYtmNote`; no note when the date is empty).
+- Group B (D121): when the selection holds a debt fund whose range is before a performance fee (`H.BEFORE_PERF_FEE`: Inquant, UTI Structured Debt IV, Neo Infra Income II, InCred Credit III) the note reads
+  "Indicative returns are post-expense and pre-tax, and before the performance fee for <names>." (`H.returnBasisNote`; screen, Excel, deck; the constant `H.RETURN_BASIS_NOTE` is unchanged), and the deck's written
+  fallback disclaimer says the same. "Post-expense" deducts the fixed management fee only. The words do not stand on the KPI tiles, the weighted rows or the Master export (C111).
+- One more note, `H.statusNote`, under the tables on screen, in Excel and on the Investment Option slides: "Closed to new investments: <names>.", "International mutual funds in rupees: fresh investment is
+  closed or restricted at present (industry overseas limit); confirm with the fund house." and "Resident Indians cannot invest in Inbound GIFT City funds." Nothing is blocked.
 - The picked logo is trimmed of its transparent margins and placed at its own aspect in its
   box, on the page header and on every slide; it is never stretched.
 - The logo can be read on every surface (2-Dec-2026, TASK-092, D119): white ink on dark, black ink on white, for the presets
@@ -740,11 +750,11 @@ Three cards. The changes they make are **session-only**.
 - eq% = Σ pct over asset_class ∈ {Equity, Global, Global Funds}, with a ±0.005 tolerance.
 
 **Liquidity**, checked in this order:
-1. Overrides by exact name, word and note together (`LIQ_OVERRIDE`): 27 funds whose terms are printed in a source (3-Dec-2026, TASK-093;
-   before: Carnelian Bharat Amritkaal and Vedartha).
+1. Overrides by exact name, word and note together (`LIQ_OVERRIDE`): 50 funds whose terms are printed in a source (3-Dec-2026, TASK-093; 27 in group A,
+   group B adds 23, among them GIFT City funds, four SIFs and Inquant; before: Carnelian Bharat Amritkaal and Vedartha).
 2. ELSS → Close Ended, 3-year lock-in.
 3. A sub-category containing "Solution" → Close Ended, 5-year lock-in.
-4. Otherwise `LIQUIDITY_MAP[product_class]`.
+4. Otherwise `LIQUIDITY_MAP[product_class]` (all SIFs: Open Ended, "Redemption as per the scheme's terms"; four have their printed redemption days in `LIQ_OVERRIDE`).
 
 **Tenure** (`H.tenureFor`)
 - A manual override wins.
