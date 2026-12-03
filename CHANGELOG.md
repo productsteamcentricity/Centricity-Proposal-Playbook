@@ -18,6 +18,35 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-03 - Ranges, labelled records, notes, liquidity and Select cards (TASK-093 group B, REQ-097, D121; `data/2026-12-task093-group-b`, `52c4a45`; waiting for the Gate B review and the owner's yes)
+
+### Added
+- Six GIFT City funds (all "(Outbound)"): BeeGlobal Partners FoF, Edelweiss Greater China Fund, Marcellus Global Equity, HDFC International Developed, HDFC International Emerging,
+  Franklin US Equity IFSC: MASTER effective 7,715 -> 7,721; `NEW_GIFT` 60 -> 66. `prev_names` "Edelweiss Greater China" keeps an upload of the rupee fund's old name.
+- Three more records in `track` (performance tables only): JioBlackRock Advantage World, Aditya Birla Emerging Market (US dollar), Edelweiss Greater China Fund. Inquant left `track`: 8 in all (were 6).
+- One sentence under the tables names the held funds whose past returns are before fees or not confirmed as after fees (`H.returnFeesNote`, `H.feeLabel`): screen, Excel, and the deck's Fund Performance slides that hold one.
+- Tags: "Fresh investment restricted" (`H.RESTRICTED_INTL`, 64 rupee international mutual funds), "Closed to new investments" (`H.CLOSED_FUNDS`, Stallion Asset Core Fund),
+  "Not for resident Indians" (every "(Inbound)" GIFT City fund, 39), "Focused List" (`H.FOCUSED_LIST`, 10 funds). One note under the tables on screen, in Excel and on the Investment Option slides
+  when such a fund is held (`H.statusNote`). Nothing is blocked.
+- `H.BEFORE_PERF_FEE`, `H.MIN_BY_NAME`; `window.H` 80 -> 97; component `FundTags`.
+- `tools/test/status_notes.test.js` (87 checks; 64 deliberate breaks, 64 caught).
+
+### Changed
+- Ranges: nine debt PMS and AIF (printed target less the fixed fee only) and 10 existing international funds (rupee terms; the six new ones have their own). Four debt funds stand before a performance fee: "before performance fee"
+  beside the range, and the note reads "Indicative returns are post-expense and pre-tax, and before the performance fee for <names>." (`H.returnBasisNote`, deck fallback disclaimer too).
+- Own printed returns as on 31-Oct-2026 in the proposal and its totals (the owner's corrections, 3-Dec-2026): 1Y of Neo Yield Enhancer 10.73% -> 11.25% (before fees), Sundaram F.I.R.S.T. 10.00%* -> 8.26% and Inquant Debt Plus
+  12.50%* -> 11.09% (both not confirmed as after fees). `applyPmsPerformance` skips a record with `track` or `ret_note`. Northern Arc shows its own after-fee returns. `H.TRACK_NOTE` names US dollar records and those of another fund or strategy only.
+- Liquidity (`LIQ_OVERRIDE` 27 -> 51): all 31 SIFs Open Ended ("Redemption as per the scheme's terms"; `LIQUIDITY_MAP`), 13 GIFT City funds and Inquant Open Ended with their printed terms.
+- 23 of 24 retirement and children's funds name the 5-year lock-in or the age limit (`H.exitLoadFor`).
+- 44 Centricity Select cards corrected from the November 2026 Reckoner one-pagers, with the row "Updated from: Investment Reckoner, November 2026"; undated returns removed.
+- Minimum investment: four PMS/AIF minimums by name (`H.MIN_BY_NAME`); every SIF Rs 10 lakh per investor and fund house, the SIFs of one fund house counted together
+  (`H.minNeeded`, `H.minText`); below it the downloads are disabled, as for PMS and AIF.
+- `fund_terms.test.js` 154 -> 210 checks. `npm test` 13 of 13 files. `PERF_KEEP_NAME` is empty.
+
+### Notes
+- Not published: waiting for the Gate B review and the owner's yes. New KNOWN_ISSUES C108 to C114; C105 extended. The "Fresh investment restricted" tag and the per-fund-house SIF rule are
+  still to be confirmed by the owner. Record: `docs/update-log/2026-12-03_task-093b-ranges-notes-cards.md`.
+
 ## 2026-12-03 - Release record of PR #83 (TASK-093 group A); D121; C102 to C107 (docs only)
 
 ### Changed

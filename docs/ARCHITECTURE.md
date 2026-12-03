@@ -28,7 +28,7 @@ page. There is no server, database, build step, login or persistence.
 | Page shell, CSS, UI | `site/index.html` (compiled React 18, no JSX at runtime) | Layout, sections 1–6, Master Editor, rails | Edit the compiled `React.createElement` code directly, matching the style; never restyle during data work |
 | Reference data | inline `<script>` blocks defining `window.*` globals | Universe, analytics, Select, benchmarks, PMS performance, risk matrix | Changed only through `tools/` (blocklib) |
 | Load-time overrides ("siblings") | `site/Centricity_*.js` (5 files) | Patch the globals on every page load | The data they own must be edited **in them** (PRD §11.5) |
-| Business logic | `window.H` helpers in `index.html` (~L1446-2929) | KPIs, plan switch, look-through, credit buckets, overlap, tenure, liquidity, name resolution | Single predicates - never re-inline `isHybridScheme`, `isEquitySIF`, `isSelfDescribingDebt`, `creditBucket`, `isNonStockName` (TASK-086, D111); FoF pins in `H.FOF_UNDERLYING` are keyed by MASTER name (C88) |
+| Business logic | `window.H` helpers in `index.html` (~L1446-2929) | KPIs, plan switch, look-through, credit buckets, overlap, tenure, liquidity, name resolution | Single predicates - never re-inline `isHybridScheme`, `isEquitySIF`, `isSelfDescribingDebt`, `creditBucket`, `isNonStockName` (TASK-086, D111); FoF pins in `H.FOF_UNDERLYING` are keyed by MASTER name (C88). Hand-kept lists keyed by exact MASTER name (TASK-093 group B, not merged): `BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`, `MIN_BY_NAME`, read through `fundTags`, `rangeWords`, `returnBasisNote`, `statusNote`, `minNeeded`; no tool refreshes them or the 44 corrected Select cards (C110) |
 | In-browser parsers | `window.REFRESH` (~L3177-3944) + `REFRESH.parseSif` (SIF sibling) | Session-only uploads; **also reused by the tools** so a bake equals an upload | The Monitor sheet lists (`SHEET_MAP`, `DEBT_STYLE_SHEETS`, `REFRESH_ONLY_SHEETS`) live here; `bake_month.js` reads what the parser reports, and `rename_schemes.js` keeps only a sub-category mirror of `SHEET_MAP` (`SHEET_SUB`) (D80) |
 | Exports | `window.EXPORTS` (~L3945–5521) | `exportXlsx`, `exportPpt`, `exportTabSlide`, `exportMaster` | Client-side only; every native slide goes through the PowerPoint design system (D82) |
 | Monthly tools | `tools/*.js`, `tools/lib/*.js`, `tools/build_risk_matrix.py` | Turn source workbooks into new data blocks | Dry-run default; refuse rather than guess |
@@ -57,7 +57,7 @@ silently reverts data - the CI `verify` job refuses a deploy with a missing sibl
 that has no `src`, except the block that calls `ReactDOM.createRoot`, in a Node vm, and writes the resulting
 data globals back into their embedded blocks (`tools/bake_month.js:75-114` and `:233`); the five siblings are
 not run. The page's inline load-time code therefore runs too (for example `linkIdcwToGrowth()` at
-`site/index.html:1474` and `applyPmsPerformance()` at `:3054`), and what it does to `MASTER` is baked in: 35
+`site/index.html:1474` and `applyPmsPerformance()` at `:3054`; it skips a record that has `track`, TASK-093 group B), and what it does to `MASTER` is baked in: 35
 baseline `MASTER` records carry `_pms_source` (34 Equity, 1 Debt; counted with `tools/lib/blocklib.js` on
 `c0fb2dd`), so the baseline block holds PMS/AIF overlay fields. That those 35 come from the bake's capture is
 an inference.

@@ -417,20 +417,29 @@ keep "-" (in the code since TASK-093: `H.perfValue`, see the next section). The 
 deck's `STAR_NOTE`, the last note row of Excel sheet 1, and the tooltip on the screen cells. It says "Not past performance" and "no after-fee rupee return
 of the fund itself", never that no return is published: the performance tables may show a labelled record for the same period. `H.computeKPIs` still has its own copy of the mid-point rule (C92): change both together.
 
-**Hand-kept fund terms and records** (3-Dec-2026, TASK-093). No tool refreshes these four stores. Re-read them every month (monthly
+**Hand-kept fund terms and records** (3-Dec-2026, TASK-093 groups A and B). No tool refreshes these stores. Re-read them every month (monthly
 process, step 15a), and write them only through `tools/lib/blocklib.js` or a reviewed edit:
-- **`track` and `ret_note` on a record** (six: Inquant Debt Plus Fund, ICICI Prudential PIPE Fund, Motilal Oswal Alternative Investment
-  (Inbound), Alchemy India Long Term Fund (Inbound), DSP Global Equity Fund (Outbound), Abans Multi Asset Fund). Use `track` when a
-  document prints returns that must not enter the rupee totals: a US dollar record, another strategy's or a master fund's record,
-  or one not confirmed as after fees. The label must say whose record it is, the currency and the as-on date. Never put such a
+- **`track` and `ret_note` on a record** (8: ICICI Prudential PIPE Fund, Motilal Oswal Alternative Investment
+  (Inbound), Alchemy India Long Term Fund (Inbound), DSP Global Equity Fund (Outbound), Abans Multi Asset Fund, and since group B JioBlackRock Advantage World,
+  Aditya Birla Emerging Market and Edelweiss Greater China Fund). Use `track` when a
+  document prints returns that must not enter the rupee totals: a US dollar record, another strategy's or a master fund's record. The label must say whose record it is, the currency and the as-on date. Never put such a
   figure in `r1y`, `si` and so on, and never fill both. **A GIFT City record is stored twice** (`NEW_GIFT` and MASTER); an Offshore
-  record only in `var OFFSHORE`.
-- **`LIQ_OVERRIDE`** (27 funds): the word and its note go together, and each needs a printed source. The word moves the Portfolio
+  record only in `var OFFSHORE`. `applyPmsPerformance` skips a record that has `track` or `ret_note`, so the vendor file cannot bring an older basis back.
+- **Own printed returns with a label** (the owner, 3-Dec-2026): Neo Yield Enhancer (before fees), Sundaram F.I.R.S.T. (Moderate variant) and Inquant Debt Plus (both not confirmed as after fees), and Northern Arc (after fees): plain figures from the one-pager with a dated `ret_note`, no `track`. They stand in the proposal and count in every total. The words "before fees" or "not confirmed as after fees" in `ret_note` drive the sentence under the tables (`H.feeLabel`, `H.returnFeesNote`): keep them exactly. **A `ret_note` stops the vendor file for that fund, so a person must refresh its figures and date each Reckoner month;** deleting the label hands the fund back to the vendor file.
+- **`LIQ_OVERRIDE`** (51 funds): the word and its note go together, and each needs a printed source. The word moves the Portfolio
   Liquidity percentages that clients see, also when an old proposal is opened again.
 - **`window.PMS_EXIT_LOAD_DESK`** (2 PMS): it wins over the vendor text for good, so a later real change of the load stays hidden until
   someone re-reads the Reckoner.
 - **`tenure`** on a record wins over the class text.
-`fund_terms.test.js` checks their consistency and names a fund that was renamed or removed. It cannot know that a document changed.
+- **Four lists in the page code** (group B): `H.BEFORE_PERF_FEE` (debt funds whose range is before a performance fee: Inquant, UTI Structured Debt IV, Neo Infra Income II, InCred Credit III),
+  `H.CLOSED_FUNDS` (Stallion Asset Core Fund), `H.RESTRICTED_INTL` (pinned list of 64 rupee international mutual funds; a tag, the Moderator's proposal, to be confirmed by the owner) and
+  `H.FOCUSED_LIST` (10 funds, the desk's Focused List; picker, switch list and Select card only, never Section 4, Live Output, Excel or the deck). Change one only when the Reckoner,
+  the fund house or the desk says so. `H.MIN_BY_NAME` holds four PMS/AIF minimums (Singularity Equity Fund I 5 Cr, Carnelian Bharat Amritkaal 5 Cr, InCred Growth Partners II 2 Cr, SageOne Core 2 Cr);
+  every SIF is Rs 10 lakh per investor and fund house, the SIFs of one fund house (`getAMC`) counting together (`H.minNeeded`, `H.minText`; the desk is to confirm the rule). Below the
+  minimum the downloads are disabled, as for PMS and AIF.
+- **The 44 Centricity Select cards** corrected from the November 2026 Reckoner one-pagers carry "Updated from: Investment Reckoner, November 2026". `merge_reckoner.js` keeps retained cards
+  byte for byte, so nothing refreshes them (C110): read the one-pagers each Reckoner month.
+`fund_terms.test.js` checks their consistency and names a fund that was renamed or removed. `status_notes.test.js` compares every list of the page with the page: it fails with the name when an international mutual fund comes, goes or is renamed (so the pinned `H.RESTRICTED_INTL` is read again), and names C108 as known. Neither can know that a document changed.
 
 **The index rows under the PMS and AIF tables** (C41, 3-Dec-2026, TASK-093) come from `PMS_PERFORMANCE.benchmarks`, which step 15 refreshes
 from the deck. They stand under the date `DATA_DATES.pms`, which that step does not set (C57): refresh both in the same run.
@@ -438,7 +447,7 @@ from the deck. They stand under the date `DATA_DATES.pms`, which that step does 
 **Return-basis notes and `DATA_DATES.debtYtm`** (27-Nov-2026, TASK-089, D118). The client-facing range is the
 "Indicative Return Range". Every proposal carries `H.RETURN_BASIS_NOTE` ("Indicative returns are post-expense and
 pre-tax.") under Section 4's table, under the Live Output Investment Proposal tab, under Excel sheet 1 and on every deck
-Investment Option slide (through `footerBlock`, measured). When the proposal holds a debt mutual fund, `H.debtYtmNote`
+Investment Option slide (through `footerBlock`, measured). Since group B the page calls `H.returnBasisNote(selected)`: when a held fund is in `H.BEFORE_PERF_FEE` it reads "Indicative returns are post-expense and pre-tax, and before the performance fee for <names>." (the constant `H.RETURN_BASIS_NOTE` is unchanged); the deck's written fallback disclaimer says the same. `H.statusNote(selected)` adds one line under the tables (screen, Excel, Investment Option slides) for a closed fund, a restricted international fund or an Inbound GIFT City fund. The fee words do not stand on the KPI tiles, the weighted rows or the Master export (C111). When the proposal holds a debt mutual fund, `H.debtYtmNote`
 adds "Indicative ranges for debt mutual funds are based on the category average YTM as on <DATA_DATES.debtYtm>."
 - **The single gate is `H.isDebtMutualFund`:** asset class Debt, product class Mutual Fund or ETF, minus the
   closure-private `DEBT_YTM_EXCLUDED` (11 records whose band the D117 YTM rule does not set: 4 Quantum Liquid
