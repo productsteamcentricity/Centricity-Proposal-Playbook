@@ -24,7 +24,7 @@ Focused List, printed exit loads and terms. Every row of the change list names i
 | Records in `track` | Outside the proposal and the totals: US dollar, master fund or other strategy records only. New: JioBlackRock Advantage World, Aditya Birla Emerging Market (master fund records, US dollar), Edelweiss Greater China Fund. 8 in all (Inquant left). `H.TRACK_NOTE` now says "Records in US dollars or of another fund or strategy are left out of the Portfolio Weighted row." |
 | Tags and notes | `H.RESTRICTED_INTL` (64 rupee international mutual funds, pinned list) "Fresh investment restricted"; `H.CLOSED_FUNDS` (Stallion Asset Core Fund) "Closed to new investments"; 39 "(Inbound)" GIFT City funds "Not for resident Indians". Tags in the picker, switch list and Section 4 (closed and Inbound also on the Select card). One note under the tables when such a fund is held (`H.statusNote`). Nothing is blocked. The restricted tag is the Moderator's proposal, to be confirmed by the owner |
 | Lock-in | 23 of 24 retirement and children's funds read "5-year lock-in or until retirement age / until the child turns 18, whichever is earlier" (`H.exitLoadFor`) |
-| Liquidity | All 31 SIFs Open Ended, "Redemption as per the scheme's terms" (`LIQUIDITY_MAP`), four with their printed redemption days. 13 GIFT City funds and Inquant Open Ended with printed terms (the 13th: ValueQuest India GIFT Fund (Listed) (Inbound), exit load "1% within 24 months", October 2026 Offshore deck, slide 84); exit loads of Renaissance, Edelweiss Multi Manager and Tata Gift City filled. `LIQ_OVERRIDE` 27 -> 51 |
+| Liquidity | All 31 SIFs Open Ended, "Redemption as per the scheme's terms" (`LIQUIDITY_MAP`), four with their printed redemption days. 13 GIFT City funds and Inquant Open Ended with printed terms (the 13th: Valuequest Gift City Fund - Listed (Inbound), exit load "1% within 24 months", October 2026 Offshore deck, slide 84); exit loads of Renaissance, Edelweiss Multi Manager and Tata Gift City filled. `LIQ_OVERRIDE` 27 -> 51 |
 | Select cards | 44 corrected from the November one-pagers; undated returns and targets no longer printed removed; each has "Updated from: Investment Reckoner, November 2026". `merge_reckoner.js` keeps retained cards byte for byte: nothing refreshes them (C110) |
 | Minimums | `H.MIN_BY_NAME`: Singularity Equity Fund I 5 Cr, Carnelian Bharat Amritkaal 5 Cr, InCred Growth Partners II 2 Cr, SageOne Core 2 Cr. Every SIF Rs 10 lakh per investor and fund house; the SIFs of one fund house (`getAMC`) count together (`H.minNeeded`, `H.minText`). Below it the downloads are disabled, and the message above the buttons names the funds. The desk is to confirm the per-fund-house rule |
 | Focused List | `H.FOCUSED_LIST` (10 funds): tag in the picker, switch list and Select card only; never in Section 4, Live Output, Excel or the deck |
@@ -56,7 +56,7 @@ date but has a 1-year return, so it stays annualised, which is right.
 | PMS / AIF | 696 / 10 | 696 / 10 | none |
 | Duplicates, script errors | 0, 0 | 0, 0 | none |
 | `window.H` keys | 80 | 97 | 17 new (list above) |
-| `npm test` | 12 files | 13 files | `status_notes.test.js`; `fund_terms.test.js` 154 -> 220 checks |
+| `npm test` | 12 files | 13 files | `status_notes.test.js`; `fund_terms.test.js` 154 -> 210 checks |
 
 ## Tests (OPS-03)
 
@@ -74,9 +74,11 @@ date but has a 1-year return, so it stays annualised, which is right.
 - **financial-data-reviewer** (on `a6381dc`): GO WITH CONDITIONS. No wrong range, return, AUM, exit load or liquidity figure; every MASTER record compared with the base, all 44 cards read against their slides.
   Done after it: the InCred Growth Partners II description, the AUM words of three cards (firm-wide, both series, all strategies), the core and satellite words of the Buoyant AIF card, two targets no longer
   printed (Motilal Oswal Founders Fund, Vedartha), and the message above the download buttons, which now names the funds below their minimum. For the owner: BeeGlobal's 25-30% (C113) and Vivriti Diversified Bond III
-  at 13-14.5%, where D121 point 2 says 14-15%. Small gaps: C114.
+  at 13-14.5%, where D121 point 2 says 14-15%. Small gaps: C114. Delta check on `8ed02ed`: **GO**; no wrong value; a false vendor row changes none of the labelled funds. D121 points 2 and 4 are to be updated by the Moderator.
 - **qa-verifier, first round** (on `a6381dc`): nothing failed (tests, picker, tags, Section 4, share link, 22 cards, SIF minimum in seven cases, both exports).
-- **Second round on the final page** (the owner's corrections and the review fixes): see the PR.
+- **qa-verifier, second round** (on `8ed02ed`, the final page): nothing failed. The three funds, the sentence about fees, the deck rendered (28 slides, no problem found), Excel opened, the nine Live Output tabs, Regular and Direct,
+  the allocation sheet out and back in, the old name "Edelweiss Greater China" on upload; a plain proposal of funds not in the list equals the base in Section 4, the 13 Excel sheets and all 25 slides. Not done: an export in Direct mode.
+- **Rehearsal and breaks repeated on the final page** (OPS-03): 0 unlisted differences; 64 of 64 breaks caught.
 
 ## Rollback
 

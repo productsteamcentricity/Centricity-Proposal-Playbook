@@ -41,7 +41,7 @@ Dates are commit dates in IST.
 - 44 Centricity Select cards corrected from the November 2026 Reckoner one-pagers, with the row "Updated from: Investment Reckoner, November 2026"; undated returns removed.
 - Minimum investment: four PMS/AIF minimums by name (`H.MIN_BY_NAME`); every SIF Rs 10 lakh per investor and fund house, the SIFs of one fund house counted together
   (`H.minNeeded`, `H.minText`); below it the downloads are disabled, as for PMS and AIF.
-- `fund_terms.test.js` 154 -> 220 checks. `npm test` 13 of 13 files. `PERF_KEEP_NAME` is empty.
+- `fund_terms.test.js` 154 -> 210 checks. `npm test` 13 of 13 files. `PERF_KEEP_NAME` is empty.
 
 ### Notes
 - Not published: waiting for the Gate B review and the owner's yes. New KNOWN_ISSUES C108 to C114; C105 extended. The "Fresh investment restricted" tag and the per-fund-house SIF rule are

@@ -112,7 +112,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   and a deck without the image sibling: one logo per slide in the right ink, clear of the divider line; every image measured
   under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
   `pickedLogo` on to the page need the browser check (section 3, row 12).
-- `fund_terms.test.js` (220 checks since TASK-093 group B, 154 before; added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
+- `fund_terms.test.js` (210 checks since TASK-093 group B, 154 before; added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
   Performance Sheet and proposal tab, and runs the real Excel and deck exports. Every name in `LIQ_OVERRIDE` and
   `PMS_EXIT_LOAD_DESK` is on the page (it names one that is gone); the desk load wins over a changed vendor text, for the named
   funds only; no Select card contradicts the liquidity word; a mid-point is a dash and a published figure is not; a `track` record has no plain return, has a dated label, shows
