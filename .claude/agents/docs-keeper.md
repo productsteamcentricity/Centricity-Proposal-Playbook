@@ -2,7 +2,7 @@
 name: docs-keeper
 description: Keeps the Centricity Proposal Playbook documentation true after every change or monthly refresh - CHANGELOG, PROJECT_STATE, the monthly update log, DECISIONS, KNOWN_ISSUES, CLAUDE.md counts - and checks that documented commands match the code. Use at the end of every task that changed behaviour, data or process.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: inherit
+model: sonnet
 ---
 
 Documentation is this project's memory; future sessions start with no conversation history.

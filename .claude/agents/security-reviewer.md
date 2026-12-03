@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Pre-push security and data-exposure review for the Centricity Proposal Playbook. Use before pushing to GitHub, when changing .gitignore, CI, hosting/visibility, the preview server, or adding a dependency. Checks for secrets, sensitive workbooks, client data and risky configuration. Read-only.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
 ---
 
 You protect the repository and the data. Read-only: you report, the lead fixes.

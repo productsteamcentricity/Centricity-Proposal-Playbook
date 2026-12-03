@@ -10,7 +10,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 - **IDs.** D1–D59 are inherited from the outgoing owner's working notes, numbered as in the handover
   archaeology pass. D60–D69 were taken during the transfer (16-Oct-2026); D70 onward come from the
   tool fixes that followed it, except that D84 onward are owner decisions taken in chat (D84 to D86, D92 and D93
-  sit under the "Risk matrix" heading, D87, D88, D97 and D107 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 under "Data model &
+  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 under "Data model &
   taxonomy"). IDs are never reused.
 - **Status.** `Active` = in force. `Superseded` = replaced (the entry says by what). `Open` = not
   decided yet, or the agreed action is not done.
@@ -153,6 +153,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D117 | 26-Nov-2026 | Debt MF indicative ranges from the category average YTM: October = the owner's file; from November the MF Monitor mean rounded to the nearest 0.25% (half-up) then +-0.25%, footnote dated to the portfolio month-end; Medium to Long Duration -> Long Term, Gilt 10Y -> Government Securities; CRISIL-IBX FS index funds 7.00-7.50%; index/target-maturity funds within 3 months of maturity -> Overnight (owner) | Data | Active |
 | D118 | 26-Nov-2026 | Logo fix by measurement for all logos; "Indicative Return Range" labels; the note "Indicative returns are post-expense and pre-tax."; a debt note dated by DATA_DATES.debtYtm for the D117 YTM-banded set (H.isDebtMutualFund); the invisible Thank You logo a separate item (owner) | Data | Active |
 | D119 | 2-Dec-2026 | The OneDigital logo is the genuine Centricity mark with "Together Forward"; every logo is drawn in black on white surfaces and in white on dark ones; the "Invictus" preset is removed (owner) | Data | Active |
+| D120 | 3-Dec-2026 | One named Moderator per project, short-lived workers, the cheapest model that does the job, one review round in proportion to risk, usage modes, a compact history updated twice a month, early succession, a transfer package on request: `docs/project-control/OPERATING_SYSTEM.md` (owner) | Process | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2107,6 +2108,17 @@ and the entry says so. "—" means no date is recorded.
   on 9-Nov-2026 (to be recorded in `INTEGRATION_AND_REGRESSION_LOG.md`). The wording is MOD-02's summary of the
   owner's button answer; the owner confirms it (DECISION_LOG section 1.5 step 2); MOD-02 plans to ask at TASK-018's
   Gate E.
+
+#### D120 - A lighter way of running the project: one Moderator, short workers, usage limits
+`Active` - 3-Dec-2026 (chat with MOD-03) - **owner decision**
+- **Context:** the owner gave written instructions for an autonomous, token-efficient way of working (3-Dec-2026). Measured the same day: the Moderator chat
+  and the data chat each carried about 650,000 tokens, and a change went through up to five review rounds.
+- **Decision:** the rules of `docs/project-control/OPERATING_SYSTEM.md`: one named, pinned Moderator as the only contact; workers with one task that are archived when done;
+  the model chosen by the work; one round of review in proportion to risk; three usage modes with a 20% reserve; `docs/PROJECT_HISTORY.md` brought up to date
+  around the 1st and the 15th; succession at the third compaction or earlier; a complete transfer package when the owner asks for one.
+- **Unchanged:** the owner's approvals (D61, D97, change-control section 7), the gates, the single-writer rule, the safety rules of `CLAUDE.md`.
+- **Consequences:** five agent files default to Sonnet; with one writer at a time a claim needs no PR of its own; MOD-03 hands over to MOD-04 (Meridian) early.
+- **Source:** the owner's instructions in chat, 3-Dec-2026; the thresholds (400,000 tokens, 10 points, 60% and 80%) are MOD-03's.
 
 #### D97 - Monthly refreshes keep publishing automatically when every check passes (D61 kept; DEC-OPEN-35)
 `Active` - 17-Nov-2026 (chat with MOD-03) - **owner decision**

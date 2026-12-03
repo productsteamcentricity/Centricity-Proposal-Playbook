@@ -39,6 +39,9 @@
 
 ### What to give the next Moderator
 
+Update 3-Dec-2026 (D120): MOD-04 (Moderator Meridian) is ACTIVE. Successions use the short form of
+[`../project-control/OPERATING_SYSTEM.md`](../project-control/OPERATING_SYSTEM.md) section 8; a transfer to another account uses its section 9.
+
 Update 17-Nov-2026 (MOD-03): MOD-03 is ACTIVE (TASK-080). No successor prompt exists for a later Moderator yet: when MOD-03
 hands over it writes one (`MODERATOR_HANDOVER_TEMPLATE.md`, `continuations/README.md`); until then use
 [`MODERATOR_BOOTSTRAP_PROMPT.md`](MODERATOR_BOOTSTRAP_PROMPT.md). The paragraphs below are historical snapshots.

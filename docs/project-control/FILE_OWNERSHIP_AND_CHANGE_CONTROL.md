@@ -31,6 +31,11 @@ apply in full. Related records:
 
 ---
 
+**Update 3-Dec-2026 (D120).** [OPERATING_SYSTEM.md](OPERATING_SYSTEM.md) sets how many reviews a change gets (one round; a second only after a STOP), when a claim must be on
+`origin/main` before the first edit (when two chats write at once, before a succession, and always for a monthly refresh), that a Material change has a plan
+in its ticket instead of a contract and pre-check (it replaces those two cells of the table in section 7) and how chats are used. Where this file asks for more, that file wins. The risk
+classes, the high-risk triggers, the single-writer rule, the gates and the owner's approvals below stay in force.
+
 ## 1. Principles
 
 1. **One writer per file group at a time** (section 3). The claim is recorded before editing and released
@@ -155,7 +160,7 @@ but nobody edits it without first claiming it.
    the same group (section 3). It checks the shared interfaces the change touches in the
    [INTERFACE_CONTRACTS.md](INTERFACE_CONTRACTS.md) ripple lists and adds every file a ripple list requires
    to the claim. It checks the task's dependencies in [TASK_REGISTER.md](TASK_REGISTER.md).
-2. **Classify the change** (section 7). For a material or high-risk change, write the change-impact
+2. **Classify the change** (section 7). For a material change, a short plan in the ticket (D120). For a high-risk change, write the change-impact
    contract (section 6) into the task's entry in ACTIVE_CHANGE_REGISTER and have the Guardian review it
    (Gate B pre-check) before step 3; the chat that will implement may be started first and draft the contract
    in a contract phase that edits nothing and holds no claim (as GOV-01 did; section 6, "Who"). A routine
@@ -163,7 +168,7 @@ but nobody edits it without first claiming it.
 3. **Record the claim.** The Moderator adds the row (task, chat, workstream, worktree, source branch and
    baseline, task branch, files, interfaces, dependencies and overlaps, status) and commits it to `main` in
    a docs PR; several register updates may share one PR. **A claim is in force when it is on
-   `origin/main`.** Fields not known yet (baseline SHA when the branch is cut later, latest commit, PR
+   `origin/main`** (since 3-Dec-2026, D120: when only one chat writes, and it is not a monthly refresh, it is in force on the Moderator's message, and the row follows in the next record). Fields not known yet (baseline SHA when the branch is cut later, latest commit, PR
    number) are filled from the chat's reports in the next register update.
 4. **Launch.** The Moderator gives the chat a launch packet: task ID, contract, claimed files, files it must
    not touch, worktree, branch name, the gates it must pass and the Gate A report it must return.
