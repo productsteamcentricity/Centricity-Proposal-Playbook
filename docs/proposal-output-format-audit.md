@@ -148,9 +148,11 @@ fallback, when the record carries no return series of its own (1Y = 3Y = 5Y with
 83 records: 50 bonds, 16 AIF, 6 FD, 5 unlisted equity, 4 PMS, 1 REIT, 1 GIFT City; no false positive
 found), or when a PMS/AIF performance source leaves that period blank (31 cells on 16 records). It
 reads the stored MASTER record, so a Direct-plan figure or a user's own return override is never
-marked. The deck adds one note: "* No return is published for this period: the figure is the expected
-return held in the data (the IRR band mid-point, or the yield or rate of a bond or FD), not past
-performance. Weighted rows include these figures." The on-screen table still marks only the fallback.
+marked. The deck adds one note. Since 3-Dec-2026 (TASK-093) it reads: "* Not past performance: the expected return
+(mid-point of the indicative return range, or yield or rate of a bond or FD), where no after-fee rupee return of
+the fund itself is available for this period. Weighted rows include these figures." It must stay on one line (checked by
+`fund_terms.test.js`): a second line gives some proposals one more Investment Option slide. (Before: "* No return is published for this period: ...". That became untrue when the performance
+tables began to show labelled records, `track`.) The on-screen table still marks only the fallback.
 
 ## 5. Data integrity
 

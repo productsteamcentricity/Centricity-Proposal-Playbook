@@ -54,6 +54,11 @@ const liq = ov ? vm.runInNewContext('(' + ov + ')') : {};
 check('LIQ_OVERRIDE read', Object.keys(liq).length > 2);
 for (const n of Object.keys(liq)) check(`LIQ_OVERRIDE name is on the page: ${n}`, onPage.has(n), 'renamed or removed -> update the entry');
 for (const n of Object.keys(liq)) if (onPage.has(n)) check(`LIQ_OVERRIDE is what the page shows: ${n}`, String(H.classifyLiquidity(M.find(f => f.name === n))) === String(liq[n]));
+{ // a Select card that names the structure, the tenure or the horizon must not say the opposite of the liquidity word
+  const said = c => (c.details || []).map(r => JSON.stringify(r)).filter(r => /structure|horizon|tenure|type/i.test(r)).join(' '), bad = []; let n = 0;
+  for (const [name, c] of Object.entries(W.CENTRICITY_SELECT)) { const f = M.find(r => r.name === name), t = said(c), cl = /closed?[ -]ended/i.test(t), op = /open[ -]ended/i.test(t); if (!f || cl === op) continue; n++; if (H.classifyLiquidity(f)[0] !== (cl ? 'Close Ended' : 'Open Ended')) bad.push(name); }
+  check('no Select card contradicts the liquidity word', n > 2 && bad.length === 0, n + ' cards; ' + bad.join(' | '));
+}
 const desk = W.PMS_EXIT_LOAD_DESK || {};
 check('desk exit loads present', Object.keys(desk).length > 0);
 for (const n of Object.keys(desk)) {
@@ -182,7 +187,8 @@ class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', do
 
     W.PptxGenJS = Pptx; H.buildOverlapPng = () => null;
     const deck = async fs0 => { await EX.exportPpt(sel(fs0), 100, 'Cr'); const sl = Pptx.last.slides, title = s => { const t = s.items.find(i => i.type === 'text' && i.o && i.o.y === 0.15); return t ? String(t.t) : ''; };
-      const perf = sl.filter(s => /^Fund Performance/i.test(title(s))); return { rows: perf.flatMap(s => s.items.filter(i => i.type === 'table').flatMap(i => i.r.map(r => r.map(c => String(c.text))))),
+      const perf = sl.filter(s => /^Fund Performance/i.test(title(s))), words = s => s.items.filter(i => i.type === 'text').map(i => Array.isArray(i.t) ? i.t.map(x => x.text).join(' ') : String(i.t)).join(' ');
+      return { slides: perf.map(s => ({ text: words(s), tables: s.items.filter(i => i.type === 'table').length, names: s.items.filter(i => i.type === 'table').flatMap(i => i.r.map(r => String(r[0].text))) })), rows: perf.flatMap(s => s.items.filter(i => i.type === 'table').flatMap(i => i.r.map(r => r.map(c => String(c.text))))),
         text: perf.flatMap(s => s.items.filter(i => i.type === 'text').map(i => Array.isArray(i.t) ? i.t.map(x => x.text).join(' ') : String(i.t))).join(' '), all: JSON.stringify(sl.map(s => s.items.map(i => i.r || i.t))) }; };
     const e = SYN.find(f => f.sub_category === 'ELSS'), d = await deck([pub, mid, trk, e]), r = n => d.rows.find(x => x[0].startsWith(n)) || [];
     check('deck: performance slides found', d.rows.length > 3);
@@ -191,6 +197,19 @@ class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', do
     check('deck: the track row shows its figures, label and no star', r(trk.name).includes('-4.50%') && r(trk.name)[0] === H.perfName(trk) && !r(trk.name).slice(1).some(x => /\*/.test(x)), r(trk.name).join(' | '));
     check('deck: the weighted row is the published fund alone', d.rows.some(x => /^Portfolio Weighted/.test(x[0]) && x.includes('8.10%') && x.includes('14.10%')) && !d.rows.some(x => /^Portfolio Weighted/.test(x[0]) && x.includes('17.00%')), d.rows.filter(x => /^Portfolio/.test(x[0])).map(x => x.join(' ')).join(' || '));
     check('deck: the note about left-out records', d.text.includes(H.TRACK_NOTE) && !(await deck([pub, mid])).text.includes(H.TRACK_NOTE));
+    { // the note stands only on the slides that hold such a record: one long table before it, then two short tables sharing a slide
+      const mf = (ac, n) => M.filter(f => f.product_class === 'Mutual Fund' && f.asset_class === ac && f.r3y != null).slice(0, n), has = s => s.text.includes(H.TRACK_NOTE), own = s => s.names.some(n => n === H.perfName(trk));
+      for (const [label, list, shape] of [['one long table', mf('Equity', 45), s => s.tables === 1], ['two tables on a slide', mf('Equity', 3).concat(mf('Debt', 3)), s => s.tables > 1]]) {
+        const q = await deck(list.concat(trk));
+        check(`deck, ${label}: the note only on a slide with such a record`, q.slides.some(s => !own(s) && shape(s)) && q.slides.filter(own).length === 1 && q.slides.every(s => has(s) === own(s)), q.slides.map(s => s.tables + (own(s) ? ' record' : ' -') + (has(s) ? '+note' : '')).join(', '));
+        check(`deck, ${label}: no layout warning`, W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.length === 0);
+      }
+    }
+    { const bond = R('Bond', { asset_class: 'Debt', product_class: 'Bonds', sub_category: 'ZZ BOND', irr_low: 0.07, irr_high: 0.08, r1y: 0.08, r3y: 0.08, r5y: 0.08 }); M.push(bond); SYN.push(bond); const q = await deck([pub, bond]), all = q.all + q.text;
+      check('deck: the star note does not say that no return is published', all.includes('* Not past performance: the expected return (mid-point of the indicative return range') && all.includes('Weighted rows include these figures.') && !/no return is published/i.test(all)); }
+    check('page: no text says that no return is published', !/no return is published/i.test(html));
+    { const { DS, TXT } = EX._ds, note = (html.match(/const STAR_NOTE = "([^"]+)"/) || [])[1] || '';   // a second line would push rows off a full Investment Option slide
+      check('deck: the star note fits on one line', note.length > 100 && TXT.lines(note, DS.R - DS.PNUM_W - 0.15 - DS.X, DS.pt.note, false) === 1); }
     check('deck: the ELSS lock-in on the Investment Option slide', d.all.includes(LOCK));
     check('deck: no layout warning', W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.length === 0, W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.slice(0, 2).join(' | '));
   } catch (e) { check('parser and deck ran', false, e.message); }

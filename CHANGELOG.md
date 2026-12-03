@@ -24,16 +24,18 @@ Dates are commit dates in IST.
 - Silverdale Target Return Fund Jun 2030 (Offshore Funds): MASTER effective 7,714 -> 7,715.
 - `track` and `ret_note` on six records: returns that only the fund performance tables show, with a label that says whose record it is,
   the currency and the date. They never enter a total.
-- `tools/test/fund_terms.test.js` (146 checks).
+- `tools/test/fund_terms.test.js` (154 checks).
 
 ### Changed
-- Exit loads of 69 funds read differently: 29 corrected from the Reckoner, the fund list and the MF Monitor, 40 ELSS funds now name the 3-year
+- Exit loads of 70 funds read differently: 30 corrected from the Reckoner, the fund list and the MF Monitor, 40 ELSS funds now name the 3-year
   lock-in.
-- Portfolio Liquidity: 24 existing funds take their printed terms, and 13 of them move from Close Ended to Open Ended. These percentages change in
-  proposals made earlier when they are opened again.
+- Portfolio Liquidity: 25 existing funds take their printed terms. 13 of them move from Close Ended to Open Ended, and Vedartha Series 1 moves to Close Ended
+  (5 years, +1 +1). These percentages change in proposals made earlier when they are opened again.
+- The note behind "*" (deck, Excel, screen) reads "Not past performance: ... where no after-fee rupee return of the fund itself is available for this
+  period". It said that no return is published, which is no longer true for the funds with a labelled record.
 - The fund performance tables show a dash where the figure was only the middle of the expected range (D114 point 2).
 - Category texts: GIFT City and Offshore Funds no longer say that they stay outside the LRS limit; Debt AIF no longer promises a multi-year lock-in.
-- Tenure of 5 funds, 8 rows on 7 Centricity Select cards, 5 more accepted fund names for uploads.
+- Tenure of 5 funds, 9 rows on 8 Centricity Select cards, 5 more accepted fund names for uploads.
 
 ### Fixed
 - The four index rows under the PMS and AIF tables showed values of May 2026; they now follow the monthly figures (C41).

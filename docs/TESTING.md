@@ -112,11 +112,12 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   and a deck without the image sibling: one logo per slide in the right ink, clear of the divider line; every image measured
   under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
   `pickedLogo` on to the page need the browser check (section 3, row 12).
-- `fund_terms.test.js` (146 checks, added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
+- `fund_terms.test.js` (154 checks, added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
   Performance Sheet and proposal tab, and runs the real Excel and deck exports. Every name in `LIQ_OVERRIDE` and
   `PMS_EXIT_LOAD_DESK` is on the page (it names one that is gone); the desk load wins over a changed vendor text, for the named
-  funds only; a mid-point is a dash and a published figure is not; a `track` record has no plain return, has a dated label, shows
-  its figures without "*" and stays out of both weighted rows, Section 4 and the totals; ELSS exit loads; the parser's three
+  funds only; no Select card contradicts the liquidity word; a mid-point is a dash and a published figure is not; a `track` record has no plain return, has a dated label, shows
+  its figures without "*" and stays out of both weighted rows, Section 4 and the totals; the deck's note about such records stands only on
+  the slides that hold one; no text on the page says that no return is published, and the star note fits on one line; ELSS exit loads; the parser's three
   headings; the index rows equal `PMS_PERFORMANCE.benchmarks` in all seven periods; GIFT City records agree in `NEW_GIFT` and MASTER.
   After a rename or a Reckoner run a failure here usually means: correct the hand-kept entry it names, with the owner.
 

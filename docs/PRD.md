@@ -704,7 +704,8 @@ Three cards. The changes they make are **session-only**.
   that wait for the owner (Sundaram F.I.R.S.T. Debt PMS, Northern Arc Money Market Alpha Fund), still show theirs.
 - A record may carry `track`: returns that must not enter the rupee totals, because they are in US dollars, belong to another fund or
   strategy, or are not confirmed as after fees. Only these tables show them, without "*", with a label beside the name
-  (`ret_note`: whose record, currency, as-on date). The "Portfolio Weighted" row leaves them out, and a note says so.
+  (`ret_note`: whose record, currency, as-on date). The "Portfolio Weighted" row leaves them out, and a note says so under that
+  table or on that slide.
 - Section 4, the Live Output "Investment Proposal" tab, Excel sheet 1 and the Investment Option slides are unchanged: the recorded
   return or the starred mid-point, never `track`.
 
