@@ -10,7 +10,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 - **IDs.** D1–D59 are inherited from the outgoing owner's working notes, numbered as in the handover
   archaeology pass. D60–D69 were taken during the transfer (16-Oct-2026); D70 onward come from the
   tool fixes that followed it, except that D84 onward are owner decisions taken in chat (D84 to D86, D92 and D93
-  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119 and D121 under "Data model &
+  sit under the "Risk matrix" heading, D87, D88, D97, D107 and D120 under "Process", D98, D101, D102, D104, D105 and D108 under "Reckoner / PMS / AIF", D89 to D91, D94 to D96, D99, D100, D103, D106, D109 to D113, D114 to D119, D121 and D122 under "Data model &
   taxonomy"). IDs are never reused.
 - **Status.** `Active` = in force. `Superseded` = replaced (the entry says by what). `Open` = not
   decided yet, or the agreed action is not done.
@@ -154,7 +154,8 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D118 | 26-Nov-2026 | Logo fix by measurement for all logos; "Indicative Return Range" labels; the note "Indicative returns are post-expense and pre-tax."; a debt note dated by DATA_DATES.debtYtm for the D117 YTM-banded set (H.isDebtMutualFund); the invisible Thank You logo a separate item (owner) | Data | Active |
 | D119 | 2-Dec-2026 | The OneDigital logo is the genuine Centricity mark with "Together Forward"; every logo is drawn in black on white surfaces and in white on dark ones; the "Invictus" preset is removed (owner) | Data | Active |
 | D120 | 3-Dec-2026 | One named Moderator per project, short-lived workers, the cheapest model that does the job, one review round in proportion to risk, usage modes, a compact history updated twice a month, early succession, a transfer package on request: `docs/project-control/OPERATING_SYSTEM.md` (owner) | Process | Active |
-| D121 | 3-Dec-2026 | The owner's answers on TASK-093: PR #83 published (liquidity words, Reckoner index rows, labelled records, two notes, category texts); debt PMS/AIF ranges = one-pager expected YTM less the fixed management fee, a single figure rounded to 0.5 into a 0.5-wide range; international ranges in rupees; Neo Yield Enhancer October returns; SIFs Open Ended; Canara Robeco from the Direct monitor; the Reckoner one-pager of every fund read each month (owner) | Data | Active; group B not yet published |
+| D121 | 3-Dec-2026 | The owner's answers on TASK-093: PR #83 published (liquidity words, Reckoner index rows, labelled records, two notes, category texts); debt PMS/AIF ranges = one-pager expected YTM less the fixed management fee, a single figure rounded to 0.5 into a 0.5-wide range; international ranges in rupees; Neo Yield Enhancer October returns; SIFs Open Ended; Canara Robeco from the Direct monitor; the Reckoner one-pager of every fund read each month (owner); updated the same evening: own one-pager returns count in the totals, with a label; group B approved | Data | Active; group B (PR #86) approved by the owner, published when Gate B passes |
+| D122 | 3-Dec-2026 | Every month the returns of the PMS that are not in the Investment Reckoner are looked up on the APMI website, at the data month-end, with APMI shown as the source (owner) | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1425,6 +1426,23 @@ and the entry says so. "—" means no date is recorded.
 - **Not commented on** (prepared as proposed and shown before they publish): the notes, the method of the monthly debt ranges, the 20 November launches, SIF yearly since-inception figures, master fund records.
 - **Consequences:** group B (TASK-093, OPS-03, High risk) carries 2 to 5 and the SIF words; DEC-OPEN-27 answered; C41, C98 and TASK-065 closed by PR #83; new C102 to C107.
 - **Source:** the owner's chat answers of 3-Dec-2026 (MOD-04).
+- **Update 3-Dec-2026 (owner, later the same day; where it differs from the points above, this wins):**
+  - **Point 2:** Vivriti Diversified Bond III is 13-14.5, the manager's own expected return, without fee words. The words "before the performance fee" stand on four funds: Inquant Debt Plus, UTI Structured Debt IV, Neo Infra Income II, InCred Credit Opportunities III.
+  - **Point 3:** 25-30 for BeeGlobal confirmed ("Yes, keep 25-30%") after the owner was told that the October Offshore deck prints a target of about 20% a year in US dollars before fees, and a 10% performance fee. Also HDFC Developed Markets 13-15, HDFC Emerging Markets 15-17, Franklin US Equity 14-16.
+  - **Point 4:** a fund's own one-pager return is shown in the performance table and counts in the proposal and in the weighted rows, with a label: Neo Yield Enhancer 1Y 11.25% (before fees); Sundaram F.I.R.S.T. Moderate 8.26% and Inquant Debt Plus 11.09% (not confirmed as after fees). The starred mid-point of the range stays only in a proposal's 1Y, 3Y and 5Y where a fund has no own return ("Keep star figures"; D112 and D114 stand).
+  - **Point 5:** Open Ended by name: the GIFT City funds listed in PR #86 (ValueQuest listed included, an Inbound fund) and Inquant Debt Plus; five of them are new funds, from their printed exit loads or the desk's fund list.
+  - **Notes and status:** "Closed to new investments" for Stallion Asset Core; "Fresh investment restricted" for the rupee international mutual funds (not the ETFs); "Not for resident Indians" for Inbound GIFT City funds; the Focused List on screen only; corrected Select cards and minimums.
+  - **Approval:** the owner had the summary, the before and after table, a sample deck and a sample Excel file, and answered "Yes, keep 25-30%" to "Publish the new ranges and returns once the final review passes?".
+  - **Still open with the desk:** the SIF minimum of Rs 10 lakh per investor and fund house; whether five other private credit ranges, and the Sundaram and Inquant returns, are after fees (C113).
+
+#### D122 - PMS returns that are not in the Investment Reckoner come from the APMI website
+`Active` - 3-Dec-2026 (chat with MOD-04) - **owner decision**
+- **Context:** a few PMS on the page have no figures in the monthly Reckoner. The APMI website publishes the returns of every PMS by month.
+- **Decision:** every month, look up on the APMI website the returns of the PMS that are not in the Reckoner, and only of those.
+- **Rules:** the Reckoner wins where it has a figure; the month-end must be the data month-end (wait until the manager has reported, never mix dates without a label); APMI is shown as the source; strategy names are matched by hand and an unclear match is reported, never guessed; no copy of the whole list is kept or published.
+- **Today:** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha (31-Oct figures live since D108). The page does not name APMI beside them yet; that comes with the next data change.
+- **Consequences:** a step in `MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill, to come with the release record of PR #86 (both files are in that PR).
+- **Source:** the owner's chat messages of 3-Dec-2026 (MOD-04).
 
 ### Analytics & credit
 
