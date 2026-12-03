@@ -1,0 +1,16 @@
+{
+  "_about": [
+    "Recorded answers about since-inception figures (TASK-091B), kept by hand. Any change here makes that refresh High risk.",
+    "blank: the figure of this fund stays empty until the entry is removed. accept: write a figure that failed the plausibility check, for the one plan and the one NAV date (nav) named.",
+    "fund: a MASTER name, present or earlier. plan: Regular, Direct or both (accept: Regular or Direct). decision: the D-number of the owner's answer."
+  ],
+  "checks": [
+    {
+      "fund": "UTI BSE India Sector Leaders ETF",
+      "plan": "both",
+      "action": "blank",
+      "decision": "D123",
+      "why": "source error: 55.88% since 15-Sep-2026 against 9.49% for the index fund on the same index (November 2026 monitor)"
+    }
+  ]
+}

@@ -78,14 +78,19 @@ const EXCLUDED = [
   'Zerodha Nifty LargeMidcap250 Plus 8-13 yr G-Sec 70:30 Index Fund(G)-Direct Plan',
   'Mirae Asset Nifty200 Momentum 30 Plus 8-13 yr G-Sec 50:50 ETF'
 ];
+const namesOf = f => [f.name, f.prev_name].concat(Array.isArray(f.prev_names) ? f.prev_names : []).filter(Boolean);
+const DEBT = M.filter(f => f.asset_class === 'Debt' && (f.product_class === 'Mutual Fund' || f.product_class === 'ETF'));
 for (const name of EXCLUDED) {
   check(`excluded from the YTM note: ${name}`, H.isDebtMutualFund({ name, asset_class: 'Debt', product_class: 'Mutual Fund' }) === false);
-  const f = M.find(x => x.name === name);
-  check(`exclusion still names a MASTER record: ${name}`, !!f,
-    'renamed or removed -> update DEBT_YTM_EXCLUDED with the operator\'s list (D118), in a code PR');
+  // by present or earlier name (C97): exactly one debt fund, so a fold that loses the history, a removed fund and a new fund that
+  // takes the name are all named here
+  const hit = DEBT.filter(f => namesOf(f).includes(name));
+  check(`exclusion still names one debt fund of MASTER: ${name}`, hit.length === 1,
+    hit.length + ' matches -> update DEBT_YTM_EXCLUDED with the operator\'s list (D118), in a code PR: ' + hit.map(f => f.name).join(' | '));
 }
-const matched = M.filter(f => H.isDebtMutualFund(f)).length, cls = M.filter(f => f.asset_class === 'Debt' && (f.product_class === 'Mutual Fund' || f.product_class === 'ETF')).length;
-check('the predicate = the class set minus the exclusions present', matched === cls - EXCLUDED.filter(x => M.some(f => f.name === x)).length, matched + ' of ' + cls);
+// the set of names, not only the count
+const matched = M.filter(f => H.isDebtMutualFund(f)).map(f => f.name), wantSet = DEBT.filter(f => !namesOf(f).some(n => EXCLUDED.includes(n))).map(f => f.name);
+check('the predicate = the class set minus the funds excluded by present or earlier name', matched.length === DEBT.length - EXCLUDED.length && matched.join('|') === wantSet.join('|'), matched.length + ' of ' + DEBT.length);
 const keepDate = W.DATA_DATES.debtYtm;
 try {
   W.DATA_DATES.debtYtm = '31st October 2026';

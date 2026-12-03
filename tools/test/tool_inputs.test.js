@@ -9,7 +9,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tool-inputs-'));
 const NOPE = path.join(TMP, 'missing.xlsx'), NOPE_PPT = path.join(TMP, 'missing.pptx');
 const NOPE_DIR = path.join(TMP, 'no-such-folder'), BAD = path.join(TMP, 'no-such-folder', 'index.html');
 const ANY = path.join(ROOT, 'package.json');
-const LONG = '30th September 2026';
+const LONG = '30th September 2026', NAV = ['--nav-date', '2026-09-30'], NAV2 = [...NAV, '--nav-date-direct', '2026-09-30'], OFF = '2026-10-08';   // OFF: 8 days after LONG
 
 const CASES = [
   ['merge_pms_performance', 'missing source', [NOPE, '--as-on', LONG, '--html', 'site/index.html']],
@@ -22,16 +22,19 @@ const CASES = [
   ['merge_aif_performance', 'bad --html', [ANY, '--html', BAD]],
   ['add_reckoner_funds', 'missing source', [NOPE_PPT]],
   ['add_reckoner_funds', 'bad --html', [ANY, '--html', BAD]],
-  ['bake_month', 'missing source', ['--dir', NOPE_DIR, '--as-on', LONG]],
-  ['bake_month', 'bad --html', ['--dir', NOPE_DIR, '--as-on', LONG, '--html', BAD]],
+  ['bake_month', 'missing source', ['--dir', NOPE_DIR, '--as-on', LONG, ...NAV2], /month folder not found/],
+  ['bake_month', 'no NAV dates', ['--dir', ROOT, '--as-on', LONG], /both required/],
+  ['bake_month', 'NAV date 8 days off', ['--dir', ROOT, '--as-on', LONG, '--nav-date', OFF, '--nav-date-direct', '2026-09-30'], /8 days/],
+  ['bake_month', 'bad --html', ['--dir', NOPE_DIR, '--as-on', LONG, ...NAV2, '--html', BAD], /page not found/],
   ['fill_variant_analytics', 'missing source', ['--dir', NOPE_DIR]],
   ['fill_variant_analytics', 'bad --html', ['--dir', NOPE_DIR, '--html', BAD]],
   ['fold_duplicate_names', 'missing source', ['--monitor', NOPE]],
   ['fold_duplicate_names', 'bad --html', ['--monitor', ANY, '--html', BAD]],
   ['rename_schemes', 'missing source', ['--monitor', NOPE]],
   ['rename_schemes', 'bad --html', ['--monitor', ANY, '--html', BAD]],
-  ['rebuild_directperf', 'missing source', [NOPE]],
-  ['rebuild_directperf', 'bad --html', [ANY, '--html', BAD]],
+  ['rebuild_directperf', 'missing source', [NOPE, ...NAV]],
+  ['rebuild_directperf', 'bad --html', [ANY, ...NAV, '--html', BAD], /page not found/],
+  ['rebuild_directperf', 'no NAV date', [ANY], /--nav-date is required/],
   ['pin_pms_alias', 'bad --html', ['--html', BAD]],
   ['rekey_sif_analytics', 'bad --html', ['--html', BAD]],
   ['fold_index_funds', 'bad --html', ['--html', BAD]],
@@ -50,8 +53,10 @@ const CASES = [
   ['merge_fund_managers', 'bad --html', [ANY, '--html', BAD]],
   ['merge_risk_matrix', 'missing source', [NOPE, '--as-on', '30 Sep 2026']],
   ['merge_risk_matrix', 'bad --html', [ANY, '--as-on', '30 Sep 2026', '--html', BAD]],
-  ['merge_sif_monitor', 'missing source', [NOPE, '--as-on', LONG]],
-  ['merge_sif_monitor', 'bad --sibling', [ANY, '--as-on', LONG, '--sibling', path.join(NOPE_DIR, 'sib.js')]],
+  ['merge_sif_monitor', 'missing source', [NOPE, '--as-on', LONG, ...NAV], /source not found/],
+  ['merge_sif_monitor', 'bad --sibling', [ANY, '--as-on', LONG, ...NAV, '--sibling', path.join(NOPE_DIR, 'sib.js')], /sibling not found/],
+  ['merge_sif_monitor', 'no NAV date', [ANY, '--as-on', LONG], /--nav-date is required/],
+  ['merge_sif_monitor', 'NAV date 8 days off', [ANY, '--as-on', LONG, '--nav-date', OFF], /8 days/],
   ['update_closing_slides', 'missing folder', ['--dir', NOPE_DIR]],
   ['update_market_slides', 'missing folder', ['--slides', NOPE_DIR]],
   ['verify_page', 'bad folder', [NOPE_DIR]],
@@ -64,12 +69,12 @@ for (const t of tools) {
   if (covered.has(t)) continue;
   fail++; console.log('FAIL ' + t + ': no case in tool_inputs.test.js — add one');
 }
-for (const [tool, kind, args] of CASES) {
+for (const [tool, kind, args, says] of CASES) {   // says: the message that must be given, where another input error also exits 2
   const r = cp.spawnSync(process.execPath, [path.join('tools', tool + '.js'), ...args], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
   const out = (r.stderr || '') + (r.stdout || '');
   const why = r.status !== 2 ? 'exit ' + r.status
     : /\n\s+at .+:\d+:\d+\)?|node:(internal|fs)|Error: E[A-Z]+:/.test(out) ? 'stack trace'
-    : !/Usage: node tools\//.test(r.stderr) ? 'no usage line' : null;
+    : !/Usage: node tools\//.test(r.stderr) ? 'no usage line' : says && !says.test(out) ? 'another message' : null;
   if (why) { fail++; console.log(`FAIL ${tool} ${kind}: ${why}\n${out.split('\n').slice(0, 6).join('\n')}`); }
   else { pass++; console.log(`ok   ${tool} ${kind}`); }
 }

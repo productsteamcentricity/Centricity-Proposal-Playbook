@@ -1,10 +1,11 @@
-// The young-fund rule of the monthly MF bake (TASK-067; owner decisions D94 and D103).
+// The young-fund rule of the monthly MF bake (TASK-067; owner decision D94).
 //
 // D94:  a return for a period longer than the fund's life is cleared. The Monitor itself leaves such
 //       cells blank; the old values come from the page parser's non-null merge (a blank cell never
 //       overwrites a stored value, D81), e.g. a Regular plan renamed from its older Direct plan (C20).
-// D103: for a fund younger than one year, the since-inception return `si` is cleared only when it is
-//       beyond +-300% (BOUND = 3.0 as a decimal); every other young-fund `si` stays.
+// The since-inception return `si` is not cleared here (D103 is superseded by D116 point 4): for a fund
+// younger than one year the tools store the absolute return instead, tools/lib/si_basis.js. BOUND (3.0 =
+// 300%) is the limit of the +-300% gates.
 //
 // Date rule. For an ISO NAV date Y-M-D, the start of an N-month period is month M-N (across years),
 // on day min(D, last day of that month); `mtd` starts on the last day of the month before M.
@@ -76,7 +77,6 @@ function lifeClears(rec, inception, navIso) {
   if (!isIsoDate(navIso)) throw new Error(`NAV date "${navIso}" is not a YYYY-MM-DD date`);
   const out = [];
   for (const [k, months] of PERIODS) if (rec[k] != null && inception > periodStart(navIso, months)) out.push(k);
-  if (rec.si != null && isYoung(inception, navIso) && Math.abs(Number(rec.si)) > BOUND) out.push('si');
   return out;
 }
 
