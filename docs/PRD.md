@@ -392,7 +392,7 @@ The current production site is **GitHub Pages**, served from branch `main`, root
 
 | Global | Size (baseline → effective) | Shape |
 |---|---|---|
-| `MASTER` | 7,672 → **7,682** | `[{name, asset_class, product_class, sub_category, irr_low, irr_high, aum, mtd, r1m, r3m, r6m, r1y, r2y, r3y, r5y, r10y, si, expense, inception (ISO), fund_mgr, exit_load, mcap_large/mid/small/other, ytm, avg_maturity, mod_duration, bond_issuer, bond_rating, prev_name?, sif_raw?, sif_amc?, …}]` |
+| `MASTER` | 7,672 → **7,682** | `[{name, asset_class, product_class, sub_category, irr_low, irr_high, aum, mtd, r1m, r3m, r6m, r1y, r2y, r3y, r5y, r10y, si, expense, inception (ISO), fund_mgr, exit_load, mcap_large/mid/small/other, ytm, avg_maturity, mod_duration, bond_issuer, bond_rating, prev_name?, prev_names?, tenure?, track?, ret_note?, sif_raw?, sif_amc?, …}]` (`track`, `ret_note`: see "Fund performance tables", 3-Dec-2026) |
 | `MASTER` Direct Equity rows (5,380) | — | slim: `{name, asset_class:"Equity", product_class:"Direct Equity", sub_category:<sector>, sebi_mcap, mktcap, isin, r3m, r6m, r1y, r2y, r3y, r5y}`, with no IRR |
 | `EQUITY_ANALYTICS` | 1,203 → 1,205 | `{name: {mcap:{Large,Mid,Small,Others}, sector:{s:%}, stocks:[{name,pct}], total}}` |
 | `HYBRID_ANALYTICS` | 264 | `{eq_mcap, eq_sector, eq_stocks, eq_total, db_sector, db_holdings:[{issuer,rating,pct}], db_rating, db_total}` |
@@ -638,7 +638,7 @@ These minimums are enforced at add time, in the stepper, in the table and at the
 |---|---|---|
 | proposal | Investment Proposal | Hierarchical table (AC → sub → fund): Amount (₹ Cr), %, IRR, 1Y/3Y/5Y, Strategy, Expense, Tenure, Exit Load. Fallback returns are gold italic with "*". |
 | rationale | Category Rationale | A card per AC: `RATIONALE[sub_category]` plus the fund list. |
-| perf | Performance Sheet | Buckets: Equity MF, Hybrid MF, Debt MF, PMS, AIF, **Listed Direct Equity**, Other. Grouped gold header (Absolute / CAGR / M-Cap or Debt Stats). MF and PMS benchmark rows. A "Portfolio Weighted (by % allocation)" row. |
+| perf | Performance Sheet | Buckets: Equity MF, Hybrid MF, Debt MF, PMS, AIF, **Listed Direct Equity**, Other. Grouped gold header (Absolute / CAGR / M-Cap or Debt Stats). MF and PMS benchmark rows. A "Portfolio Weighted (by % allocation)" row. Published figures only: an expected figure is a dash (see "Fund performance tables"). |
 | matrix | Portfolio Matrix | `RISK_MATRIX` columns: 3Y Rolling, Beta, Std Dev, Alpha, Sortino, Sharpe, Correl., Info Ratio, Down Capt. Plus a PORTFOLIO AVERAGE row (rf 4.5%). |
 | equity | Equity Analytics | Fund picker (include/exclude by group or chip; analytics only, not the proposal). Market-cap bar chart, Top 10 Sectors, Top 20 Stocks. Lists the skipped no-holdings funds. |
 | debt | Debt Analytics | Fund picker. Sectors bar chart. Credit Rating doughnut (7 fixed buckets, fixed colours, always 100%, % shown in the legend). Top 20 Issuers. |
@@ -699,6 +699,19 @@ Three cards. The changes they make are **session-only**.
 - An expected figure (`H.isExpectedReturn`) is marked "*" in all four outputs, Excel included. The fund performance
   tables show published figures only.
 
+**Fund performance tables** (3-Dec-2026, TASK-093, D114): the Performance Sheet, Excel sheets 3-8 and the deck's Fund Performance slides
+- They show published figures only. A range mid-point (`H.isExpectedReturn`) is a dash there. Bonds and fixed deposits, and two funds
+  that wait for the owner (Sundaram F.I.R.S.T. Debt PMS, Northern Arc Money Market Alpha Fund), still show theirs.
+- A record may carry `track`: returns that must not enter the rupee totals, because they are in US dollars, belong to another fund or
+  strategy, or are not confirmed as after fees. Only these tables show them, without "*", with a label beside the name
+  (`ret_note`: whose record, currency, as-on date). The "Portfolio Weighted" row leaves them out, and a note says so.
+- Section 4, the Live Output "Investment Proposal" tab, Excel sheet 1 and the Investment Option slides are unchanged: the recorded
+  return or the starred mid-point, never `track`.
+
+**Exit load as shown** (`H.exitLoadFor`, 3-Dec-2026, TASK-093)
+- The stored text. An ELSS fund with a blank or "Nil" exit load reads "3-year lock-in; Nil exit load thereafter".
+- The desk's exit load (`PMS_EXIT_LOAD_DESK`, 2 PMS) wins over the vendor's.
+
 **Return labels and notes** (27-Nov-2026, TASK-089, D118)
 - The band shown for each fund and for the proposal is labelled "Indicative Return Range" everywhere a client or the
   desk sees it (Section 4, the Live Output tabs, Excel, the deck). "Expected Pre-Tax IRR" is no longer shown.
@@ -726,7 +739,8 @@ Three cards. The changes they make are **session-only**.
 - eq% = Σ pct over asset_class ∈ {Equity, Global, Global Funds}, with a ±0.005 tolerance.
 
 **Liquidity**, checked in this order:
-1. Overrides: Carnelian Bharat Amritkaal and Vedartha are Open Ended.
+1. Overrides by exact name, word and note together (`LIQ_OVERRIDE`): 27 funds whose terms are printed in a source (3-Dec-2026, TASK-093;
+   before: Carnelian Bharat Amritkaal and Vedartha).
 2. ELSS → Close Ended, 3-year lock-in.
 3. A sub-category containing "Solution" → Close Ended, 5-year lock-in.
 4. Otherwise `LIQUIDITY_MAP[product_class]`.
@@ -810,7 +824,8 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 
 **Benchmarks**
 - MF: `MF_BM_FOR_SUB[sub]` gives a sheet name, then `MF_BENCHMARK_PERF[sheet]` is filtered by `MF_BM_PREFERRED`.
-- PMS/AIF: NIFTY 50 / Midcap 150 / Smallcap 250 / BSE 500 TRI, from `PMS_BENCHMARK_PERF`.
+- PMS/AIF: NIFTY 50 / Midcap 150 / Smallcap 250 / BSE 500 TRI, from the monthly `PMS_PERFORMANCE.benchmarks` (3-Dec-2026, TASK-093, C41;
+  before: the static `PMS_BENCHMARK_PERF`, now only a fallback).
 
 **PMS performance attach** (`applyPmsPerformance`, run on load)
 - `PMS_PERF_ALIAS` pins come first, then a fuzzy match on ≥ 3 shared tokens.

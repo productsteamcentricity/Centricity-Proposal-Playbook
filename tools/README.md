@@ -215,6 +215,9 @@ line, never off the file name.
     MASTER AIF funds that would lose their row (the deck no longer carries them), re-run with
     `--accept-missing <that many>` only after the owner has read the names (October 2026: 3, D105).
     `node tools/merge_aif_performance.js "$M/Monthly Investment Reckoner - <Month Year>.pptx"`
+    - **15a. Hand-kept records (no tool; 3-Dec-2026, TASK-093).** Re-read the six `track` records and the two desk exit loads
+      against the new deck (`docs/OPERATING_MANUAL.md`, "Hand-kept fund terms and records"). Step 15 also refreshes the index rows
+      under the PMS and AIF tables, which clients see under `DATA_DATES.pms`.
 16. **PMS/AIF look-through** (only when the file is supplied). Record the `look-through as on` line
     in the update log; the page has no label for it (D70). If two sheets carry the holdings header,
     name one with `--sheet "<name>"`.
