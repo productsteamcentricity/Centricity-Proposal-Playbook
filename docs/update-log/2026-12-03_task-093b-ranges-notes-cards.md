@@ -2,7 +2,7 @@
 
 **Run:** 3-Dec-2026, branch `data/2026-12-task093-group-b` from `origin/main` `1150517`; code commits `52c4a45`, `21a5e5c` (the tags wrap in Section 4) and `8ed02ed` (the owner's corrections and the review fixes). Operator: Claude Code, chat OPS-03 (workstream OPS), Moderator MOD-04.
 **Request:** REQ-097 (the owner, 2-Dec-2026). **Decision used:** D121 (points 2 and 3). **Risk:** High (client-facing figures, texts and the picker).
-**Status: not merged and not live. Waiting for the Gate B review and the owner's yes.** The PR number is not known yet (written on the PR after the merge).
+**Status: merged 3-Dec-2026 as PR #86 (merge `d40724f`, head `b25486c`) after Gate B and the owner's yes; live 7 of 7 equal `site/`. Site content S22.**
 
 ## Sources
 
@@ -80,6 +80,14 @@ date but has a 1-year return, so it stays annualised, which is right.
   the allocation sheet out and back in, the old name "Edelweiss Greater China" on upload; a plain proposal of funds not in the list equals the base in Section 4, the 13 Excel sheets and all 25 slides. Not done: an export in Direct mode.
 - **Rehearsal and breaks repeated on the final page** (OPS-03): 0 unlisted differences; 64 of 64 breaks caught.
 
+## Gate B and release
+
+- **Gate B:** one `integration-guardian` DIFF REVIEW: GO WITH CONDITIONS, all conditions met before the merge.
+- **Owner:** "Yes, keep 25-30%" (BeeGlobal, C113). The owner was then told of a mistake in the summary: Northern Arc's own 9.21% counts in proposals and totals, not only in the performance tables (D121). Answer: "Yes, publish".
+- **Checks:** PR runs 47084261299 (`310d4e7`) and 47085867073 (`b25486c`) success; push run 47088511114 (`d40724f`) success. PR #87 (D121 update, D122; `9ab4e52`), push run 47088714605 success.
+- **Live:** 7 of 7 published files equal `site/` (MOD-04). `verify_page` on the downloaded live files: MASTER 7,721; Select 184 (184 in MASTER), with details 53; PMS 696 / AIF 10 / benchmarks 4; aliases 29 (1 null); RISK_MATRIX 1,088; EQUITY_ANALYTICS 1,231; PMS_AIF_TERMS 73; 0 duplicates; 0 script errors. `npm test` 13 files.
+- **Recovery:** `git revert -m 1 d40724f` while nothing is on top; afterwards fix forward. The backup folder above is for a rollback on the day only (see Rollback).
+
 ## Rollback
 
 - **Nothing merged on top:** `git revert -m 1` of the merge, in a PR.
@@ -94,4 +102,4 @@ date but has a 1-year return, so it stays annualised, which is right.
 
 ## Open issues
 
-C108 to C114 (new); C105 extended (Inquant and the 13 GIFT City funds keep a class-default tenure).
+C108 to C114 (new); C115 to C120 (added with the release record: SIF fund house by `getAMC`, % rounding, category texts, 1Y labels, status_notes section 8, APMI not named); C105 extended (Inquant and the 13 GIFT City funds keep a class-default tenure).

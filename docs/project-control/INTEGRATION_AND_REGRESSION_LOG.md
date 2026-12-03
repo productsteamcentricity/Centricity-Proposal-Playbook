@@ -77,6 +77,8 @@ and 7 of 7 live SHA-256).
 
 ## 3. Last verified baseline
 
+**Update 3-Dec-2026 (MOD-04): `main` = `origin/main` = `9ab4e52` (PR #87; PR #86 = `d40724f`, TASK-093 group B, D121; site content S22). site/index.html sha256 640bb341..., Centricity_June_Refresh.js e6ba23e6..., Centricity_IRR_Offshore.js 2036bdfd..., Centricity_PMS_AIF_Terms.js 4ba0a0ba...; ExtraSlides fc355f0a..., SIF_Refresh ef5f303a... and robots.txt d6add17b... unchanged. verify_page on the downloaded live files: MASTER effective 7,721, Centricity Select 184 (184 in MASTER) with details 53, PMS 696 / AIF 10 / benchmarks 4, aliases 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,231, PMS_AIF_TERMS 73, 0 duplicates, 0 script errors; npm test 13 files; live 7 of 7 equal `site/`; push run 47088511114 success (PR #87 push run 47088714605 success). Recovery: `git revert -m 1 d40724f` while nothing is on top; afterwards fix forward.**
+
 **Update 3-Dec-2026 (MOD-04): `main` = `origin/main` = `6c3e3a5` (PR #83, TASK-093 group A, D121; site content S21). site/index.html sha256 b75fd9ec..., Centricity_June_Refresh.js d70e0d07..., Centricity_IRR_Offshore.js 602e3a5d...; the other siblings and robots.txt unchanged. verify_page: MASTER effective 7,715, Centricity Select 184 (184 in MASTER) with details 53, PMS 696 / AIF 10 / benchmarks 4, aliases 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,231, 0 duplicates, 0 script errors; npm test 12 files; live 7 of 7 equal `site/`; push run 47067205841 success. Recovery: restore `backups/2026-12-03_pre-task-093/` or `git revert -m 1 6c3e3a5` while nothing is on top; afterwards fix forward.**
 
 **Update 3-Dec-2026 (MOD-03): `main` = `origin/main` = `1e01a66` (PR #81, TASK-092, the logos, D119; site content S20). site/index.html sha256 4cc68ab4... (logo code and `LOGO_PRESETS`; every other data block byte-identical), Centricity_ExtraSlides.js fc355f0a... (key `portfolioDivider`); the other four siblings and robots.txt unchanged; verify_page identical to S19 (MASTER effective 7,714, 0 duplicates, 0 script errors); npm test 11 files; live 7 of 7 equal `site/`; push run 47050298649 success. Recovery: restore `backups/2026-12-02_pre-task-092/` or `git revert -m 1 1e01a66` while nothing is on top; afterwards a fix-forward PR (contract v3, field 11).**
@@ -141,9 +143,9 @@ Previous baselines: `f5c2431` (PR #29 merge, 30-Oct-2026, S7; the baseline named
 
 ---
 
-## 4. Per-PR integration table (#1-#84)
+## 4. Per-PR integration table (#1-#87)
 
-Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #84 on 18-Nov to 3-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 84 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
+Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #87 on 18-Nov to 3-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 87 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
 check was SUCCESS and its `publish` job SKIPPED by design (publish runs only on `main`); every one of the 30
 post-merge push runs on `main` had `verify` = success and `publish` = success (VERIFIED job by job with
 `gh run view`; recounted from all 124 jobs on 2-Nov-2026). All merges
@@ -241,6 +243,9 @@ written down at the time.
 | #82 | 3-Dec-2026 | `f66fe36` / 47051911636 | docs/mod-03-release-pr81-claim-093-20261203 | GOV | MOD-03 | Release record of PR #81; claim of TASK-093 group A; C99 | 13 files, no site/ change | PR run 47051811230 success | 7 of 7 | site stays S20 |
 | #83 | 3-Dec-2026 | `6c3e3a5` / 47067205841 | data/2026-12-task093-corrections | OPS | OPS-02 | TASK-093 group A: liquidity words, Reckoner index rows, labelled records, notes, category texts (D121; closes C41, C98, TASK-065) | 22 files: site/index.html, Centricity_June_Refresh.js, Centricity_IRR_Offshore.js, 4 tests, tools/README.md, SKILL.md, docs | PR run 47065218046 success | 7 of 7 = site/ (MOD-04) | site S21; High risk; Gate B GO WITH CONDITIONS, met; the owner's yes before the merge |
 | #84 | 3-Dec-2026 | `87de67c` / 47061704105 | docs/mod-03-operating-system-d120-20261203 | GOV | MOD-03 | D120 (how the project is run), project history, MOD-03 hands over to MOD-04 | 21 files (docs, CLAUDE.md, 5 agent files), no site/ change | PR run 47061597283 success | 7 of 7 | site stays S20 (merged before #83) |
+| #85 | 3-Dec-2026 | `1150517` / 47069510603 | docs/mod-04-release-pr83-20261203 | GOV | MOD-04 | Release record of PR #83; D121; C102 to C107 | 17 files, no site/ change | PR run 47069398055 success | 7 of 7 | site stays S21 |
+| #86 | 3-Dec-2026 | `d40724f` / 47088511114 | data/2026-12-task093-group-b | OPS | OPS-03 | TASK-093 group B: debt PMS/AIF and international ranges, six GIFT City funds, own printed returns, notes and tags, liquidity words, minimums, 44 Select cards (D121) | 19 files: site/index.html, Centricity_June_Refresh.js, Centricity_IRR_Offshore.js, Centricity_PMS_AIF_Terms.js, new status_notes.test.js, tools/README.md, SKILL.md, docs | PR run 47085867073 success | 7 of 7 = site/ (MOD-04) | site S22; High risk; Gate B GO WITH CONDITIONS, met; the owner's yes before the merge |
+| #87 | 3-Dec-2026 | `9ab4e52` / 47088714605 | docs/mod-04-d121-d122-20261203 | GOV | MOD-04 | D121 updated with the owner's later answers; D122 (APMI lookup) | 1 file (docs/DECISIONS.md), no site/ change | PR run 47087236841 success | 7 of 7 | site stays S22 |
 
 ### 4.1 Totals (VERIFIED)
 

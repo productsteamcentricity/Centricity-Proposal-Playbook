@@ -522,7 +522,7 @@ together (VERIFIED).
 | Share-link payload keys (`c, u, r, s[n, p, st]`) | `loadFromHash` (and `buildUrl` in `SharePanel_REMOVED` if it is ever revived), plus decoding of links already sent (Correction 2-Nov-2026) | none |
 | CDN versions | forbidden without the owner; `xlsx` must equal `package.json` 0.18.5; SRI hashes on the script tags | none |
 | `PMS_PERFORMANCE.benchmarks` (index names or fields; the source of the index rows since TASK-093, C41, DEC-OPEN-27) | `pmsBenchmarkPerfFor` and its three readers; `PMS_BM_FOR_SUB`; `merge_aif_performance` / `merge_pms_performance`; `DATA_DATES.pms` is the date clients see over these rows, and the AIF step does not set it (C57) | `fund_terms.test` (every index has a monthly figure; the rows equal it in all seven periods) |
-| `track` / `ret_note` on a record (11) | the fund performance tables on screen, in Excel and in the deck; `H.perfValue`; the two weighted rows; `applyPmsPerformance` (skips it); TASK-091B (`si_abs`) | `fund_terms.test`, `status_notes.test` |
+| `track` / `ret_note` on a record (12: 8 `track`, 4 `ret_note`) | the fund performance tables on screen, in Excel and in the deck; `H.perfValue`; the two weighted rows; `applyPmsPerformance` (skips a record with either); TASK-091B (`si_abs`) | `fund_terms.test`, `status_notes.test` |
 | The Select cards (44 corrected, "Updated from: Investment Reckoner, November 2026") and the hand-kept lists `H.BEFORE_PERF_FEE`, `H.CLOSED_FUNDS`, `H.RESTRICTED_INTL`, `H.FOCUSED_LIST`, `H.MIN_BY_NAME` | picker, switch list, Section 4, Select card, the notes under the tables (`H.returnBasisNote`, `H.statusNote`), the minimum gates; nothing refreshes the cards (`merge_reckoner.js` keeps retained cards byte for byte, C110) | `status_notes.test` |
 
 ---

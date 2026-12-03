@@ -18,7 +18,19 @@ Dates are commit dates in IST.
 
 ---
 
-## 2026-12-03 - Ranges, labelled records, notes, liquidity and Select cards (TASK-093 group B, REQ-097, D121; `data/2026-12-task093-group-b`, `52c4a45`; waiting for the Gate B review and the owner's yes)
+## 2026-12-03 - Release record of PR #86 (TASK-093 group B); C115 to C120; claim of TASK-091B (docs only)
+
+### Changed
+- `docs/project-control/ACTIVE_CHANGE_REGISTER.md`: TASK-093 group B released at the merge of PR #86 (`d40724f`, 3-Dec-2026; site content S22, live 7 of 7); the claim for TASK-091B (OPS-04, branch `data/2026-12-task091b-abs-si`).
+- `docs/DECISIONS.md` D121: Northern Arc's own 9.21% also counts in proposals and totals; the owner's "Yes, publish". Status: groups A and B published.
+- `docs/KNOWN_ISSUES.md`: C115 to C120 added.
+- `docs/MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill: step 15b, the APMI lookup (D122).
+- Stale text corrected: `INTERFACE_CONTRACTS.md` (12 records carry `track` or `ret_note`) and `ARCHITECTURE.md` (`applyPmsPerformance` skips either).
+- Registers (TASK, REQUIREMENTS REQ-097 DONE, CHAT_REGISTRY, INTEGRATION_AND_REGRESSION_LOG rows #85 to #87, DECISION_LOG, project-control README), the group B update log, PROJECT_STATE, CLAUDE.md headline.
+
+---
+
+## 2026-12-03 - Ranges, labelled records, notes, liquidity and Select cards (TASK-093 group B, REQ-097, D121; `data/2026-12-task093-group-b`, PR #86, merge `d40724f`)
 
 ### Added
 - Six GIFT City funds (all "(Outbound)"): BeeGlobal Partners FoF, Edelweiss Greater China Fund, Marcellus Global Equity, HDFC International Developed, HDFC International Emerging,

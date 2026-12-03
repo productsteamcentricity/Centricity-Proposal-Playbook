@@ -73,6 +73,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    the four funds with their own printed returns and a dated label (74 Neo, 76 Sundaram, 97 Inquant, 79 Northern Arc: the vendor file does not refresh them), the four hand-kept lists (`BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`), the minimums and the 44 Select cards against the new Reckoner; after
    a rename, `npm test` (`fund_terms.test.js`, `status_notes.test.js`) names a `LIQ_OVERRIDE` fund that is gone or an international mutual fund that came, went or was renamed. These are hand-kept: a changed term or
    basis is the owner's call, and a correction makes the refresh non-routine (OPERATING_MANUAL, "Hand-kept fund terms and records").
+   **Step 15b, by hand (D122):** look up on the APMI website the month-end returns of the PMS that are not in the Reckoner (today ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused, Abakkus Diversified Alpha), only those; name the source, report unclear matches, and wait until the manager has reported the data month-end.
    Read the bake's `refresh-only rows not merged` list every month (C19, D80): a new fund on one of
    the four refresh-only Monitor sheets is added to MASTER by hand with the owner, never by the bake
    and never by moving the sheet into `SHEET_MAP`.

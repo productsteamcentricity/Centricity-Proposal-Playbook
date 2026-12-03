@@ -57,7 +57,7 @@ silently reverts data - the CI `verify` job refuses a deploy with a missing sibl
 that has no `src`, except the block that calls `ReactDOM.createRoot`, in a Node vm, and writes the resulting
 data globals back into their embedded blocks (`tools/bake_month.js:75-114` and `:233`); the five siblings are
 not run. The page's inline load-time code therefore runs too (for example `linkIdcwToGrowth()` at
-`site/index.html:1474` and `applyPmsPerformance()` at `:3054`; it skips a record that has `track`, TASK-093 group B), and what it does to `MASTER` is baked in: 35
+`site/index.html:1474` and `applyPmsPerformance()` at `:3054`; it skips a record that has `track` or `ret_note`, TASK-093 group B; checked 3-Dec-2026 at `site/index.html:3252`), and what it does to `MASTER` is baked in: 35
 baseline `MASTER` records carry `_pms_source` (34 Equity, 1 Debt; counted with `tools/lib/blocklib.js` on
 `c0fb2dd`), so the baseline block holds PMS/AIF overlay fields. That those 35 come from the bake's capture is
 an inference.
