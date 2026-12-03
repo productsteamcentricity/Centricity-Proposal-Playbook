@@ -230,7 +230,7 @@ These line numbers drift with every edit. **Re-derive them with `Grep -n`.** The
 | L1224–1228 | CDN scripts |
 | L1229 | `CENTRICITY_LOGO` (base64 PNG) |
 | L1230 | `DIRECT_PERF` (1,689 keys) |
-| L1231 | `LOGO_PRESETS` {Invictus, OneDigital} |
+| L1231 | `LOGO_PRESETS` {OneDigital} (the Invictus preset was removed on 2-Dec-2026, D119) |
 | L1232–1233 | siblings 1–2 |
 | L1238 / L1290 | `BENCHMARKS` (dead description map) / `RATIONALE` |
 | L1365–1425 | `LIQUIDITY_MAP`, `AMC_PREFIXES` |
@@ -462,8 +462,9 @@ The page has a sticky black-to-gold header, then a three-column layout:
 - `h1` "Centricity Investment Proposal Dashboard". It is uppercase, 22px, letter-spacing .05em.
 - Sub-title "Products Team · HNI / UHNI / Family Office".
 - **Logo switcher**:
-  - Options: `Centricity` | `Invictus` | `OneDigital` | "Custom (uploaded)" (upload any image).
-  - The logo shows top-right of the header (44px high).
+  - Options: `Centricity` (the default; the mark with "Invictus Private Wealth") | `OneDigital` (the mark with "Together
+    Forward") | "Custom (uploaded)" (upload any image). The choice is not stored: every page load starts on Centricity.
+  - The logo shows top-right of the header (40px high, at most 200px wide).
   - It is mirrored to `window.__SELECTED_LOGO`, which **every PPT slide** is stamped with.
 - Footer: "Performance as on {DATA_DATES.performance} & Analytics as on {DATA_DATES.analytics}".
 
@@ -707,8 +708,11 @@ Three cards. The changes they make are **session-only**.
   ETF, minus 11 named records whose range is not their category YTM), a second note names the date of the YTM data:
   "Indicative ranges for debt mutual funds are based on the category average YTM as on <DATA_DATES.debtYtm>."
   (`H.debtYtmNote`; no note when the date is empty).
-- The picked logo (Invictus or OneDigital) is trimmed of its transparent margins and placed at its own aspect in its
+- The picked logo is trimmed of its transparent margins and placed at its own aspect in its
   box, on the page header and on every slide; it is never stretched.
+- The logo can be read on every surface (2-Dec-2026, TASK-092, D119): white ink on dark, black ink on white, for the presets
+  and for uploads of one neutral tone. A mark with a second tone or a colour is never recoloured; where too much of it
+  would not show it stands on a plain plate (OPERATING_MANUAL, "The surface decides the ink").
 
 **Plan switch** (`H.toDirect`)
 - Overrides the returns, AUM, expense, m-cap split and debt stats from `DIRECT_PERF[regularName]`.
@@ -878,8 +882,10 @@ Other files:
 | 17 | `thankyou` image (falls back to a native disclaimer slide) |
 
 **Logo on EVERY slide** (`stampLogo`), native and image slides alike:
-- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}`
-- `LOGO_CLOSING {x 8.47, y 4.33, w 4.06, h 0.89}` on the Thank-You slide.
+- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}` on the black header band, white ink.
+- `LOGO_DIVIDER {x 10.10, y 0.22, w 2.02, h 0.44}` on the cover and the dividers, left of their vertical line, black ink.
+- `LOGO_CLOSING {x 8.47, y 4.33, w 4.06, h 0.89}` on the Thank-You slide, black ink.
+- The ink of an image slide follows the ground measured under the box (`imageGround`).
 - Because of this, **slide images must never carry a baked-in logo**, or the deck double-stamps.
 - Never write `forEach(imgSlide)`. The array index lands in the logo-box parameter. Always wrap it: `arr.forEach(img => imgSlide(img))`.
 
@@ -1232,7 +1238,7 @@ Then tick every item:
   - Regular/Direct changes the returns.
 - [ ] At 100% allocated:
   - **Excel** downloads with 13 sheets: Investment Proposal, Rationale, the 7 performance sheets, Equity Analytics, Debt Analytics, AMC & Liquidity, Overlap Matrix.
-  - **PowerPoint** downloads with the market slides, dividers, closing slides, and the logo top-right on every slide. Switching the logo to Invictus changes it on every slide.
+  - **PowerPoint** downloads with the market slides, dividers, closing slides, and the logo on every slide: top-right in white on the black bands; in black on the cover, the dividers and Thank You. Switching the logo to OneDigital changes it on every slide.
 - [ ] The Allocation Sheet downloads and re-uploads to the same allocation.
 - [ ] Every Live Output tab renders, and `⬇ Download slide` works per tab.
 - [ ] With a diversified debt fund selected (e.g. a corporate bond fund), the Credit Rating doughnut and its legend add up to **100%**, and the PPT doughnut uses the same per-bucket colours.

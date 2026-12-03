@@ -522,13 +522,14 @@ the console is clean. Needs internet for the five CDN libraries.
 
 ## The deck logo goes on EVERY slide
 
-Whatever the user picks in the header switcher (Centricity / Invictus / OneDigital / an uploaded
+Whatever the user picks in the header switcher (Centricity / OneDigital / an uploaded
 file) reaches the export as `window.__SELECTED_LOGO`, and `stampLogo` puts it on every slide —
-native *and* full-bleed image ones. Two boxes, defined once:
+native *and* full-bleed image ones. Three boxes, defined once:
 
 | | |
 |---|---|
-| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the house position, used by `applyMaster` and by every image slide |
+| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the house position, used by `applyMaster` and by every image slide with a black header band |
+| `LOGO_DIVIDER` | `x 10.10, y 0.22, w 2.02, h 0.44`: the header box moved left of the vertical line of the cover and the dividers (x 12.31-12.40), used by the cover, the three divider images and the native dividers (TASK-092, D119) |
 | `LOGO_CLOSING` | `x 8.47, y 4.33, w 4.06, h 0.89` — the larger slot the Thank You slide's own design uses; same 4.6:1 aspect, so one image serves both |
 
 **No slide image may carry a baked-in logo any more**, or the deck double-stamps. The Disclaimer
@@ -540,19 +541,38 @@ dividers and Market Update slides never had one — their top-right is empty by 
 (`window.__SELECTED_LOGO_ASPECT`). An SVG keeps its own source and only its aspect is measured; an image above about 25
 megapixels is not scanned. The trimmed view is keyed by its source, so a previous logo never shows. `stampLogo` then
 places the mark "contain" in its box: the full width or the full height, whichever the aspect allows; right-aligned in
-`LOGO_HEADER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
-(a vm, no canvas) the box is used as before. Why: the OneDigital and Invictus PNGs carry wide transparent margins (the
-mark is 71% x 63% of the OneDigital image), so the whole-PNG stretch made them look half the size of the Centricity
-mark. The white mark is invisible on the white Thank You artwork and faint on the white dividers (C68): a dark logo
-variant from the desk is the fix, not this code.
+`LOGO_HEADER` and `LOGO_DIVIDER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
+(a vm, no canvas) the box is used as before. Why: a logo file can carry wide transparent margins, and the whole-image
+stretch made such a mark look half the size of the Centricity one.
+
+**The surface decides the ink** (2-Dec-2026, TASK-092, D119; closes C68). The same logo is drawn in white on a dark ground and in
+black on a light one; only one picture is stored, and the other ink is made from it at run time.
+- **What lies behind the box.** Native slides know it: `applyMaster` draws its own black band ('dark'); the cover and the
+  native dividers are white ('light'). Image slides are measured: `imageGround` takes the median tone under the logo's own box in
+  each image of the deck, because the artwork is replaced month by month. If an image cannot be measured, the ground given
+  in the `imgSlide` call is used. The page header runs from black to gold, and white shows on all of it.
+- **What the logo is made of** (`logoInk`, a pure function). A mark is redrawn only if every solid pixel has the same neutral
+  tone, near white or near black, on a transparent ground. One letter or dot of another tone or colour is enough to leave
+  it alone; only faint edge pixels may stray, up to 2%.
+- **Any other mark keeps its own pixels.** Where more than 5% of it would not show (contrast under about 2:1), it stands on a plate of the
+  other colour; a filled badge (70% or more of its box) only where 95% or more would not show; a picture with no transparent
+  part, such as a JPEG card, never. Marks between 2:1 and 3:1 get no plate: a 3:1 limit would put Centricity's own gold on
+  a black plate.
+- **The export never trusts a leftover.** `loadLogoData` uses the header's measurement (`window.__SELECTED_LOGO_VIEW`) only if it
+  was made from the picked logo and holds both inks; otherwise it measures the logo itself. An export clicked in the same
+  instant as a switch is therefore right.
+- A new preset is one white or black PNG with transparency, trimmed, about 1300 px wide, in `window.LOGO_PRESETS`. Do not add
+  a second picture for the other ink.
+- The default "Centricity" logo reads "Invictus Private Wealth" and is only 446 px wide, so it is a little soft on the Thank You slide
+  (C100: a larger original from the desk).
 
 **`forEach(imgSlide)` is a trap.** `forEach` passes *(value, index, array)*, and `imgSlide`'s
-second parameter is the logo box, so the index lands there as a bogus box and the logo silently
+second parameter is the logo box (the third is the ground), so the index lands there as a bogus box and the logo silently
 vanishes. Only `market[0]` survived, because index 0 is falsy and fell back to the default. Always
 wrap: `(ES.market || []).forEach(img => imgSlide(img))`.
 
 Verify by geometry, not by data: PptxGenJS rewrites `obj.image` to `"preencoded.png"`, so compare
-each image object's `options` box against the two constants. Intercept `PptxGenJS.prototype.writeFile`
+each image object's `options` box against the three constants. Intercept `PptxGenJS.prototype.writeFile`
 to capture the built deck — do **not** wait on `write('base64')`, which stalls forever on a hidden
 page. `window.EXPORTS.exportPpt(selected, corpus, unit)` drives a build directly, which avoids
 needing 100% allocated to enable the toolbar button.

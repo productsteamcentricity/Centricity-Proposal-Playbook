@@ -69,7 +69,7 @@ VERIFIED). This table adds the grep anchor and the dependants.
 | Region | Lines | Grep anchor | Depended on by |
 |---|---|---|---|
 | CDN libraries: React and ReactDOM 18.3.1 (unpkg), Chart.js 4.4.0, xlsx 0.18.5, pptxgenjs 3.12.0 (jsDelivr), each with SRI | L1224-1228 | `<script src="https://` | UI, exports; absent in every Node vm (verify_page, tests, bake) |
-| `CENTRICITY_LOGO`, `DIRECT_PERF` (1,689), `LOGO_PRESETS` | L1229-1231 | `^window\.DIRECT_PERF = ` | `H.toDirect`, logo loader, Direct-plan switch |
+| `CENTRICITY_LOGO`, `DIRECT_PERF` (1,689), `LOGO_PRESETS` | L1229-1231 | `^window\.DIRECT_PERF = ` | `H.toDirect`, logo loader, Direct-plan switch. `LOGO_PRESETS` holds OneDigital only (TASK-092) and lies directly under `DIRECT_PERF`: never merge the two as text |
 | Siblings 1-2 | L1232-1233 | `<script src="Centricity_` | `buildDeck` (EXTRA_SLIDES), `parsePMSHoldings` (PMS_AIF_TERMS) |
 | Config literals: dead `BENCHMARKS` map (L1238), `RATIONALE`, `LIQUIDITY_MAP` (15), `AMC_PREFIXES` (41), `getAMC` | L1234-1433 | `^window\.RATIONALE = ` | UI, exports; sibling 4 adds keys; sibling 5 only if missing (dormant today) |
 | `MASTER` baseline: 7,672 records on one 2.86 MB line | L1434 | `window\.MASTER = \[` (the line starts with `<script>`) | every section, KPI and export; most tools |
@@ -207,7 +207,7 @@ assignment, not from the `__*_APPLIED` markers (section 3.4).
 - **PowerPoint** `exportPpt` (full deck) and `exportTabSlide` (one Section 6 tab) both call
   `buildDeck(selected, corpus, unit, only)`; every native slide goes through the design system (`DS`,
   `TXT`, `applyMaster`, footer block, `planTable` / `drawTable`; D82). Images come from `EXTRA_SLIDES`; the
-  logo from `window.__SELECTED_LOGO`; analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
+  logo from `window.__SELECTED_LOGO` and `__SELECTED_LOGO_VIEW`, in black or white by the ground under it (TASK-092); analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
   layout bounds are recorded in `window.__PPTX_LAYOUT`.
 - **Master export** `exportMaster(master)`.
 - Inputs and outputs: [`INTERFACE_CONTRACTS.md`](INTERFACE_CONTRACTS.md) sections 4.3 and 7.
@@ -381,7 +381,7 @@ in `docs/ARCHITECTURE.md` (E15).
 
 | Global | Producer | Consumers |
 |---|---|---|
-| `window.__SELECTED_LOGO`, `__EQ_EXCLUDE`, `__DB_EXCLUDE` | `App` (~L9131-9133) | logo loader, `aggEquityScoped` / `aggDebtScoped` defaults, so slides honour on-screen toggles |
+| `window.__SELECTED_LOGO`, `__SELECTED_LOGO_ASPECT`, `__SELECTED_LOGO_VIEW`, `__EQ_EXCLUDE`, `__DB_EXCLUDE` | `App` (~L9131-9133) | logo loader, `aggEquityScoped` / `aggDebtScoped` defaults, so slides honour on-screen toggles |
 | `window.__PPTX_LAYOUT`, `EXPORTS._ds` | `buildDeck` / EXPORTS | `pptx_layout.test.js`; manual browser check |
 | `window.DATA_DATES` | block ~L1448 -> SIF sibling -> ~L5535 | footer `dataAsOf`, every export stamp, `verify_page` |
 | `window.REFRESH` | page ~L3942, extended by the SIF sibling | Section 7 rail, `merge_sif_monitor.js` |

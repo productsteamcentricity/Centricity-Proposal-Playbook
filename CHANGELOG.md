@@ -18,6 +18,29 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-02 - Logos: the real OneDigital mark, readable on every surface; Invictus preset removed (TASK-092, D119, REQ-096; `fix/logo-ink`)
+
+### Changed
+- `site/index.html`: the OneDigital preset is the genuine Centricity mark with "Together Forward" (from the desk's own original,
+  not redrawn). Every logo is drawn in white on dark surfaces and in black on white ones, presets and uploads alike, from one
+  picture. A mark with a second tone or a colour is never recoloured; where too much of it would not show it stands on a
+  plain plate. On the cover and the dividers the logo sits 1.11 in further left, clear of the vertical line.
+
+### Removed
+- `site/index.html`: the Invictus logo preset. The default Centricity logo, which reads "Invictus Private Wealth", stays (D119),
+  and so do the "(Invictus)" bond names.
+
+### Fixed
+- The logo could not be read on the cover, the three dividers and the Thank You slide, whichever logo was picked (C68).
+- `site/Centricity_ExtraSlides.js`: the stray "1" in the bottom band of the Investment Options divider is gone (key
+  `portfolioDivider` only; C68 closes at the merge).
+- The native Annexure divider, used only when the image sibling is missing, carries the logo like the other slides.
+
+### Added
+- `tools/test/logo_ink.test.js` (50 checks).
+- Docs: OPERATING_MANUAL ("The surface decides the ink"), PRD, ARCHITECTURE, TESTING, INTERFACE_CONTRACTS,
+  ARCHITECTURE_AND_DEPENDENCY_MAP, KNOWN_ISSUES (C68, C100); record `docs/update-log/2026-12-02_task-092-logos.md`.
+
 ## 2026-12-02 - D119 and the claim for TASK-092 (logos); TASK-093 registered; C97, C98 (docs only)
 
 ### Changed
