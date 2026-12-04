@@ -88,7 +88,11 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   (still a number) and in the deck (per table); a `track` record with a since-inception figure always has `si_abs`; the debt-fund exclusions by
   earlier names (C97). 52 one-line breaks were tried on a copy; all 52 are caught. No figure of a month is pinned, and it also passes on a trial of the
   November bake.
-- `tool_inputs.test.js` (48 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates). Runs every tool at the top of `tools/`
+- `debt_ytm_bands.test.js` (104 checks, added 4-Dec-2026 with TASK-091A; about 25 seconds). Made-up funds, fund houses and monitors on the code of the
+  real page: the rounding, every setting, each check A to S stopping and passing, the one-month answer (check N), the overrides, every refusal by its own
+  reason, a failed write at each file restored, a second run without a change. On the real page it checks only that every debt sub-category has a category.
+  40 one-line breaks were tried on a copy; all are caught.
+- `tool_inputs.test.js` (50 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case
   fails the test.

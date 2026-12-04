@@ -457,8 +457,11 @@ adds "Indicative ranges for debt mutual funds are based on the category average 
   the operator's list. `labels_notes.test.js` fails, with the remedy, when an excluded name is renamed or removed.
 - **The date:** `DATA_DATES.debtYtm` ("31st October 2026") is the as-on date of the YTM data behind the debt bands. The
   monthly tool stamps it with `blocklib.setDataDate(html, 'debtYtm', label)` in the same run as the bands, so the two
-  never disagree. Until that tool exists, stamp it in the same PR that changes the debt bands. An empty value shows no
-  note.
+  never disagree (`tools/debt_ytm_bands.js`, step 14b). An empty value shows no note.
+- **The ranges in two places:** the tool writes `var IRR` in the IRR sibling, and MASTER only for a debt fund without an entry there (19 in
+  November 2026). A hand edit of one fund's range breaks "one range per category", and the next run stops at check D.
+- **Stale YTMs:** a fund house can be missing from a month's update while its returns are fresh (November 2026: Canara Robeco, Shriram). Check S
+  finds it; the answer for one month goes into `oneMonth` of `tools/data/debt_ytm_map.json` and changes the averages only, never a fund's stored YTM.
 
 ### Data-hygiene traps on every refresh
 

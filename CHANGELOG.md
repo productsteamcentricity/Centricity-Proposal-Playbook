@@ -18,6 +18,18 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - The monthly debt range tool (TASK-091A, D117, D121 point 6; `data/2026-12-task091a-debt-ranges`)
+
+No file of `site/` changes.
+
+### Added
+- `tools/debt_ytm_bands.js`, step 14b of the monthly order: the indicative ranges of the debt mutual funds from the month's category average YTM, and the date of their footnote. Checks A to S stop the run on old, incomplete or misdated data; a workbook for the owner each time.
+- `tools/data/debt_ytm_map.json`: the 17 settings ("pending, D124"), the category map, the approved new funds, and one month's answer about fund houses that did not update (November 2026: Canara Robeco from the Direct monitor, Shriram left out).
+- `tools/test/debt_ytm_bands.test.js` (104 checks); two cases in `tool_inputs.test.js`.
+
+### Changed
+- The monthly process, the skill, the tool index and the input guide describe step 14b, its overrides and what to ask the desk for.
+
 ## 2026-12-03 - Since-inception returns: absolute ones marked "#" (TASK-091B, D116 point 4, D123; `data/2026-12-task091b-abs-si`)
 
 ### Added

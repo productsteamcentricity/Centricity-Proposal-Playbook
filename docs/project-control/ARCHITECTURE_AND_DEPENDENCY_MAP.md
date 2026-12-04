@@ -294,6 +294,7 @@ of each tool's `locate` / splice / write calls.
 | `merge_aif_performance` | R (AIF) | - | - | - | - | W `.aif` + `.benchmarks` (pms carried) | - | - | - | none |
 | `merge_pms_aif_analytics` | R | W EQUITY (+ June `var EQ`) | - | - | - | - | - | - | none (as-on printed only, D70) | none (own parser) |
 | `add_reckoner_funds` | W (new records) | - | - | W | - | R | W | - | - | none |
+| `debt_ytm_bands` | W (`irr_low`, `irr_high` of debt funds without a `var IRR` entry) | - | - | - | - | - | - | - | W debtYtm | X everything (inline + 5 siblings): `H.isDebtMutualFund`, `getAMC`, `parseMfMonitor` |
 | `merge_bond_list` | W (one Bonds desk) | - | - | - | - | - | - | - | - | none |
 | `merge_analytics` | - | W (classes given) | - | - | - | - | - | - | W analytics | X page inline: `parseAnalytics` |
 | `rebuild_directperf` | R | - | W (full replace) | - | - | - | - | - | - | none (`lib/direct_perf`) |
@@ -310,6 +311,7 @@ of each tool's `locate` / splice / write calls.
 | `rename_schemes` | - | - | W (keys) | - | - | - |
 | `fold_duplicate_names` | - | - | W (keys; exits 1 if the sibling is missing) | - | - | - |
 | `add_reckoner_funds` | W (append GIFT City adds) | - | - | - | - | - |
+| `debt_ytm_bands` | - | - | W (debt ranges; no key added or removed) | - | - | - |
 | `merge_pms_aif_analytics` | - | W (schemes it shares) | - | - | - | - |
 | `merge_sif_monitor` | - | - | - | - | W both in one atomic write; X the sibling with `MASTER: []` | - |
 | `split_sif_add_mld` | - | - | - | - | W `var SIF` | - |
@@ -361,6 +363,7 @@ Asset-class tests deliberately not routed through the predicates: `H.netAllocati
 | Direct-plan Monitor parser | page `REFRESH.parseMfMonitorDirect` (Section 7 upload, merges) vs `tools/lib/direct_perf.js` (bake and rebuild, replaces) | A7 (partly fixed); TASK-039 |
 | PMS/AIF holdings parser | page `REFRESH.parsePMSHoldings` (SOA upload; creates MASTER rows with IRR mid-point returns from `PMS_AIF_TERMS`) vs `tools/merge_pms_aif_analytics.js:95-140` (own parser, pins, never creates rows) | A29; whether outputs agree is UNKNOWN / NEEDS INVESTIGATION; TASK-068 |
 | Monitor sheet taxonomy | page `SHEET_MAP` (43) vs `rename_schemes.js` `SHEET_SUB` (43; omits the 4 refresh-only sheets) | documented mirror (D80); in sync on 28-Oct-2026 (VERIFIED: 0 sub-category mismatches) |
+| Debt sub-category to YTM category | page sub-categories (`SHEET_MAP`) vs `tools/data/debt_ytm_map.json` `taxonomy` (15 categories, name rules, fund-house names where `getAMC` is too coarse) | `debt_ytm_bands.test.js` fails when a debt sub-category of the page has no category (4-Dec-2026) |
 | Fund-name index (live name beats `prev_name`) | `H.buildFundIndex` vs `merge_reckoner.js` (`:164`) and `rename_schemes.js` (`:231`) | INFERRED duplicate, not separately logged |
 | Workbook date to calendar day | page `isoDay` (~L3288), SIF sibling `isoDayLite`, `tools/lib/dates.js` | A6 / D73 ("same rule" in three places) |
 | Expected returns written as track record | `merge_bond_list.js`, `add_reckoner_funds.js`, page `parseBonds` / `parsePMSHoldings`, `applyPmsPerformance` keeps stored mid-points | C28, C37; the deck marks them `*` (D83, `H.isExpectedReturn`) |

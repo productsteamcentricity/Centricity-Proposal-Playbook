@@ -1,0 +1,57 @@
+{
+  "_about": [
+    "TASK-091A. The owner's settings, the mapping from the page's sub-categories to the owner's 15 categories, the approved new funds, and oneMonth.",
+    "oneMonth: an answer for ONE month about fund houses that did not update in the Regular monitor; null in a normal month. For the averages only. ranges: every range that it changes, as the owner was told.",
+    "Every setting and every approval carries the number of the decision that set it. Without one the tool runs dry, but refuses to write to a page in a repository.",
+    "Any change here makes that refresh High risk. Missing or unknown keys and values are refused; the tool has no defaults of its own."
+  ],
+  "settings": {
+    "Q1_monitor": { "value": "month-end", "decision": "pending, D124" },
+    "Q2_average": { "value": "simple-regular", "decision": "pending, D124" },
+    "Q3_feed": { "value": "primary", "decision": "pending, D124" },
+    "Q4_minFunds": { "value": 3, "decision": "pending, D124" },
+    "Q5_crisilFs": { "value": "month", "decision": "pending, D124" },
+    "Q5_threeMonth": { "value": "month", "decision": "pending, D124" },
+    "Q6_threeMonthFrom": { "value": "performance", "decision": "pending, D124" },
+    "Q6_targetReached": { "value": "stop", "decision": "pending, D124" },
+    "Q7_stopMove": { "value": 1.0, "decision": "pending, D124" },
+    "Q7_reportMove": { "value": 0.5, "decision": "pending, D124" },
+    "Q8_newFunds": { "value": "approve", "decision": "pending, D124" },
+    "coverage": { "value": 0.8, "decision": "pending, D124" },
+    "staleStop": { "value": 0.25, "decision": "pending, D124" },
+    "staleReport": { "value": 0.1, "decision": "pending, D124" },
+    "matchedMin": { "value": 0.8, "decision": "pending, D124" },
+    "oldPortfolioStop": { "value": 0.15, "decision": "pending, D124" },
+    "oldPortfolioReport": { "value": 0.08, "decision": "pending, D124" }
+  },
+  "taxonomy": {
+    "categories": {
+      "Overnight": ["Overnight"], "Liquid": ["Liquid"], "Ultra Short Term": ["Ultra Short Duration"], "Low Duration": ["Low Duration"], "Money Market": ["Money Market"],
+      "Short Term": ["Short Duration"], "Banking and PSU": ["Banking & PSU"], "Corporate Bond": ["Corporate Bond"], "Dynamic Bond": ["Dynamic Bond"], "Floating Rate": ["Floating Rate"],
+      "Credit Risk": ["Credit Risk"], "Medium Term": ["Medium Duration"], "Long Term": ["Long Duration", "Medium to Long Duration"], "Government Securities": ["Short & Mid Term", "Gilt 10Y"], "Index Funds - FI": ["Debt ETF", "Gilt"]
+    },
+    "secondary": ["Medium to Long Duration", "Gilt 10Y"],
+    "nameRules": [
+      { "pattern": "1D Rate|Liquid Rate|Liquid Overnight", "category": "Overnight", "why": "overnight-rate ETF filed as Debt ETF (C89)" },
+      { "pattern": "Liquid Omni FOF", "category": "Liquid", "why": "liquid fund of funds" }
+    ],
+    "warningWords": ["Segregat", "Unclaimed", "Arbitrage", "Multi.?Asset", "Asset Allocation", "\\b\\d{2}:\\d{2}\\b", "Midcap", "Largecap", "Smallcap", "Momentum", "Equity", "Gold", "Silver"],
+    "houses": [
+      { "pattern": "^Quantum ", "house": "Quantum" },
+      { "pattern": "^BHARAT Bond", "house": "BHARAT Bond (Edelweiss)" },
+      { "pattern": "^Canara Rob", "house": "Canara Robeco" },
+      { "pattern": "^Bank of India", "house": "Bank of India" },
+      { "pattern": "^Mahindra Manulife", "house": "Mahindra Manulife" },
+      { "pattern": "^Zerodha", "house": "Zerodha" },
+      { "pattern": "^LIC MF", "house": "LIC" }
+    ]
+  },
+  "approvedNew": [],
+  "oneMonth": {
+    "ytmDate": "2026-10-31",
+    "decision": "D121",
+    "direct": { "house": "Canara Robeco", "sha256": "eef740a3f94483397ca5117b2fef87b406e04d3e235e6564e26124bf5e6fe5af" },
+    "leaveOut": ["Shriram"],
+    "ranges": { "Low Duration": "7.75-8.25", "Banking and PSU": "7.75-8.25" }
+  }
+}
