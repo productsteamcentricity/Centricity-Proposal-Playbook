@@ -157,6 +157,8 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D121 | 3-Dec-2026 | The owner's answers on TASK-093: PR #83 published (liquidity words, Reckoner index rows, labelled records, two notes, category texts); debt PMS/AIF ranges = one-pager expected YTM less the fixed management fee, a single figure rounded to 0.5 into a 0.5-wide range; international ranges in rupees; Neo Yield Enhancer October returns; SIFs Open Ended; Canara Robeco from the Direct monitor; the Reckoner one-pager of every fund read each month (owner); updated the same evening: own one-pager returns count in the totals, with a label; group B approved | Data | Active; group A published in PR #83 and group B in PR #86 (3-Dec-2026) |
 | D122 | 3-Dec-2026 | Every month the returns of the PMS that are not in the Investment Reckoner are looked up on the APMI website, at the data month-end, with APMI shown as the source (owner) | Data | Active |
 | D123 | 3-Dec-2026 | How D116 point 4 is built: "#" marks an absolute since-inception return; a SIF over one year shows a yearly rate on its NAV date; UTI BSE India Sector Leaders ETF stays blank until the desk answers (Moderator, with the owner's go-ahead to publish when every check passes) | Data | Active |
+| D124 | 4-Dec-2026 | The monthly debt fund ranges: the method of step 14b and its 17 settings are approved, for November 2026 and every month after (owner) | Data | Active |
+| D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund that is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -910,8 +912,9 @@ and the entry says so. "—" means no date is recorded.
 `Active` - 9-Nov-2026 (chat with MOD-02) - **owner decision**
 - **Context:** The owner's October task list (9-Nov-2026 07:19 UTC) asked for an in-house way to calculate the
   Direct Equity returns, based on the owner's price-to-return calculator workbook, as on the same last date as the
-  mutual funds. That workbook reads prices through Excel's stock data type, which no tool of this project can
-  call (MOD-02's finding from reading the workbook); until now the returns came from a file supplied from outside
+  mutual funds. That workbook reads prices through Excel's stock history function. MOD-02 recorded that no tool of
+  this project can call it; **that was wrong (corrected 4-Dec-2026): a script can, through a new Excel instance (the tool waits on
+  the branch `data/2026-11-shares`, D125)**. Until now the returns came from a file supplied from outside
   (input 7 of `docs/INPUT_FILES.md`). MOD-02 asked for an export of the prices, or approval of a public source.
 - **Decision:** The owner replied (9-Nov-2026 08:07 UTC): "Public source is approved; take it from Google Finance
   or NSE Website". The returns are to be calculated "as on the same last date as the mutual funds" (the owner's
@@ -1459,6 +1462,35 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** a blank under one year (D115 point 3) and the +-300% bound (D103): replaced.
 - **Consequences:** TASK-091B. The data follow with the November bake and the November SIF run; until then mutual funds keep the October figures, and only SIF, PMS and AIF figures carry "#".
 - **Source:** D116; the Moderator's message of 3-Dec-2026 (MOD-04); the pre-check of TASK-091B.
+
+#### D124 - The monthly debt fund ranges: the method and its 17 settings
+`Active` - 4-Dec-2026 (chat with MOD-04) - **owner decision**
+- **Context:** TASK-091A built step 14b (`tools/debt_ytm_bands.js`, PR #90) from D117. Where D117 left room, the tool reads 17 settings from `tools/data/debt_ytm_map.json`; it wrote to no page of a repository until the owner had approved them.
+- **Decision:** the owner approved the method and the settings, for November 2026 and every month after:
+  1. The month-end Regular monitor (`Q1_monitor`); the simple average of the Regular plans (`Q2_average`); only the funds of the category itself count, not those that borrow its range (`Q3_feed`); at least 3 funds (`Q4_minFunds`). The average is rounded to the nearest 0.25, then minus and plus 0.25 (D117).
+  2. CRISIL-IBX Financial Services index funds and funds within three months of their target month take the range of the month (`Q5_crisilFs`, `Q5_threeMonth`). **This replaces the fixed 7.00-7.50 and 5.25-5.75 of D117 points 5 and 6.** The three months count from the performance date (`Q6_threeMonthFrom`); a fund whose target month is reached stops the run (`Q6_targetReached`).
+  3. A category range that moves by more than 1.00 stops the run, by more than 0.50 is reported (`Q7_stopMove`, `Q7_reportMove`). A new debt fund with a warning word in its name (for example "Arbitrage" or "Asset Allocation") needs an approval in the map file (`Q8_newFunds`).
+  4. Limits that show a wrong or old file: coverage 80%, unchanged yields 25% (reported from 10%), matched funds 80%, old portfolios 15% (reported from 8%).
+- **Rationale:** the owner's rule of D117 made into fixed, printed settings; the November trial showed 490 funds with 462 new ranges and every check passed.
+- **Alternatives / supersedes:** the other value of each setting is in the tool's header; points 5 and 6 of D117 as to the fixed figures.
+- **Consequences:** step 14b runs with `--apply` from the November 2026 refresh on. A changed setting needs a new decision and makes that refresh High risk.
+- **Source:** the owner's answer of 4-Dec-2026 in chat, relayed by MOD-04.
+
+#### D125 - November 2026 cycle: funds without a new figure, expense ratios, and the listed shares
+`Active` - 4-Dec-2026 (chat with MOD-04) - **owner decision**
+- **Context:** the trial of the November refresh left three questions: ten funds are in neither of the last two monitors and would show September figures under the new date; eleven expense ratios rise by more than 0.5 to above 2.7%; the returns file of the listed shares stops at 30-Sep-2026.
+- **Decision:**
+  1. The returns of those ten funds are blanked (a dash); the funds stay. Motilal Oswal Asset Allocation Passive FoF - Conservative keeps its figures (the desk question is open).
+  2. The eleven expense ratios of the file are used; the desk is asked to confirm them.
+  3. The listed shares: the owner asked for returns as on 30-Nov-2026 with the method of the owner's stock calculator (D89). **They are calculated and wait for the owner; they are not on the page.**
+     The shares keep their returns of 30-Sep-2026, with that date on screen, in Excel and in the deck.
+  4. The owner is away until about 7-Dec-2026 evening and allows publishing November without a sample, when every check and the final review pass and the
+     share calculation as on 30-Sep agrees with the September share file within 1 percentage point for at least 95% of the shares. As measured: 97.0% of the returns,
+     but 91.6% counted by share and 92.1% for 5Y. MOD-04 took the stricter reading, so point 3 waits. The owner reads the pack on return.
+- **Rationale:** the owner's answers; a dash is better than an old figure under a new date (rule 6, no invented data).
+- **Alternatives / supersedes:** keeping the old figures; keeping the old expense ratios: not chosen.
+- **Consequences:** PMS, AIF and listed shares keep their own date on screen, in Excel and in the deck (`window.perfDateOf`, `DATA_DATES.stocks`; C30, C104). The share tool and its returns are on the branch `data/2026-11-shares`, not merged.
+- **Source:** the owner's answers of 4-Dec-2026 in chat, relayed by MOD-04.
 
 ### Analytics & credit
 

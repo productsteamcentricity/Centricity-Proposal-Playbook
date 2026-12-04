@@ -226,7 +226,7 @@ in step 14b `--range-monitor`, `--accept-old-house` and `--accept-band-move`, an
 | 3 | `node tools/fill_variant_analytics.js --dir "<M>"` | an `ambiguous … not filled` line (always after a bake) |
 | 4 | `node tools/rekey_sif_analytics.js` | a store-size or leftover-key gate fails (always after a bake); `--allow-shrink` only once the owner agrees the fund changed class |
 | 5 | `node tools/merge_de_universe.js "<M>/Analytics/Listed Direct Equity_<Month>.xlsx"` | no header row found; a `!` new listing that is a renamed record's `prev_name` |
-| 6 | `node tools/merge_direct_equity_returns.js "<M>/Listed Direct Equity_<date>.xlsx"` | top-10 by market cap not all "Large Cap"; a wholly empty return column (never force); the tenor-coverage gate (`--allow-coverage-drop` only with the owner) |
+| 6 | `node tools/merge_direct_equity_returns.js "<M>/Listed Direct Equity_<date>.xlsx"`, then set `DATA_DATES.stocks` in `site/index.html` by hand to the date of that file (since November 2026 the shares show their own date) | top-10 by market cap not all "Large Cap"; a wholly empty return column (never force); the tenor-coverage gate (`--allow-coverage-drop` only with the owner) |
 | 7 | `node tools/merge_expense_exitload.js --expense "<M>/Expense Ratio_<Month>.xlsx" --exitload "<M>/Exit Load_<Month>.xlsx"` | 0 joins |
 | 8 | `node tools/merge_sif_monitor.js "<M>/<SIF monitor, Regular plans>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30` (both dates required; `--nav-date` is the real NAV date of the file. **The Regular file only**: the tool stops on Direct plan rows. When the sheet shows two dates, take the NAV date, not the day the file was made: November 2026 = 30-Nov, not 1-Dec; October 2026 = 2026-11-02) | a FAIL of the source gate (Direct rows, a heading that is not "Absolute", a 1M, 3M or 6M cell that does not fit the launch date: usually the wrong file or the wrong `--nav-date`); read the list of SIFs over one year, which now show a yearly rate (D123): the list may only grow with time; small returns not ÷100 (spot-check values between −1% and +1% against the workbook); if it prints `NEW schemes added`, re-run step 4 afterwards |
 | 9 | `node tools/merge_fund_managers.js "<M>/Fund Manager Data_<date>.xlsx"` — **after** the bake (the bake overwrites `fund_mgr`) | no header row found; many `ambiguous, not written` |
@@ -246,8 +246,8 @@ in step 14b `--range-monitor`, `--accept-old-house` and `--accept-band-move`, an
 **Debt mutual fund ranges and `DATA_DATES.debtYtm` (step 14b; D117, D118, D121).** The debt mutual funds' indicative ranges are their
 category average YTM, rounded half-up to 0.25, plus and minus 0.25; `tools/debt_ytm_bands.js` sets them and, in the same run, the
 footnote's date `DATA_DATES.debtYtm`. `--ytm-as-on` is the only source of that date: the date above the AUM column of the debt sheets.
-A run without step 14b leaves both alone, which is truthful. The set of funds is `H.isDebtMutualFund` (the page's single gate; see
-OPERATING_MANUAL "Return-basis notes"). Until the method has its decision number (D124, with the owner's November pack), `--apply` refuses a page in a repository.
+A run without step 14b leaves both alone, which is truthful. The method and its 17 settings are approved (D124). The set of funds is `H.isDebtMutualFund` (the page's single gate; see
+OPERATING_MANUAL "Return-basis notes"). `--apply` refuses a page in a repository when a setting has no decision number.
 
 | Run | 14b? | `--prev-site` | `--prev-monitor` (twice) | `--range-monitor` |
 |---|---|---|---|---|

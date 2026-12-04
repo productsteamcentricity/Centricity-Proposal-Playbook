@@ -117,7 +117,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   Excel "Investment Proposal" sheet holds `H.effectiveReturn` in each 1Y/3Y/5Y cell, starred (`General"*"`) exactly when
   `H.isExpectedReturn`, empty when there is no figure and no band, an override unstarred, a note row only when something
   is starred; the Equity Analytics market-cap label.
-- `labels_notes.test.js` (56 checks, added 27-Nov-2026 with TASK-089, D118). It loads the page in a vm with a recording
+- `labels_notes.test.js` (64 checks, added 27-Nov-2026 with TASK-089, D118; the dates of PMS, AIF and shares since TASK-094). It loads the page in a vm with a recording
   PptxGenJS. No user-facing "Expected Pre-Tax" / "Pre-tax IRR" / "IRR Range" string remains (code lines scanned, comments
   skipped). The return-basis note; `H.isDebtMutualFund` on synthetic records (Debt Mutual Fund / ETF in; bonds, FDs, AIFs,
   hybrids out), its 11 exclusions (each still a MASTER record, else it fails with the remedy), and the matched set = the

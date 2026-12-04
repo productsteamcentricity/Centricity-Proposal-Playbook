@@ -161,6 +161,17 @@ added.forEach(r => M.push(r));
     const faint = new Uint8ClampedArray(w * h * 4); faint[3] = 10;
     check('logoAlphaBox: below the threshold is margin', box(faint, w, h, 16) === null);
   }
+  // each table carries the date of its own data (C30, C104)
+  const keep = sandbox.window.DATA_DATES, D = { performance: 'A', pms: 'B', stocks: 'C' }; sandbox.window.DATA_DATES = D;
+  const of = sandbox.window.perfDateOf, all = sandbox.window.perfDatesText;
+  check('mutual funds and Other: the performance date', of('Equity MF') === 'A' && of('Debt Mutual Funds') === 'A' && of('Other') === 'A');
+  check('PMS and AIF: their own date, with and without an asset class', of('PMS') === 'B' && of('AIF') === 'B' && of('PMS - Equity') === 'B');
+  check('listed shares: their own date', of('Listed Direct Equity') === 'C');
+  check('the proposal names the dates that differ', all() === 'A (PMS and AIF: B; listed shares: C)', all());
+  D.pms = 'A'; check('only the shares differ', all() === 'A (listed shares: C)', all());
+  D.stocks = 'A'; check('one date for all: no bracket', all() === 'A', all());
+  delete D.stocks; check('a missing date is a dash, never another date', of('Listed Direct Equity') === '\u2014' && all() === 'A', all());
+  sandbox.window.DATA_DATES = keep; check('the page has a date for the shares', /^\d+(st|nd|rd|th) \w+ 20\d\d$/.test(keep.stocks || ''), keep.stocks);
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('  FAIL ' + (e && e.stack || e)); process.exit(1); });
