@@ -10,26 +10,30 @@ module.exports = [
   {
     name: 'mf-chain-sep', desc: 'Sep-2026 MF cycle re-applied on the live site (idempotence)', steps: [
       { tool: 'rename_schemes.js', args: ['--monitor', `${SEP}/Daily MF monitor_30th Sep 2026.xlsx`, '--html', '{HTML}'] },
-      { tool: 'bake_month.js', args: ['--dir', SEP, '--as-on', '30th September 2026', '--html', '{HTML}'] },
+      { tool: 'bake_month.js', args: ['--dir', SEP, '--as-on', '30th September 2026', '--html', '{HTML}'],
+        newArgs: ['--dir', SEP, '--as-on', '30th September 2026', '--nav-date', '2026-09-30', '--nav-date-direct', '2026-09-30', '--html', '{HTML}'] },   // TASK-091B
       { tool: 'fill_variant_analytics.js', args: ['--dir', SEP, '--html', '{HTML}'] },
       { tool: 'rekey_sif_analytics.js', args: ['--html', '{HTML}'] },
       { tool: 'merge_de_universe.js', args: [`${SEP}/Analytics/Listed Direct Equity_Sep 2026.xlsx`, '--html', '{HTML}'] },
       { tool: 'merge_direct_equity_returns.js', args: [`${SEP}/Listed Direct Equity_30th Sep 2026.xlsx`, '--html', '{HTML}'] },
       { tool: 'merge_expense_exitload.js', args: ['--expense', `${SEP}/Expense Ratio_Sep 2026.xlsx`, '--exitload', `${SEP}/Exit Load_Sep 2026.xlsx`, '--html', '{HTML}'] },
-      { tool: 'merge_sif_monitor.js', args: [`${SEP}/SIF Monitor_30th Sep 2026.xlsx`, '--as-on', '30th September 2026', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'] },
+      { tool: 'merge_sif_monitor.js', args: [`${SEP}/SIF Monitor_30th Sep 2026.xlsx`, '--as-on', '30th September 2026', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'],
+        newArgs: [`${SEP}/SIF Monitor_30th Sep 2026.xlsx`, '--as-on', '30th September 2026', '--nav-date', '2026-09-30', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'] },
       { tool: 'merge_risk_matrix.js', args: [`${SEP}/Fund Risk Ratios & 3Y Rolling - All Funds (as on 30-Sep-2026).xlsx`, '--as-on', '30 Sep 2026', '--html', '{HTML}'] },
     ],
   },
   {
     name: 'mf-chain-aug', desc: 'Aug-2026 MF cycle applied on the live site (real writes)', steps: [
       { tool: 'rename_schemes.js', args: ['--monitor', `${AUG}/Daily MF Monitor as on 31st August 2026.xlsx`, '--html', '{HTML}'] },
-      { tool: 'bake_month.js', args: ['--dir', AUG, '--as-on', '31st August 2026', '--html', '{HTML}'] },
+      { tool: 'bake_month.js', args: ['--dir', AUG, '--as-on', '31st August 2026', '--html', '{HTML}'],
+        newArgs: ['--dir', AUG, '--as-on', '31st August 2026', '--nav-date', '2026-08-31', '--nav-date-direct', '2026-08-31', '--html', '{HTML}'] },
       { tool: 'fill_variant_analytics.js', args: ['--dir', AUG, '--html', '{HTML}'] },
       { tool: 'rekey_sif_analytics.js', args: ['--html', '{HTML}'] },
       { tool: 'merge_de_universe.js', args: [`${AUG}/Analytics/Listed Direct Equity_August 2026.xlsx`, '--html', '{HTML}'] },
       { tool: 'merge_direct_equity_returns.js', args: [`${AUG}/Listed Direct Equity_31st Aug 2026.xlsx`, '--html', '{HTML}'] },
       { tool: 'merge_expense_exitload.js', args: ['--expense', `${AUG}/Expense Ratio_Aug 2026.xlsx`, '--exitload', `${AUG}/Exit Load_Aug 2026.xlsx`, '--html', '{HTML}'] },
-      { tool: 'merge_sif_monitor.js', args: [`${AUG}/SIF Monitor_31st August 2026.xlsx`, '--as-on', '31st August 2026', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'] },
+      { tool: 'merge_sif_monitor.js', args: [`${AUG}/SIF Monitor_31st August 2026.xlsx`, '--as-on', '31st August 2026', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'],
+        newArgs: [`${AUG}/SIF Monitor_31st August 2026.xlsx`, '--as-on', '31st August 2026', '--nav-date', '2026-08-31', '--sibling', '{SITE}/Centricity_SIF_Refresh.js'] },
       { tool: 'merge_fund_managers.js', args: [`${AUG}/Fund Manager Data_31st Aug 2026.xlsx`, '--html', '{HTML}'] },
       { tool: 'merge_risk_matrix.js', args: [`${AUG}/Fund Risk Ratios & 3Y Rolling - All Funds (as on 31-Aug-2026).xlsx`, '--as-on', '31 Aug 2026', '--html', '{HTML}'] },
     ],
@@ -43,7 +47,8 @@ module.exports = [
     name: 'direct-perf', desc: 'rebuild_directperf.js from the Aug Direct monitor', steps: [
       { tool: 'rebuild_directperf.js', args: [`${AUG}/Daily MF Monitor_Direct_31st August 2026.xlsx`, '--html', '{HTML}'],
         // TASK-067: the new tool requires the Direct monitor's NAV date (31-Aug-2026, a Monday).
-        newArgs: [`${AUG}/Daily MF Monitor_Direct_31st August 2026.xlsx`, '--nav-date', '2026-08-31', '--html', '{HTML}'] },
+        newArgs: [`${AUG}/Daily MF Monitor_Direct_31st August 2026.xlsx`, '--nav-date', '2026-08-31', '--html', '{HTML}'],
+        oldArgs: [`${AUG}/Daily MF Monitor_Direct_31st August 2026.xlsx`, '--nav-date', '2026-08-31', '--html', '{HTML}'] },
     ],
   },
   {

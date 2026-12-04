@@ -3,8 +3,9 @@
 // monthly bake give identical data. The result is a new store: funds the workbook does not cover
 // are dropped, not carried forward.
 //
-// The young-fund rule (D94, D103; tools/lib/fund_life.js) runs inside the builder and needs the Direct
-// monitor's real NAV date: --nav-date is required (the workbook's "as on" is not its NAV date, D91).
+// The young-fund rule (D94; tools/lib/fund_life.js) and the since-inception step (D116; tools/lib/si_basis.js) run inside
+// the builder and need the Direct monitor's real NAV date: --nav-date is required (the workbook's "as on" is not its NAV
+// date, D91). The gates and the recorded answers (tools/data/si_checks.json) are those of the bake.
 //
 //   node tools/rebuild_directperf.js "<Daily MF Monitor_Direct_<date>.xlsx>" --nav-date YYYY-MM-DD [--html site/index.html] [--apply]
 //
@@ -15,6 +16,8 @@ const path = require('path');
 const B = require('./lib/blocklib');
 const FL = require('./lib/fund_life');
 const { buildDirectPerf } = require('./lib/direct_perf');
+const SB = require('./lib/si_basis');
+const { evalPage, labelsAbsoluteSi } = require('./lib/page_guard');
 
 const USAGE = 'Usage: node tools/rebuild_directperf.js "<Direct monitor.xlsx>" --nav-date YYYY-MM-DD [--html site/index.html] [--apply]';
 const argv = process.argv.slice(2);
@@ -46,7 +49,11 @@ try {
 const oldExpense = new Map(Object.entries(oldDP).filter(([, v]) => v.expense != null).map(([k, v]) => [k, v.expense]));
 console.log(`before: ${Object.keys(oldDP).length} funds, ${oldExpense.size} with expense`);
 
-const rd = buildDirectPerf(SRC, MASTER, { navDate: NAV_DATE });
+const lacks = labelsAbsoluteSi(evalPage(html));
+if (lacks.length) { console.error('*** this page does not label absolute since-inception figures: ' + lacks.join('; ')); process.exit(2); }
+const answers = SB.resolveChecks(require('./data/si_checks.json').checks, MASTER);
+if (answers.problems.length) { console.error('*** tools/data/si_checks.json: ' + answers.problems.join('; ')); process.exit(2); }
+const rd = buildDirectPerf(SRC, MASTER, { navDate: NAV_DATE, checks: answers.by });
 const DP = rd.store;
 console.log(`Direct monitor ${path.basename(SRC)}: ${rd.matched} scheme row(s) matched, ${Object.keys(DP).length} funds with Direct data, ${rd.unmatched} unmatched` +
   (rd.sampleUnmatched.length ? ` (${rd.sampleUnmatched.slice(0, 2).join(' | ')}…)` : ''));
@@ -82,10 +89,13 @@ const nOld = Object.keys(oldDP).length, nNew = Object.keys(DP).length;
 const shrank = nNew < nOld * 0.95 || !rd.matched;
 console.log(`GATE DIRECT_PERF within 95% of the current block: ${shrank ? '*** FAIL' : 'PASS'} (${nOld} -> ${nNew})`);
 if (shrank) fail = true;
-// ---- young-fund rule (D94, D103) ----
+// ---- since-inception basis (D116) ----
+if (SB.report('Direct', rd.basis, rd.si, s => console.log(s))) fail = true;
+console.log(`  Direct plans that store their own launch date: ${rd.si.ownInception.length}`);
+// ---- young-fund rule (D94) ----
 const byKey = new Map();
 for (const c of rd.cleared) (byKey.get(c.key) || byKey.set(c.key, []).get(c.key)).push(c);
-console.log(`\nYOUNG-FUND RULE (D94, D103), NAV date ${NAV_DATE}: ${rd.cleared.length} field(s) cleared on ${byKey.size} entr(y/ies)`);
+console.log(`\nYOUNG-FUND RULE (D94), NAV date ${NAV_DATE}: ${rd.cleared.length} field(s) cleared on ${byKey.size} entr(y/ies)`);
 for (const [k, cs] of byKey) console.log(`  - ${k} [inception ${cs[0].inception}]: ${cs.map(c => `${c.field} ${c.value} -> cleared`).join(', ')}`);
 const fallback = rd.cleared.filter(c => { const m = M.get(c.key); return m && m[c.field] != null; });
 console.log(`Direct field cleared while the Regular value is non-null (Direct mode shows the Regular value): ${fallback.length}`);

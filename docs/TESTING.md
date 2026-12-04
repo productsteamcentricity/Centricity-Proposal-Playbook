@@ -33,6 +33,10 @@ DATA_DATES                {"performance":"30th September 2026","analytics":"30th
 duplicate MASTER names    0
 file ends </html>         yes
 MASTER PMS with perf      23 of 27
+since inception absolute  36   (PMS/AIF: 4, labelled records: 2, SIF: 30)      <- these four lines: added 3-Dec-2026 (TASK-091B)
+  Direct plans            0
+  SIFs with a yearly rate 0
+  PMS/AIF, basis unknown  1   (a figure, no 1Y and no launch date: Phillip Conservative Credit Portfolio)
 
 script errors (excluding the CDN globals): 0
 ```
@@ -43,6 +47,9 @@ script errors (excluding the CDN globals): 0
 exact "X is not defined" messages, so a typo's ReferenceError counts. Every other count may
 legitimately move in a refresh, but each move must be explained in the update log; the script
 compares no counts (`KNOWN_ISSUES.md` A23), so compare them with `PROJECT_STATE.md` yourself.
+
+The "since inception" lines (TASK-091B, D123) count the figures marked "#" on the page and the SIFs that show a yearly rate. After the
+November bake: about 243 MF/ETF more and 168 Direct plans; after the November SIF run 25 SIF marked and 5 yearly.
 
 ## 2. Tool regression (run when tools change)
 
@@ -65,16 +72,23 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   counted and never merged; missing or empty expected sheets listed; `Debt Oriented34` read
   debt-style; and a mapped sheet still creating a new fund. It fails on `main`'s parser from before
   the change.
-- `fund_life.test.js` (65 checks, added 18-Nov-2026 with TASK-067, D94 and D103). The young-fund rule of
+- `fund_life.test.js` (63 checks, added 18-Nov-2026 with TASK-067, D94 and D103). The young-fund rule of
   `tools/lib/fund_life.js`: the period-start formula (a month-end NAV, 31-Mar minus one month, 29-Feb,
   January crossing the year, the October 2026 NAV 2026-11-02 with `mtd`), an inception equal to the start
-  kept (the 1-year boundary), the +-300% `si` bound for funds under one year (3.0 kept, just above cleared,
-  an old fund untouched), the as-on label to ISO, the +-7-day NAV-date window and idempotence; the rule
+  kept (the 1-year boundary), `si` never cleared by this rule (D116; `si_basis.js` settles it), the as-on label to ISO, the +-7-day NAV-date window and idempotence; the rule
   inside `buildDirectPerf` on a small synthetic Direct workbook (fields deleted, two rows collapsing to
   one key, rows disagreeing on inception, missing or text inception, an inception after the NAV date with and without a return,
-  inception not stored); and the exit-2 cases of `--nav-date` / `--nav-date-direct` in `bake_month.js`
-  and of the required `--nav-date` in `rebuild_directperf.js` (dry runs that stop before any workbook).
-- `tool_inputs.test.js` (43 checks, added 21-Oct-2026, D72). Runs every tool at the top of `tools/`
+  the Direct launch date stored only beside a figure of a young plan that differs); and the exit-2 cases of the required `--nav-date` and
+  `--nav-date-direct` in `bake_month.js` and of the required `--nav-date` in `rebuild_directperf.js` (dry runs that stop before any workbook).
+- `absolute_si.test.js` (132 checks, added 3-Dec-2026 with TASK-091B, D116 and D123; about 1 to 2 minutes). The since-inception figure from
+  the monitor to the client: the formulas (365 days, the exact one-year day, three time zones), the basis, NAV date and plausibility gates of the
+  bake, the recorded answers (`tools/data/si_checks.json`), DIRECT_PERF with its own launch dates; `parseSif` and `merge_sif_monitor.js` with
+  real small workbooks (a Regular file, a Direct file, no date, a corrected launch date, a blank cell, a "CAGR" heading, a second run with the
+  same bytes); the two MF uploads; `H.isAbsoluteSi`, `H.toDirect`, `H.perfWeighted` and the PMS rule; the "#" and its notes on screen, in Excel
+  (still a number) and in the deck (per table); a `track` record with a since-inception figure always has `si_abs`; the debt-fund exclusions by
+  earlier names (C97). 52 one-line breaks were tried on a copy; all 52 are caught. No figure of a month is pinned, and it also passes on a trial of the
+  November bake.
+- `tool_inputs.test.js` (48 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case
   fails the test.

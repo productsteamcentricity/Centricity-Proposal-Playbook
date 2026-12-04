@@ -6,10 +6,16 @@
 // trick bake_month.js uses — so what is baked in is byte-for-byte what the Section 7 "SIF
 // Monitor" card would produce from the same file. There is no second parser to drift.
 //
-//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" [--sibling site/Centricity_SIF_Refresh.js] [--apply]
+//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--apply]
 //
 // --as-on is required and must be a plain long label ("31st August 2026"), so new SIF numbers can
 // never sit under last month's date (KNOWN_ISSUES A16). Unknown flags are refused (exit 2).
+//
+// --nav-date is required too: the NAV date of the file (October 2026: 2026-11-02 under the label "31st October 2026"). The
+// monitor's SINCE INCEPTION is absolute, and parseSif stores it as a yearly rate on that date for every SIF one year old or
+// more (D123). Give the REGULAR file. The source gate refuses a file with Direct plan rows, with a heading other than
+// "Absolute", with another date at its top, or whose 1M/3M/6M cells do not fit the launch dates on --nav-date. It cannot see
+// a NAV date that is wrong by a few days; one day moves a yearly rate by up to about 7 bp.
 //
 // Also stamps the as-on date into the sibling's DATA_DATES.sif fallback, which is what the page
 // shows before anyone uploads anything. The SIF block and that date line are built in memory and
@@ -19,13 +25,15 @@ const path = require('path');
 const vm = require('vm');
 const XLSX = require('xlsx');
 const blocklib = require('./lib/blocklib.js');
+const FL = require('./lib/fund_life');
+const SB = require('./lib/si_basis');
 
-const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" [--sibling site/Centricity_SIF_Refresh.js] [--apply]';
+const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 
 // Strict CLI: one positional source, the value flags below, and --apply. Anything else (for
 // example a stray `--html site/index.html`) is refused instead of being mistaken for the source.
-const VALUE_FLAGS = ['--as-on', '--sibling'], BOOL_FLAGS = ['--apply'];
+const VALUE_FLAGS = ['--as-on', '--nav-date', '--sibling'], BOOL_FLAGS = ['--apply'];
 const opts = {}, positional = [];
 {
   const argv = process.argv.slice(2);
@@ -49,6 +57,9 @@ let ASON;
 try { ASON = blocklib.checkAsOn(opts['--as-on'], 'long'); } catch (e) { usage(e.message); }
 if (!fs.existsSync(SRC)) usage('source not found: ' + SRC);
 if (!fs.existsSync(SIB)) usage('sibling not found: ' + SIB);
+const NAV_DATE = opts['--nav-date'];
+if (!NAV_DATE) usage('--nav-date is required (the NAV date of the file, YYYY-MM-DD)');
+{ const err = FL.checkNavDate(NAV_DATE, FL.asOnToIso(ASON)); if (err) usage('--nav-date ' + err); }
 // The file name is written into a `//` comment in the sibling; a line break would end the comment.
 if (/[\r\n\u2028\u2029]/.test(path.basename(SRC))) usage('source file name contains a line break');
 console.log(`monitor : ${path.basename(SRC)}`);
@@ -85,7 +96,8 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   // Clear the date the sibling stamped on load, so a date parseSif failed to set can never be
   // mistaken for this month's (A16).
   delete sandbox.window.DATA_DATES.sif;
-  const res = await sandbox.window.REFRESH.parseSif(fileLike, { asOn: ASON });
+  const source = SB.readSifMonitor(SRC), sourceCheck = SB.checkSifMonitor(source, NAV_DATE);
+  const res = await sandbox.window.REFRESH.parseSif(fileLike, { asOn: ASON, navDate: NAV_DATE });
   if (!res || !res.ok) { console.error('*** parseSif failed: ' + (res && res.error)); process.exit(1); }
   console.log(`parseSif: ${res.message}\n`);
 
@@ -94,7 +106,7 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
 
   // ---------- what changed ----------
   const byName = new Map(before.map(r => [r.name, r]));
-  const FIELDS = ['aum', 'r1m', 'r3m', 'r6m', 'r1y', 'r2y', 'r3y', 'r5y', 'si', 'inception', 'exit_load'];
+  const FIELDS = ['aum', 'r1m', 'r3m', 'r6m', 'r1y', 'r2y', 'r3y', 'r5y', 'si', 'si_abs', 'inception', 'exit_load'];
   let filled = 0, changed = 0;
   const fresh = [];
   for (const r of after) {
@@ -114,6 +126,19 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   console.log(`carrying 1M / SI  : ${cover('r1m')} / ${cover('si')}`);
   console.log(`carrying inception: ${cover('inception')}`);
   console.log(`DATA_DATES.sif    : ${asOn}`);
+  // since inception: from one year on a yearly rate on --nav-date, checked against the file's figure with the tools' own formula
+  const pct = v => (v * 100).toFixed(2) + '%', given = new Map((res.freshSi || []).map(x => [x.name, x.abs])), wrongRate = [];
+  const yearly = after.filter(r => r.si_abs === false);
+  console.log(`\nsince inception on NAV date ${NAV_DATE}: ${yearly.length} yearly (one year old or more), ${after.filter(r => r.si != null).length - yearly.length} absolute (marked # on the page)`);
+  for (const r of after) {
+    if (!given.has(r.name) || r.si == null) continue;
+    const old = FL.isIsoDate(r.inception) && !FL.isYoung(r.inception, NAV_DATE);
+    const abs = old ? SB.siAbsolute(r.si, r.inception, NAV_DATE) : r.si;
+    if (old !== (r.si_abs === false) || !(Math.abs(abs - given.get(r.name)) < 1e-9)) wrongRate.push(r.name);
+    if (old) console.log(`   ${r.name}: ${pct(abs)} in ${SB.dayNo(NAV_DATE) - SB.dayNo(r.inception)} days since ${r.inception} -> ${pct(r.si)} a year`);
+  }
+  const keptSi = after.filter(r => r.si != null && !given.has(r.name));
+  if (keptSi.length) console.log(`   WARN kept from an earlier file (this one has no figure): ${keptSi.map(r => `${r.name} ${pct(r.si)}${r.si_abs === false ? ' a year' : ' absolute'}`).join(' | ')}`);
   if (fresh.length) {
     console.log(`\nNEW schemes added (no AMC prefix or IRR band — the workbook carries neither):`);
     for (const r of fresh) console.log(`   + ${r.name}   [${r.product_class} | AUM ${r.aum} | inc ${r.inception}]`);
@@ -138,6 +163,8 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   let fail = false;
   const gate = (label, ok, detail) => { console.log(`GATE ${label}: ${ok ? 'PASS' : '*** FAIL ' + detail}`); if (!ok) fail = true; };
   console.log('');
+  gate(`source: Regular file, absolute figures, NAV date ${NAV_DATE} (heading ${sourceCheck.heading ? '"' + sourceCheck.heading + '"' : `none, vote ${sourceCheck.votes.absolute} to ${sourceCheck.votes.yearly}`})`, sourceCheck.ok, sourceCheck.fails.join('; '));
+  gate('since inception is yearly exactly from one year on, and equals the source', !wrongRate.length, wrongRate.join(', '));
   gate('returns within +-300% (decimals)', !bad.length, bad.map(b => b.name).join(', '));
   console.log(`GATE every SIF row has at least one return: ${noPerf.length ? 'WARN — ' + noPerf.map(n => n.name).join(', ') : 'PASS'}`);
   console.log(`GATE duplicate SIF names: ${dupes.length ? '*** FAIL ' + dupes.join(', ') : 'PASS (0)'}`);

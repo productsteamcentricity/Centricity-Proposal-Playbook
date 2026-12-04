@@ -7,20 +7,27 @@
 // The page's Section 7 uploader (REFRESH.parseMfMonitorDirect in site/index.html) is a separate
 // parser and still differs from this one; see KNOWN_ISSUES A7 before relying on an upload.
 //
-// The young-fund rule (D94, D103; tools/lib/fund_life.js) is mandatory here: each key is checked
+// The young-fund rule (D94; tools/lib/fund_life.js) is mandatory here: each key is checked
 // against its own Direct inception ("Inception Date" column) after all its rows have merged, and a
 // cleared field is DELETED (the store never holds nulls; H.toDirect then shows the Regular value).
+// Then the since-inception figure is settled (D116; tools/lib/si_basis.js) with the same Direct inception: a plan
+// under one year stores the absolute return and `si_abs: true`. Where the Direct launch date differs from the Regular
+// one and either plan is under one year old, the Direct date is stored too (`inception`), because an absolute figure is
+// read against its own launch date. The store is rebuilt each month, so both drop out with age.
 const XLSX = require('xlsx');
 const { isoDay } = require('./dates');
 const FL = require('./fund_life');
+const SB = require('./si_basis');
 
 // Build DIRECT_PERF keyed by the REGULAR fund name, from the Direct monitor workbook.
 // Direct names read "X Fund(G)-Direct Plan"; MASTER reads "X Fund-Reg(G)". Both reduce to the
 // same plan-base, which is how the two plans are paired. `master` is the MASTER array the Direct
-// rows are paired against; `opts.navDate` (YYYY-MM-DD, required) is the Direct monitor's NAV date.
+// rows are paired against; `opts.navDate` (YYYY-MM-DD, required) is the Direct monitor's NAV date; `opts.checks` the
+// recorded answers of si_checks.json, resolved by SB.resolveChecks.
 // Returns a NEW store (never merged into the old one) plus the counts, the fields the young-fund
 // rule cleared ({key, field, value, inception}) and the inception problems
-// ({fail: [...], warn: [...]}, each {key, row, inception, reason}).
+// ({fail: [...], warn: [...]}, each {key, row, inception, reason}), what happened to each since-inception figure (`si`)
+// and the workbook's basis check (`basis`); SB.report prints both and says whether the caller may write.
 function buildDirectPerf(src, master, opts) {
   const navDate = opts && opts.navDate;
   if (!FL.isIsoDate(navDate)) throw new Error(`buildDirectPerf: opts.navDate (YYYY-MM-DD) is required (D94), got ${JSON.stringify(navDate)}`);
@@ -121,7 +128,9 @@ function buildDirectPerf(src, master, opts) {
   // name different inceptions, and a missing or non-ISO inception or an inception after the NAV date
   // on a row that carried a return, are reported as `fail` (never guessed); the same inception
   // problems on rows without any return are a `warn`.
-  const cleared = [];
+  const cleared = [], si = { converted: [], held: [], stop: [], bad: [], annualised: 0, ownInception: [] };
+  const regular = new Map(master.map(r => [r.name, r]));
+  const basis = SB.checkBasis(SB.readBasis(src), navDate);
   const inceptionIssues = { fail: [], warn: [] };
   for (const [key, rows] of rowsByKey) {
     const rec = out[key];
@@ -149,8 +158,17 @@ function buildDirectPerf(src, master, opts) {
       cleared.push({ key, field, value: rec[field], inception });
       delete rec[field];
     }
+    const reg = regular.get(key) || {};
+    const s = SB.settleOne(rec, { inception, nav: navDate, assetClass: reg.asset_class, check: SB.checkFor(opts.checks, key, 'Direct', navDate) });
+    if (rec.si == null) delete rec.si;
+    if (s.state === 'annualised') si.annualised++;
+    else if (si[s.state]) si[s.state].push({ key, inception, ...s });
+    if (rec.si != null && reg.inception !== inception && (FL.isYoung(inception, navDate) || (FL.isIsoDate(reg.inception) && FL.isYoung(reg.inception, navDate)))) {
+      rec.inception = inception;
+      si.ownInception.push({ key, direct: inception, regular: reg.inception });
+    }
   }
-  return { store: out, matched, unmatched, sampleUnmatched, cleared, inceptionIssues };
+  return { store: out, matched, unmatched, sampleUnmatched, cleared, si, basis, inceptionIssues };
 }
 
 module.exports = { buildDirectPerf };

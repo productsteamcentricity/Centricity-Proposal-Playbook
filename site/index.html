@@ -2052,6 +2052,7 @@ window.linkIdcwToGrowth();
   H.perfRow = function(fund) {
     const o = Object.assign({}, fund);
     H.PERF_KEYS.forEach(k => { o[k] = H.perfValue(fund, k); });
+    if (fund.track) o.si_abs = fund.track.si_abs === true;
     return o;
   };
   H.perfName = fund => fund.name + (fund.ret_note ? " (" + fund.ret_note + ")" : "");
@@ -2283,6 +2284,44 @@ window.linkIdcwToGrowth();
     return best.length === 1 ? best[0].name : null;
   };
 
+  // ===== Absolute since-inception returns (D116 point 4, D123; TASK-091B) =====
+  // "#" marks a since-inception figure that is the total return since launch, not a yearly rate. A stored si_abs (true or false)
+  // wins on any record: the tools write true for a mutual fund or ETF under one year, parseSif writes false for a SIF over one
+  // year. Without a flag a SIF figure is absolute, a PMS or AIF figure is absolute below one year on DATA_DATES.pms, and
+  // everything else is a yearly rate. For a `track` record pass H.perfRow(fund): the mark of its figure is inside `track`.
+  H.ABS_SI_NOTE = "# Since-inception return is absolute (total return since launch), not a yearly rate.";
+  H.ABS_SI_WEIGHT_NOTE = "Figures marked # are left out of the Portfolio Weighted since-inception return.";
+  // The day one year before a "31st October 2026" label, as YYYY-MM-DD; null if the label cannot be read. Same rule as
+  // tools/lib/fund_life.js periodStart (absolute_si.test.js compares them).
+  const yearBeforeLabel = label => {
+    const m = /^(\d{1,2})(?:st|nd|rd|th)? ([A-Z][a-z]+) (20\d\d)$/.exec(String(label || '').trim());
+    const mo = m ? ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[2]) + 1 : 0;
+    if (!mo) return null;
+    const y = +m[3] - 1, last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), p = n => String(n).padStart(2, '0');
+    return y + '-' + p(mo) + '-' + p(Math.min(+m[1], last));
+  };
+  H.isAbsoluteSi = function(f) {
+    if (!f || f.si == null || isNaN(f.si)) return false;
+    if (f.si_abs === true || f.si_abs === false) return f.si_abs;
+    if (H.isSIF(f)) return true;
+    if (f.product_class !== 'PMS' && f.product_class !== 'AIF') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.inception || '')) return false;
+    const start = yearBeforeLabel((window.DATA_DATES || {}).pms);
+    return start ? f.inception > start : H.perfValue(f, 'r1y') == null;   // unreadable label: no published 1Y means under a year
+  };
+  // The "Portfolio Weighted" row of the fund performance tables, one figure per key, on screen and in the deck. Weights are
+  // renormalised over the funds that carry the key. Left out: `track` records, and "#" figures in the since-inception column.
+  H.perfWeighted = function(funds, weights, keys) {
+    return keys.map(k => {
+      let acc = 0, w = 0;
+      for (const f of funds) {
+        const p = weights[f.name] || 0, v = f.track || (k === 'si' && H.isAbsoluteSi(f)) ? null : H.perfValue(f, k);
+        if (p > 0 && v != null && !isNaN(v)) { acc += v * p; w += p; }
+      }
+      return w > 0 ? acc / w : null;
+    });
+  };
+
   // ===== Return-basis footnotes (owner request 26-Nov-2026, TASK-089) =====
   // One text each for the screen, the Excel proposal sheet and the deck's Investment Option slides.
   H.RETURN_BASIS_NOTE = "Indicative returns are post-expense and pre-tax.";
@@ -2304,9 +2343,10 @@ window.linkIdcwToGrowth();
     "Zerodha Nifty LargeMidcap250 Plus 8-13 yr G-Sec 70:30 Index Fund(G)-Direct Plan",   // equity / G-Sec blends (C89)
     "Mirae Asset Nifty200 Momentum 30 Plus 8-13 yr G-Sec 50:50 ETF"
   ]);
+  // A renamed fund stays excluded: the list is also compared with the earlier names that rename_schemes.js keeps (C97).
   H.isDebtMutualFund = function(f) {
     return !!f && f.asset_class === 'Debt' && (f.product_class === 'Mutual Fund' || f.product_class === 'ETF') &&
-      !DEBT_YTM_EXCLUDED.has(f.name);
+      ![f.name, f.prev_name].concat(Array.isArray(f.prev_names) ? f.prev_names : []).some(n => DEBT_YTM_EXCLUDED.has(n));
   };
   H.debtYtmNote = function(selected) {
     const d = String((window.DATA_DATES || {}).debtYtm || '').trim();
@@ -2865,6 +2905,10 @@ window.linkIdcwToGrowth();
     var keys = ['mtd','r1m','r3m','r6m','r1y','r2y','r3y','r5y','r10y','si','aum','expense',
                 'mcap_large','mcap_mid','mcap_small','mcap_other','ytm','avg_maturity','mod_duration'];
     for (var i=0;i<keys.length;i++){ var k=keys[i]; if (d[k]!=null) o[k]=d[k]; }
+    // The mark and the launch date belong to the figure: a Direct figure brings its own and never keeps a Regular mark (D116).
+    // An explicit null (a Direct upload in this session) means "no figure"; without a Direct figure all three stay Regular.
+    if (d.si != null) { if (d.si_abs === true) o.si_abs = true; else delete o.si_abs; if (d.inception) o.inception = d.inception; }
+    else if (d.si === null) { o.si = null; delete o.si_abs; }
     o.__plan = 'Direct';
     return o;
   };
@@ -3273,7 +3317,7 @@ window.applyPmsPerformance = function() {
       if (p.r2y != null) fund.r2y = p.r2y;
       if (p.r3y != null) fund.r3y = p.r3y;
       if (p.r5y != null) fund.r5y = p.r5y;
-      if (p.si != null) fund.si = p.si;
+      if (p.si != null) { fund.si = p.si; if (p.si_abs === true || p.si_abs === false) fund.si_abs = p.si_abs; else delete fund.si_abs; }
       if (p.mcap_large != null) fund.mcap_large = p.mcap_large;
       if (p.mcap_mid != null) fund.mcap_mid = p.mcap_mid;
       if (p.mcap_small != null) fund.mcap_small = p.mcap_small;
@@ -3573,6 +3617,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       (window.MASTER || []).forEach(f => masterByName[f.name] = f);
       window.MF_BENCHMARK_PERF = window.MF_BENCHMARK_PERF || {};
       const skipped = [];        // refresh-only rows not merged: { sheet, name, reason }
+      const siBlank = new Set(); // funds under one year whose since-inception cell an upload leaves empty
       const unclassified = {};   // fund rows on a sheet in neither SHEET_MAP nor REFRESH_ONLY_SHEETS
       const sheetRows = {};      // fund rows per sheet
       const monitorNames = [];   // every fund-row name, for the bake's "MASTER funds on no sheet" check
@@ -3691,6 +3736,9 @@ window.mfBenchmarkPerfFor = function(sub) {
           const set = (k, v) => { if (v != null && !(typeof v === 'number' && isNaN(v))) f[k] = v; };
           set('aum', Number(aumRaw));
           for (const [k, cn] of RET_COLS) set(k, pickAt(r, cn));
+          // The file gives a yearly rate. For a fund under one year (no 1 Year figure) that rate is never shown: the monthly bake
+          // (opts.rawSi) converts it with the NAV date, an upload leaves the cell empty for the session (D116).
+          if (pickAt(r, 'SINCE INCEPTION') != null) { delete f.si_abs; if (!opts.rawSi && pickAt(r, '1 Year') == null) { f.si = null; siBlank.add(nm); } }
           set('expense', pickAt(r, 'Ratio'));
           const ini = idx('Inception Date');
           if (ini >= 0) { const v = cellVal(sheet, r, ini); if (v instanceof Date) set('inception', isoDay(v)); else if (v) set('inception', String(v)); }
@@ -3753,7 +3801,7 @@ window.mfBenchmarkPerfFor = function(sub) {
         emptySheets,
         sheetRows,
         monitorNames,
-        message: `Updated ${updated.length} schemes${newFunds.length ? ` (+${newFunds.length} new)` : ''}${asOnStr ? ` · as on ${asOnStr}` : ''}` +
+        message: `Updated ${updated.length} schemes${newFunds.length ? ` (+${newFunds.length} new)` : ''}${asOnStr ? ` · as on ${asOnStr}` : ''}${siBlank.size ? ` · ${siBlank.size} funds under one year show "—" since inception until the monthly refresh (the file gives a yearly rate)` : ''}` +
           `${skipped.length ? ` · ${skipped.length} rows not merged` : ''}${nUncl ? ` · ${nUncl} rows on unrecognised sheets` : ''}.`
       };
     } catch (err) {
@@ -3800,6 +3848,7 @@ window.mfBenchmarkPerfFor = function(sub) {
 
       window.DIRECT_PERF = window.DIRECT_PERF || {};
       let matched = 0, unmatched = 0, fields = 0;
+      const siBlank = new Set();   // plans under one year whose since-inception cell stays empty
       const missed = [];
       for (const sn of wb.SheetNames) {
         const sheet = wb.Sheets[sn]; if (!sheet || !sheet['!ref']) continue;
@@ -3834,6 +3883,10 @@ window.mfBenchmarkPerfFor = function(sub) {
             return isFinite(n) ? n : null; };
 
           for (const [k, h] of RET) { const i = at(h); if (i >= 0) set(k, pctToDec(cellVal(sheet, r, i))); }
+          // As in parseMfMonitor: no yearly rate for a plan under one year. null, not absent, so that H.toDirect shows "—" and
+          // not the Regular figure.
+          const retAt = h => at(h) < 0 ? null : pctToDec(cellVal(sheet, r, at(h)));
+          if (retAt('SINCE INCEPTION') != null) { delete rec.si_abs; if (retAt('1 Year') == null) { rec.si = null; siBlank.add(reg); } }
           set('aum', rawAt('AUM (Cr.)'));
           if (at('Ratio') >= 0) set('expense', pctToDec(cellVal(sheet, r, at('Ratio'))));
           // Mirror parseMfMonitor: equity-style sheets carry the m-cap split, pure debt sheets
@@ -3870,6 +3923,7 @@ window.mfBenchmarkPerfFor = function(sub) {
         message: 'Direct plan updated — ' + matched + ' scheme row(s), ' +
           Object.keys(window.DIRECT_PERF).length + ' funds with Direct data' +
           (asOnStr ? ' · as on ' + asOnStr : '') +
+          (siBlank.size ? ' · ' + siBlank.size + ' funds under one year show "—" since inception until the monthly refresh (the file gives a yearly rate)' : '') +
           (unmatched ? ' · ' + unmatched + ' unmatched (' + missed.slice(0, 2).join(' | ') + '…)' : '')
       };
     } catch (err) {
@@ -4327,6 +4381,8 @@ window.mfBenchmarkPerfFor = function(sub) {
       const debtMode = kind === 'debt';
       const header = kind === 'debt' ? dbCols : kind === 'pms' ? pmsCols : kind === 'aif' ? aifCols : eqCols;
       const aoa = [header];
+      const siCol = debtMode || kind === 'pms' ? 7 : 6;   // place of S.I. among the return columns
+      let absUsed = false;
       const subs = {};
       for (const f of funds) {
         subs[f.sub_category] = subs[f.sub_category] || [];
@@ -4348,8 +4404,10 @@ window.mfBenchmarkPerfFor = function(sub) {
             f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.r10y, f.si,
             f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other
           ];
+          const abs = H.isAbsoluteSi(f); if (abs) absUsed = true;
           aoa.push([H.perfName(f), f.inception, f.aum, ...r.map((v,i)=> {
             if (v == null) return "";
+            if (i === siCol && abs) return { t: "n", v: v, z: 'General"#"' };   // still a number in the cell
             if (debtMode && i >= 9) return v; // avg mat, mod dur as numbers
             return v;
           })]);
@@ -4382,6 +4440,7 @@ window.mfBenchmarkPerfFor = function(sub) {
           aoa.push([pb.name, "—", "—", ...cells]);
         }
       }
+      if (absUsed) aoa.push([], [H.ABS_SI_NOTE]);   // these sheets have no weighted row
       return aoa;
     }
 
@@ -4508,10 +4567,11 @@ window.mfBenchmarkPerfFor = function(sub) {
   function exportMaster(master) {
     const wb = XLSX.utils.book_new();
     const cols = ["name","asset_class","product_class","sub_category","irr_low","irr_high","aum",
-      "r1m","r3m","r6m","r1y","r2y","r3y","r5y","r10y","si","expense","inception","fund_mgr","exit_load",
+      "r1m","r3m","r6m","r1y","r2y","r3y","r5y","r10y","si","si_abs","expense","inception","fund_mgr","exit_load",
       "mcap_large","mcap_mid","mcap_small","mcap_other","ytm","avg_maturity","mod_duration","bond_issuer","bond_rating","bond_maturity"];
     const aoa = [cols];
-    for (const f of master) aoa.push(cols.map(c => f[c] ?? ""));
+    // si_abs: TRUE where the figure in "si" is absolute, stored flag or not
+    for (const f of master) aoa.push(cols.map(c => c === "si_abs" ? (H.isAbsoluteSi(f) ? true : "") : f[c] ?? ""));
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     XLSX.utils.book_append_sheet(wb, ws, "Master Data");
     XLSX.writeFile(wb, "Centricity_Master_Data.xlsx");
@@ -5489,7 +5549,7 @@ window.mfBenchmarkPerfFor = function(sub) {
               { text: fmtFullDate(f.inception), options: cOpt() },
               { text: f.aum != null ? f.aum.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "—", options: cOpt() }
             ];
-            retKeys.forEach(k => row.push({ text: pctTxt(f[k]) + (f[k] != null && !f.track ? star(f, k) : ""), options: cOpt() }));
+            retKeys.forEach(k => row.push({ text: pctTxt(f[k]) + (f[k] != null && !f.track ? star(f, k) : "") + (k === "si" && H.isAbsoluteSi(f) ? "#" : ""), options: cOpt() }));
             extra.forEach(([k, , pc]) => { const v = f[k]; row.push({ text: v == null ? "—" : pc ? (v*100).toFixed(2) + "%" : v.toFixed(2), options: cOpt() }); });
             body.push({ level: 1, cells: row });
           }
@@ -5511,25 +5571,22 @@ window.mfBenchmarkPerfFor = function(sub) {
           for (const pb of pmsBs) body.push({ level: 1, cells: benchRow(pb.name, retKeys.map(k => kind === "equity" && k === 'r10y' ? null : pb[k])) });
         }
         // Portfolio weighted-return row (by % allocation) — one weighted return per tenure column.
-        const wdata = retKeys.map(k => {
-          let acc = 0, w = 0;
-          for (const f of funds) { const p = perfWt[f.name] || 0; const v = f.track ? null : H.perfValue(f, k); if (p > 0 && v != null && !isNaN(v)) { acc += v * p; w += p; } }
-          return w > 0 ? acc / w : null;
-        });
+        const wdata = H.perfWeighted(funds, perfWt, retKeys);
         const wRow = [{ text: "Portfolio Weighted (by % allocation)", options: cOpt(COL.tan, true, "left") },
           { text: "—", options: cOpt(COL.tan, true) }, { text: "—", options: cOpt(COL.tan, true) }];
         for (let j = 0; j < ncol - 3; j++) wRow.push({ text: pctTxt(j < wdata.length ? wdata[j] : null), options: cOpt(COL.tan, true) });
         return { header, body, sticky: [wRow] };
       };
       const cols = [{ wrap: true, min: 2.4, prefer: 4.6 }, {}, {}, ...Array(ncol - 3).fill(0).map(() => ({}))];
-      return { bn: title, asOn, build, cols, track: funds.some(f => f.track), fees: funds.some(H.feeLabel) };
+      return { bn: title, asOn, build, cols, track: funds.some(f => f.track), fees: funds.some(H.feeLabel), abs: funds.some(f => H.isAbsoluteSi(H.perfRow(f))) };
     });
     // the star note shows when any cell carries a star
     starUsed = false; blocks.forEach(b => b.build(9));
     const feesNote = H.returnFeesNote(selected);
-    const perfNotes = (starUsed ? [STAR_NOTE] : []).concat(feesNote ? [feesNote] : [], selected.some(x => x.fund.track) ? [H.TRACK_NOTE] : []);
-    // the notes about left-out records and about fees go only on a slide that holds one; the room for them is kept on every slide
-    const notesOn = grp => perfNotes.filter(n => n === H.TRACK_NOTE ? grp.some(b => b.track) : n === feesNote ? grp.some(b => b.fees) : true);
+    const absNote = H.ABS_SI_NOTE + " " + H.ABS_SI_WEIGHT_NOTE;
+    const perfNotes = (starUsed ? [STAR_NOTE] : []).concat(blocks.some(b => b.abs) ? [absNote] : [], feesNote ? [feesNote] : [], selected.some(x => x.fund.track) ? [H.TRACK_NOTE] : []);
+    // the notes about "#", left-out records and fees go only on the slides of a table that holds one (all its pages: the weighted row may stand alone); the room for them is kept on every slide
+    const notesOn = grp => perfNotes.filter(n => n === H.TRACK_NOTE ? grp.some(b => b.track) : n === absNote ? grp.some(b => b.abs) : n === feesNote ? grp.some(b => b.fees) : true);
     if (blocks.length) {
       const fbS = footerBlock(perfNotes, null), fbP = footerBlock(perfNotes, "x");
       const HEAD = 0.4;                                    // block heading + gap above its table
@@ -7552,7 +7609,7 @@ function DataRefreshPanel({
     /*#__PURE__*/React.createElement("span", { className: "refresh-cadence" }, "Monthly")
   ), /*#__PURE__*/React.createElement("div", {
     className: "refresh-hint"
-  }, "Optional — the SIF Monitor shipped with this version is already loaded. Drop a later one to refresh returns (1M / 3M / 6M / SI), AUM, inception and exit load for the funds under Equity › SIF and Hybrid › SIF; a scheme the monitor carries but the dashboard does not is added. Schemes are matched by name. Set the “as on” date to stamp it, or leave it blank to take the date from the file name (currently as on " + ((window.DATA_DATES && window.DATA_DATES.sif) || "—") + ")."),
+  }, "Optional — the SIF Monitor shipped with this version is already loaded. Drop a later one to refresh returns (1M / 3M / 6M / SI), AUM, inception and exit load for the funds under Equity › SIF and Hybrid › SIF; a scheme the monitor carries but the dashboard does not is added. Schemes are matched by name. Set the “as on” date to the NAV date of the file: it stamps the data, and from one year after launch the since-inception figure becomes a yearly rate on that date. Left blank, the date comes from the file name; without any date the since-inception figures stay absolute (#) (currently as on " + ((window.DATA_DATES && window.DATA_DATES.sif) || "—") + ")."),
     /*#__PURE__*/React.createElement("label", { className: "refresh-drop", style: { paddingTop: 8, paddingBottom: 8 } }, "As on date",
       /*#__PURE__*/React.createElement("input", { type: "date", value: sifDate, onChange: e => setSifDate(e.target.value), style: { display: 'block', marginTop: 4 } })
     ),
@@ -8168,13 +8225,16 @@ function PerfTable({
     }, f.aum != null ? f.aum.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "—"), cells.map((v, j) => {
       const isCount = debtMode && j >= 9; // YTM/AvgMat/ModDur for debt
       const isMcap = !debtMode && j >= 7;
-      const display = v == null || isNaN(v) ? "—" : isCount && j > 9 ? v.toFixed(2) : (v * 100).toFixed(2) + "%";
+      const abs = j === (debtMode || kind === "pms" ? 7 : 6) && H.isAbsoluteSi(f);   // the since-inception column
+      const display = v == null || isNaN(v) ? "—" : isCount && j > 9 ? v.toFixed(2) : (v * 100).toFixed(2) + "%" + (abs ? "#" : "");
       return /*#__PURE__*/React.createElement("td", {
         key: j,
         className: "num " + ((v || 0) < 0 ? "neg" : "")
       }, display);
     }));
-  }))), rows.some(r => r.type === 'fund' && r.fund.track) && /*#__PURE__*/React.createElement("div", {
+  }))), rows.some(r => r.type === 'fund' && H.isAbsoluteSi(H.perfRow(r.fund))) && /*#__PURE__*/React.createElement("div", {
+    className: "hint"
+  }, H.ABS_SI_NOTE + " " + H.ABS_SI_WEIGHT_NOTE), rows.some(r => r.type === 'fund' && r.fund.track) && /*#__PURE__*/React.createElement("div", {
     className: "hint"
   }, H.TRACK_NOTE));
 }
@@ -8256,11 +8316,7 @@ function PerformanceTab({
       : kind === 'pms' ? ['r1m','r3m','r6m','r1y','r2y','r3y','r5y','si']
       : kind === 'aif' ? ['r1m','r3m','r6m','r1y','r3y','r5y','si']
       : ['r3m','r6m','r1y','r3y','r5y','r10y','si'];
-    const wcells = rkeys.map(k => {
-      let acc = 0, w = 0;
-      for (const f of funds) { const p = wtByName[f.name] || 0; const v = f.track ? null : H.perfValue(f, k); if (p > 0 && v != null && !isNaN(v)) { acc += v * p; w += p; } }
-      return w > 0 ? acc / w : null;
-    });
+    const wcells = H.perfWeighted(funds, wtByName, rkeys);
     rows.push({ type: 'wtd', cells: wcells });
     return rows;
   }

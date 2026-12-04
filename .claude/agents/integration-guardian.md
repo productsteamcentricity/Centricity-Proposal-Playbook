@@ -51,6 +51,7 @@ so in "Not checked" and review only what you can see. Never guess the scope.
    tool CLI and exit codes (D72), `EXPORTS` signatures, share-link payload `{c, u, r, s:[{n, p, st}]}`,
    byte-exact pins.
 6. **Duplicate business logic.** No new copy of a predicate, performance bucket (C29), parser (A7, A29),
+   the "#" rule (`H.isAbsoluteSi`), the weighted row (`H.perfWeighted`),
    name index or expected-return rule (C24). `SHEET_MAP` and `rename_schemes.js` `SHEET_SUB` stay equal.
 7. **Required regression tests.** Name the minimum Gate C set from the handover's required-tests table
    (`verify_page`, `npm test`, browser checks of `docs/TESTING.md` section 3, rehearsal with `--old-site`,

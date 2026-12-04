@@ -14,7 +14,9 @@
 //       Expected-return range -> irr_low/irr_high; exit load -> exit_load.
 //       Actual returns (r1m/r3m/r6m/si/aum/inception) are BAKED IN as on the
 //       date in DATA_DATES.sif — re-bake each month with:
-//         node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "<date>" --apply
+//         node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "<date>" --nav-date YYYY-MM-DD --apply
+//       The monitor's SINCE INCEPTION is absolute. A SIF one year old or more stores it as a yearly rate with
+//       si_abs: false; a younger one keeps the absolute figure, which the page marks "#" (H.isAbsoluteSi; D123).
 //   (3) Registers REFRESH.parseSif, which backs the Section 7 "SIF Monitor"
 //       card — the same parser merge_sif_monitor.js runs, so an upload and a
 //       bake of one file produce identical data. Users can upload a monitor as
@@ -76,8 +78,10 @@
     //      from the file's own "Asset Type" column (Equity SIF / Hybrid SIF).
     //      Nothing is guessed: no AMC prefix and no IRR band is invented, so a
     //      new scheme reads under its workbook name until the desk pins one.
-    //    - non-null merge: a blank cell never overwrites a stored value.
+    //    - non-null merge: a blank cell never overwrites a stored value (for `si`: nor its si_abs flag).
     //  opts.asOn = the "as on" date typed in the upload card (string or Date).
+    //  opts.navDate = the file's NAV date, YYYY-MM-DD (merge_sif_monitor.js): the date of the yearly since-inception
+    //  rates. An upload takes the as-on date it stamps. Without any date every since-inception figure stays absolute.
     // ======================================================================
     window.REFRESH = window.REFRESH || {};
     window.REFRESH.parseSif = async function (file, opts) {
@@ -103,12 +107,38 @@
         }
         function norm(s) { return _normSif(s); }
         function fmtAsOnLite(d) { var M = ['January','February','March','April','May','June','July','August','September','October','November','December']; var day = d.getDate(), j = day % 10, k = day % 100; var s = (j === 1 && k !== 11) ? 'st' : (j === 2 && k !== 12) ? 'nd' : (j === 3 && k !== 13) ? 'rd' : 'th'; return day + s + ' ' + M[d.getMonth()] + ' ' + d.getFullYear(); }
-        function parseDateLite(x) { if (x instanceof Date) return isNaN(x) ? null : x; var d = new Date(x); if (!isNaN(d)) return d; var m = String(x).match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/); if (m) { var MON = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 }; var mo = MON[m[2].slice(0,3).toLowerCase()]; if (mo != null) { var dd = new Date(+m[3], mo, +m[1]); if (!isNaN(dd)) return dd; } } return null; }
+        function parseDateLite(x) { if (x == null || typeof x === 'number') return null; if (x instanceof Date) return isNaN(x) ? null : x; var d = new Date(x); if (!isNaN(d)) return d; var m = String(x).match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/); if (m) { var MON = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 }; var mo = MON[m[2].slice(0,3).toLowerCase()]; if (mo != null) { var dd = new Date(+m[3], mo, +m[1]); if (!isNaN(dd)) return dd; } } return null; }
 
         // A parsed date -> 'YYYY-MM-DD' by local calendar day. A SheetJS date cell arrives a few seconds
         // before local midnight of the PREVIOUS day east of UTC, so toISOString() read one day early
         // in IST. Same rule as tools/lib/dates.js isoDay and the page's parseMfMonitor (KNOWN_ISSUES A6).
         function isoDayLite(d) { var t = new Date(d.getTime() + 12 * 3600 * 1000); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+
+        // A launch date is a date cell or a text that names one full day (2025-10-20, 20-Oct-2025). Anything else (blank, ".",
+        // a number, 05/10/2025) is no date, and the stored one stays: new Date(null) would be 1970.
+        // (A date cell by its type name: merge_sif_monitor.js runs this in a sandbox, where instanceof Date is false for it.)
+        function launchDay(v) {
+          if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v) ? null : isoDayLite(v);
+          if (typeof v !== 'string') return null;
+          var s = v.trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(s) && !/^\d{1,2}(?:st|nd|rd|th)?[\s_.-]+[A-Za-z]{3,9}[\s_.-]+\d{4}$/.test(s)) return null;
+          var d = /^\d{4}-/.test(s) ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : parseDateLite(s);
+          return d && !isNaN(d) ? isoDayLite(d) : null;
+        }
+        // Writes the since-inception figure and its flag together (D123). abs = the monitor's own absolute figure, navIso = the
+        // NAV date or null. From the first anniversary of the launch: yearly rate over calendar days / 365, si_abs false. Same
+        // one-year rule as tools/lib/fund_life.js isYoung and same formula as tools/lib/si_basis.js (absolute_si.test.js).
+        var ISO = /^\d{4}-\d{2}-\d{2}$/;
+        function settleSi(rec, abs, navIso) {
+          rec.si = abs; delete rec.si_abs;
+          if (!ISO.test(navIso || '') || !ISO.test(rec.inception || '') || !(abs > -1)) return false;
+          var n = navIso.split('-').map(Number), i = rec.inception.split('-').map(Number);
+          var last = new Date(Date.UTC(n[0] - 1, n[1], 0)).getUTCDate(), p2 = function (x) { return String(x).padStart(2, '0'); };
+          if (rec.inception > (n[0] - 1) + '-' + p2(n[1]) + '-' + p2(Math.min(n[2], last))) return false;   // under one year
+          var days = (Date.UTC(n[0], n[1] - 1, n[2]) - Date.UTC(i[0], i[1] - 1, i[2])) / 86400000;
+          rec.si = Math.pow(1 + abs, 365 / days) - 1; rec.si_abs = false;
+          return true;
+        }
 
         var sifRecs = (window.MASTER || []).filter(function (f) { return /SIF$/.test(f.product_class || ''); });
         if (!sifRecs.length) throw new Error('No SIF rows in dataset to update');
@@ -157,6 +187,7 @@
         }
 
         var matched = 0, updatedFields = 0, missed = [], added = [];
+        var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
         var fileDate = null;   // an as-on date found inside the workbook
         wb.SheetNames.forEach(function (sn) {
           var sheet = wb.Sheets[sn]; if (!sheet || !sheet['!ref']) return;
@@ -180,6 +211,16 @@
             var k = colKind(hv);
             if (k && !used[k]) { colMap[c] = k; used[k] = 1; }
           }
+          // The figures must be absolute. A group heading "CAGR" above SINCE INCEPTION means another kind of file: take nothing.
+          Object.keys(colMap).forEach(function (ci) {
+            if (colMap[ci] !== 'si') return;
+            for (var gr = HR - 1; gr >= range.s.r; gr--) for (var gc = parseInt(ci, 10); gc >= range.s.c; gc--) {
+              var gm = /^\s*(cagr|absolute|annuali)/i.exec(String(cv(sheet, gr, gc) || ''));
+              if (!gm) continue;
+              if (!/absolute/i.test(gm[1])) throw new Error('This file gives SINCE INCEPTION as a yearly rate (heading "' + String(cv(sheet, gr, gc)).trim() + '"). The SIF Monitor gives absolute figures; nothing was changed.');
+              return;
+            }
+          });
           for (var r = HR + 1; r <= range.e.r; r++) {
             var nm = cv(sheet, r, nameCol);
             if (nm == null || String(nm).trim() === '') continue;
@@ -216,11 +257,11 @@
               var val = field === 'aum'
                 ? ((raw == null || raw instanceof Date || !isFinite(Number(raw))) ? null : Number(raw))
                 : pctToDec(raw);
-              if (val != null && !(typeof val === 'number' && isNaN(val))) { rec[field] = val; got = true; updatedFields++; }
+              if (val != null && !(typeof val === 'number' && isNaN(val))) { if (field === 'si') freshSi.push([rec, val]); else rec[field] = val; got = true; updatedFields++; }
             });
             if (metaMap.inception != null) {
-              var iv = cv(sheet, r, metaMap.inception), id = parseDateLite(iv);
-              if (id) { rec.inception = isoDayLite(id); got = true; updatedFields++; }
+              var id = launchDay(cv(sheet, r, metaMap.inception));
+              if (id) { rec.inception = id; got = true; updatedFields++; }
             }
             if (metaMap.exit_load != null) {
               var ev = cv(sheet, r, metaMap.exit_load);
@@ -242,15 +283,19 @@
           var dm = stem.match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/)
                 || stem.match(/(\d{4})-(\d{2})-(\d{2})/);
           var fd = dm ? parseDateLite(dm[0]) : null;
-          if (fd) asOnStr = fmtAsOnLite(fd);
-          else if (fileDate) asOnStr = fmtAsOnLite(fileDate);
+          d = fd || fileDate;
+          if (d) asOnStr = fmtAsOnLite(d);
         }
+        var navIso = opts.navDate || (d ? isoDayLite(d) : null);
+        var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
         if (asOnStr && window.DATA_DATES) window.DATA_DATES.sif = asOnStr;
 
         if (matched === 0) return { ok: false, error: 'No SIF schemes matched the file. Ensure it has a "Scheme Name" column and return columns (1M/3M/6M/SI). Unmatched sample: ' + missed.slice(0, 4).join(' | ') };
-        return { ok: true, message: 'SIF Monitor loaded \u2014 ' + matched + ' scheme(s), ' + updatedFields + ' value(s)'
+        return { ok: true, freshSi: freshSi.map(function (x) { return { name: x[0].name, abs: x[1] }; }), message: 'SIF Monitor loaded \u2014 ' + matched + ' scheme(s), ' + updatedFields + ' value(s)'
           + (added.length ? (' (+' + added.length + ' new: ' + added.slice(0, 3).join(', ') + ')') : '')
           + (asOnStr ? ' \u00b7 as on ' + asOnStr : '')
+          + (yearly ? ' \u00b7 since inception as a yearly rate for ' + yearly + ' scheme(s) one year old or more' : '')
+          + (navIso ? '' : ' \u00b7 no date given: every since-inception figure stays absolute (#)')
           + (missed.length ? (' \u00b7 ' + missed.length + ' unmatched') : '') };
       } catch (err) {
         console.error('parseSif error', err);

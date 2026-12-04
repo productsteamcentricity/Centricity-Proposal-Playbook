@@ -35,6 +35,11 @@ confirm: SHA-256 of the 7 published files on the live URL == site/
 - Never force-push `main`, rewrite published history or bypass a failing check.
 - Rollback: `git revert -m 1 <merge commit>` on a branch → PR → merge (`-m 1` keeps `main`'s side of
   the merge). Pages republishes the previous state.
+  **Absolute since-inception figures (TASK-091B, D123): the code that labels them must never go away while the data hold marks.**
+  Before you revert the TASK-091B code, MASTER and DIRECT_PERF must hold no `si_abs: true` and `var SIF` no `si_abs`
+  (`verify_page`: "MF/ETF" absent from the "since inception absolute" line, "Direct plans 0", "SIFs with a yearly rate 0"). If they do, first restore the data:
+  the whole SIF sibling and the MASTER and DIRECT_PERF blocks as they were before the bake. Otherwise the old page shows absolute figures without "#"
+  and nobody can tell its yearly SIF rates from absolute ones. Reverting only a monthly data run needs none of this: the code reads the older data correctly.
   For a mid-refresh mistake before committing, restore the six files from `backups/<snapshot>/`.
 
 ## Commit and PR conventions

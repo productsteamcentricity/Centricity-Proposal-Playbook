@@ -92,7 +92,7 @@ ahead of the runtime re-assignments later in the file (MASTER is re-assigned by 
 
 - **MASTER** records: `name, asset_class, product_class, sub_category, irr_low/high, aum, r1m…r10y,
   si, expense, inception, fund_mgr, exit_load, mcap_*, ytm, avg_maturity, mod_duration, bond_*,
-  prev_name?`. Direct Equity rows (5,380) are slim: sector, `sebi_mcap`, `mktcap`, ISIN, returns.
+  prev_name?, si_abs?` (`si_abs`: the since-inception figure is absolute or yearly, D123). Direct Equity rows (5,380) are slim: sector, `sebi_mcap`, `mktcap`, ISIN, returns.
 - **Scale conventions:** returns, IRR, expense, YTM, m-cap in MASTER are decimals; analytics weights
   are percent; Monitor returns are percent (÷100 always); AUM ₹ Cr.
 - **Taxonomy:** Asset Class → Product Class → Sub-category. Index Fund is a *sub-category* of Mutual

@@ -12,7 +12,8 @@ own the conclusion. Steps:
 1. `node tools/verify_page.js site` from the repository root. Compare every line with the values
    recorded in `docs/PROJECT_STATE.md` (section "Latest verification"). Hard failures: any
    `MISSING SIBLING`, duplicate MASTER names > 0, file not ending `</html>`, script errors > 0,
-   Centricity Select keys in MASTER ≠ total. Any other moved count must be explained.
+   Centricity Select keys in MASTER ≠ total. Any other moved count must be explained. The "since inception"
+   lines (TASK-091B) count the figures marked "#" and the SIFs with a yearly rate: they move with the bake and the SIF run.
 2. Start the preview (`preview_start` with the `playbook` configuration, or `node .claude/serve.js`)
    and load http://127.0.0.1:8080/ : console clean; Section 3 reads `Universe — N instruments.`
    with N = MASTER effective; the footer shows the `DATA_DATES` performance and analytics dates.

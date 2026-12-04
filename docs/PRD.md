@@ -392,12 +392,12 @@ The current production site is **GitHub Pages**, served from branch `main`, root
 
 | Global | Size (baseline → effective) | Shape |
 |---|---|---|
-| `MASTER` | 7,672 → **7,682** | `[{name, asset_class, product_class, sub_category, irr_low, irr_high, aum, mtd, r1m, r3m, r6m, r1y, r2y, r3y, r5y, r10y, si, expense, inception (ISO), fund_mgr, exit_load, mcap_large/mid/small/other, ytm, avg_maturity, mod_duration, bond_issuer, bond_rating, prev_name?, prev_names?, tenure?, track?, ret_note?, sif_raw?, sif_amc?, …}]` (`track`, `ret_note`: see "Fund performance tables", 3-Dec-2026) |
+| `MASTER` | 7,672 → **7,682** | `[{name, asset_class, product_class, sub_category, irr_low, irr_high, aum, mtd, r1m, r3m, r6m, r1y, r2y, r3y, r5y, r10y, si, expense, inception (ISO), fund_mgr, exit_load, mcap_large/mid/small/other, ytm, avg_maturity, mod_duration, bond_issuer, bond_rating, prev_name?, prev_names?, tenure?, si_abs?, track?, ret_note?, sif_raw?, sif_amc?, …}]` (`track`, `ret_note`: see "Fund performance tables", 3-Dec-2026) |
 | `MASTER` Direct Equity rows (5,380) | — | slim: `{name, asset_class:"Equity", product_class:"Direct Equity", sub_category:<sector>, sebi_mcap, mktcap, isin, r3m, r6m, r1y, r2y, r3y, r5y}`, with no IRR |
 | `EQUITY_ANALYTICS` | 1,203 → 1,205 | `{name: {mcap:{Large,Mid,Small,Others}, sector:{s:%}, stocks:[{name,pct}], total}}` |
 | `HYBRID_ANALYTICS` | 264 | `{eq_mcap, eq_sector, eq_stocks, eq_total, db_sector, db_holdings:[{issuer,rating,pct}], db_rating, db_total}` |
 | `DEBT_ANALYTICS` | 511 | `{sector:{}, holdings:[{issuer,rating,pct}] (top 20), rating:{}}` |
-| `DIRECT_PERF` | 1,689 | keyed by the **Regular** name: `{mtd…si, expense, mcap_*, aum, ytm, avg_maturity, mod_duration}` |
+| `DIRECT_PERF` | 1,689 | keyed by the **Regular** name: `{mtd…si, expense, mcap_*, aum, ytm, avg_maturity, mod_duration, si_abs?, inception?}` (`si_abs: true` = the since-inception figure is absolute, shown with "#", D116; `inception` only where the Direct launch date differs) |
 | `CENTRICITY_SELECT` | 178 (mf 123, pms 23, aif 24, unlisted 4, gift 4) | `{reckonerName, category, sheet, kind, rationale, alpha?, beta?, sharpe?, sortino?, stdDev?, benchmark?, details?:[{label,value}]}` |
 | `MF_BENCHMARK_PERF` | 47 sheets | `{sheet: [{name, mtd, r1m … r10y}]}` |
 | `PMS_PERFORMANCE` | pms 692, aif 12, benchmarks 4 | per-scheme returns and risk stats |
@@ -862,7 +862,7 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 7. **Overlap Matrix**: N×N, or a "fewer than 2" note.
 
 Other files:
-- `Centricity_Master_Data.xlsx`: the full MASTER, 30 columns.
+- `Centricity_Master_Data.xlsx`: the full MASTER, 31 columns (3-Dec-2026, TASK-091B: `si_abs` after `si`, TRUE where the since-inception figure is absolute).
 - `Centricity_Allocation.xlsx`: see §7.6.
 - `Centricity_Overlap_Matrix.png`: navy `#233140`, gold bar `#B98C5A`.
 
@@ -1057,7 +1057,7 @@ node rekey_sif_analytics.js --apply                                             
 node merge_de_universe.js "<M>/Analytics/Listed Direct Equity_<Month>.xlsx" --apply
 node merge_direct_equity_returns.js "<M>/Listed Direct Equity_<date>.xlsx" --apply
 node merge_expense_exitload.js --expense "<Expense Ratio>.xlsx" --exitload "<Exit Load>.xlsx" --apply
-node merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st October 2026" --apply   # --as-on required since 19-Oct-2026
+node merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st October 2026" --nav-date 2026-11-02 --apply   # Regular file only; both dates required
 node merge_fund_managers.js "<Fund Manager Data_<date>.xlsx>" --apply
 node merge_risk_matrix.js "<Fund Risk Ratios ....xlsx>" --as-on "31 Oct 2026" --apply
 # Reckoner cycle (PMS first; the deck is named for the month it SHIPS, read the as-on date off the slide)
@@ -1171,7 +1171,7 @@ All tools are dry-run unless `--apply` is passed. All default to `index.html` be
 | Tool | CLI |
 |---|---|
 | rename_schemes.js | `--monitor <MF Monitor.xlsx> [--apply]` |
-| bake_month.js | `--dir <month folder> --as-on "<date>" [--as-on-analytics "<date>"] [--html] [--apply]` |
+| bake_month.js | `--dir <month folder> --as-on "<date>" --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--as-on-analytics "<date>"] [--html] [--apply]` |
 | fill_variant_analytics.js | `--dir <month folder> [--apply]` |
 | rekey_sif_analytics.js | `[--allow-shrink] [--apply]` |
 | merge_analytics.js | `--hybrid/--equity/--debt <xlsx> --as-on "<date>" [--apply]` (re-bake one class) |
@@ -1179,7 +1179,7 @@ All tools are dry-run unless `--apply` is passed. All default to `index.html` be
 | merge_de_universe.js | `<Analytics/Listed Direct Equity_<Month>.xlsx> [--apply]` |
 | merge_direct_equity_returns.js | `<Listed Direct Equity_<date>.xlsx> [--allow-coverage-drop] [--apply]` |
 | merge_expense_exitload.js | `--expense <xlsx> --exitload <xlsx> [--apply]` |
-| merge_sif_monitor.js | `<SIF Monitor.xlsx> --as-on "<date>" [--sibling] [--apply]` (`--as-on` required since 19-Oct-2026) |
+| merge_sif_monitor.js | `<SIF Monitor.xlsx> --as-on "<date>" --nav-date YYYY-MM-DD [--sibling] [--apply]` (both dates required; the Regular file only) |
 | merge_fund_managers.js | `<Fund Manager Data.xlsx> [--apply]` |
 | merge_risk_matrix.js | `<Fund Risk Ratios ....xlsx> --as-on "31 Oct 2026" [--apply]` |
 | merge_pms_performance.js | `<PMS_Scheme_Performance.xlsx> --as-on "<date>" --html index.html [--apply]` |

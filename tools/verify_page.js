@@ -80,6 +80,19 @@ const pmsFunds = master.filter(r => r.product_class === 'PMS');
 const hit = pmsFunds.filter(f => alias[f.name] && pmsPerf[alias[f.name]]).length;
 console.log('MASTER PMS with perf      ' + hit + ' of ' + pmsFunds.length);
 
+// Since-inception figures marked "#" (absolute) in the fund performance tables, and the SIFs whose figure is a yearly rate
+// (si_abs: false). Before the code of TASK-091B is ever reverted, the yearly SIFs must be 0 (docs/DEPLOYMENT.md).
+const H = W.H || {};
+if (typeof H.isAbsoluteSi === 'function') {
+  const rows = master.map(H.perfRow), marked = rows.filter(H.isAbsoluteSi), by = {};
+  marked.forEach(f => { const k = f.track ? 'labelled records' : H.isSIF(f) ? 'SIF' : /^(PMS|AIF)$/.test(f.product_class) ? 'PMS/AIF' : 'MF/ETF'; by[k] = (by[k] || 0) + 1; });
+  console.log('since inception absolute  ' + marked.length + '   (' + Object.entries(by).map(([k, v]) => k + ': ' + v).join(', ') + ')');
+  console.log('  Direct plans            ' + Object.values(W.DIRECT_PERF || {}).filter(v => v.si_abs === true).length);
+  console.log('  SIFs with a yearly rate ' + master.filter(f => H.isSIF(f) && f.si_abs === false).length);
+  const unknown = rows.filter(f => /^(PMS|AIF)$/.test(f.product_class) && !f.track && f.si != null && f.si_abs == null && f.r1y == null && !/^\d{4}-\d{2}-\d{2}$/.test(f.inception || ''));
+  console.log('  PMS/AIF, basis unknown  ' + unknown.length + (unknown.length ? '   (a figure, no 1Y and no launch date: ' + unknown.map(f => f.name).join(' | ') + ')' : ''));
+}
+
 // Only the five CDN libraries are absent in the vm; hide exactly their "X is not defined" errors and
 // nothing else, so a real ReferenceError from a typo still counts (KNOWN_ISSUES A23).
 const CDN_GLOBAL = /: (React|ReactDOM|Chart|XLSX|PptxGenJS) is not defined$/;

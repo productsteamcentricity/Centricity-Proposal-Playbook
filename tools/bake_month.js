@@ -8,13 +8,16 @@
 // on every page load, so the baseline block must stay pre-sibling or their edits would be
 // baked in and then re-applied on top.
 //
-// After the Regular merge the young-fund rule (D94, D103; tools/lib/fund_life.js) clears, on every MF
-// record this Monitor refreshed, each return for a period longer than the fund's life and a young
-// fund's since-inception return beyond +-300%; the Direct store gets the same rule in direct_perf.js.
-// Fund life is measured to the monitors' real NAV dates: --nav-date (Regular; default the --as-on
-// date) and --nav-date-direct (default --nav-date), each within 7 days of the as-on date (D91, D99).
+// After the Regular merge the young-fund rule (D94; tools/lib/fund_life.js) clears, on every MF record
+// this Monitor refreshed, each return for a period longer than the fund's life. Then the since-inception
+// figures are settled (D116; tools/lib/si_basis.js): a fund under one year stores its absolute return with
+// `si_abs: true`, an older one keeps the Monitor's yearly rate. direct_perf.js does both for the Direct
+// store. Three gates guard the conversion (basis and NAV date of each workbook, plausibility, source at or
+// below -100%), and tools/data/si_checks.json holds the owner's recorded answers.
+// Both NAV dates set published figures, so both are required: --nav-date (Regular) and --nav-date-direct,
+// each the monitor's real NAV date, within 7 days of the as-on date (D91, D99).
 //
-//   node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] [--nav-date YYYY-MM-DD] [--nav-date-direct YYYY-MM-DD] [--html site/index.html] [--apply]
+//   node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--html site/index.html] [--apply]
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -22,8 +25,10 @@ const XLSX = require('xlsx');
 const B = require('./lib/blocklib');
 const FL = require('./lib/fund_life');
 const { buildDirectPerf } = require('./lib/direct_perf');
+const SB = require('./lib/si_basis');
+const { labelsAbsoluteSi } = require('./lib/page_guard');
 
-const USAGE = 'Usage: node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] [--nav-date YYYY-MM-DD] [--nav-date-direct YYYY-MM-DD] [--html site/index.html] [--apply]';
+const USAGE = 'Usage: node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--html site/index.html] [--apply]';
 const argv = process.argv.slice(2);
 const unknown = argv.filter(a => a.startsWith('--') && !['--dir', '--as-on', '--as-on-analytics', '--nav-date', '--nav-date-direct', '--html', '--apply'].includes(a));
 if (unknown.length) { console.error(`unknown option(s): ${unknown.join(' ')}\n${USAGE}`); process.exit(2); }
@@ -48,8 +53,8 @@ for (const [label, flagName] of [[ASON, '--as-on'], [ASON_AN, '--as-on-analytics
 // NAV dates for the fund-life rule: real dates within 7 days of the performance as-on date.
 const ASON_ISO = FL.asOnToIso(ASON);
 if (!ASON_ISO) { console.error(`*** --as-on "${ASON}" is not a real calendar date\n${USAGE}`); process.exit(2); }
-const NAV_DATE = flag('--nav-date') || ASON_ISO;
-const NAV_DATE_DIRECT = flag('--nav-date-direct') || NAV_DATE;
+const NAV_DATE = flag('--nav-date'), NAV_DATE_DIRECT = flag('--nav-date-direct');
+if (!NAV_DATE || !NAV_DATE_DIRECT) { console.error(`*** --nav-date and --nav-date-direct are both required: they set published figures (D116)\n${USAGE}`); process.exit(2); }
 for (const [v, flagName] of [[NAV_DATE, '--nav-date'], [NAV_DATE_DIRECT, '--nav-date-direct']]) {
   const err = FL.checkNavDate(v, ASON_ISO);
   if (err) { console.error(`*** ${flagName} ${err}\n${USAGE}`); process.exit(2); }
@@ -138,6 +143,9 @@ const snap = () => ({
 });
 const before = snap();
 console.log('BEFORE:', JSON.stringify(before));
+// Never store an absolute figure in a page that would show it unmarked, and never lose a recorded answer.
+const lacks = labelsAbsoluteSi(W);
+if (lacks.length) { console.error('*** this page does not label absolute since-inception figures: ' + lacks.join('; ')); process.exit(2); }
 
 (async () => {
   // ---------- 1. analytics ----------
@@ -165,9 +173,14 @@ console.log('BEFORE:', JSON.stringify(before));
   // Return values before the merge: a value the merge changed was published by this Monitor (used to
   // flag a young-fund clear that overrides the source, below).
   const retBefore = new Map(W.MASTER.map(r => [r.name, FL.RETURN_KEYS.map(k => r[k])]));
-  const r1 = await W.REFRESH.parseMfMonitor(fileOf(P.reg), { asOn: ASON });
+  const answers = SB.resolveChecks(require('./data/si_checks.json').checks, W.MASTER);
+  if (answers.problems.length) { console.error('*** tools/data/si_checks.json: ' + answers.problems.join('; ')); process.exit(2); }
+  const basisReg = SB.checkBasis(SB.readBasis(P.reg), NAV_DATE);
+  const stash = SB.takeSi(W.MASTER);                         // every si that is there after the parser came from this Monitor
+  const r1 = await W.REFRESH.parseMfMonitor(fileOf(P.reg), { asOn: ASON, rawSi: true });
   console.log(`  parseMfMonitor(Regular): ${r1.ok ? r1.message : 'FAILED ' + r1.error}`);
   if (!r1.ok) process.exit(1);
+  const siReg = SB.settleMaster(W.MASTER, stash, { nav: NAV_DATE, checks: answers.by });
   const added = W.MASTER.filter(r => !mBefore.has(r.name)).map(r => r.name);
   if (added.length) { console.log(`  NEW funds added to MASTER (${added.length}):`); added.forEach(n => console.log(`      + ${n}`)); }
   // The parser alone knows which sheets are mapped and which only refresh (KNOWN_ISSUES C19, D80);
@@ -189,7 +202,7 @@ console.log('BEFORE:', JSON.stringify(before));
     if (notListed.length > 12) console.log(`      ... +${notListed.length - 12} more`);
   }
 
-  // ---------- 2b. young-fund rule on MASTER (D94, D103) ----------
+  // ---------- 2b. young-fund rule on MASTER (D94) ----------
   // Only MF records this Monitor refreshed: their figures are as on NAV_DATE. A cleared field is set
   // to null (on the page a cleared r1y/r3y/r5y with an IRR band shows the band mid-point with "*",
   // H.effectiveReturn; any other cleared field shows "-").
@@ -209,14 +222,12 @@ console.log('BEFORE:', JSON.stringify(before));
     for (const [k, cs] of by) console.log(`      - ${k} [inception ${cs[0].inception}]: ${cs.map(c => `${c.field} ${c.value} -> cleared`).join(', ')}`);
     return by.size;
   };
-  console.log(`  YOUNG-FUND RULE (D94, D103) on MASTER, NAV date ${NAV_DATE}: ${mCleared.length} field(s) cleared on ${new Set(mCleared.map(c => c.name)).size} record(s)`);
+  console.log(`  YOUNG-FUND RULE (D94) on MASTER, NAV date ${NAV_DATE}: ${mCleared.length} field(s) cleared on ${new Set(mCleared.map(c => c.name)).size} record(s)`);
   listClears(mCleared, c => c.name);
   // A period value this Monitor itself published (it changed in the merge, or the record is new) and
   // the rule then cleared: the Monitor's inception and its own figures disagree (e.g. a June-2026 ETF
   // with a 3-year return and a younger inception). Reported, never guessed (CLAUDE.md rule 5).
-  // The D103 si clear is intended and is not listed here.
   const published = mCleared.filter(c => {
-    if (c.field === 'si') return false;
     const b = retBefore.get(c.name);
     return !b || b[FL.RETURN_KEYS.indexOf(c.field)] !== c.value;
   });
@@ -225,9 +236,9 @@ console.log('BEFORE:', JSON.stringify(before));
 
   // ---------- 3. MF Monitor — Direct -> DIRECT_PERF (a new store, never merged) ----------
   const dpBefore = new Set(Object.keys(W.DIRECT_PERF || {}));
-  const rd = buildDirectPerf(P.dir, W.MASTER, { navDate: NAV_DATE_DIRECT });
+  const rd = buildDirectPerf(P.dir, W.MASTER, { navDate: NAV_DATE_DIRECT, checks: answers.by });
   W.DIRECT_PERF = rd.store;
-  console.log(`  YOUNG-FUND RULE (D94, D103) on DIRECT_PERF, NAV date ${NAV_DATE_DIRECT}: ${rd.cleared.length} field(s) cleared on ${new Set(rd.cleared.map(c => c.key)).size} entr(y/ies)`);
+  console.log(`  YOUNG-FUND RULE (D94) on DIRECT_PERF, NAV date ${NAV_DATE_DIRECT}: ${rd.cleared.length} field(s) cleared on ${new Set(rd.cleared.map(c => c.key)).size} entr(y/ies)`);
   listClears(rd.cleared, c => c.key);
   // H.toDirect falls back to the Regular value for a field DIRECT_PERF does not carry.
   const masterByName = new Map(W.MASTER.map(r => [r.name, r]));
@@ -236,6 +247,11 @@ console.log('BEFORE:', JSON.stringify(before));
   fallback.forEach(c => console.log(`      - ${c.key}: ${c.field} (Regular ${masterByName.get(c.key)[c.field]})`));
   const dpAfter = new Set(Object.keys(W.DIRECT_PERF));
   const lostDp = [...dpBefore].filter(k => !dpAfter.has(k));
+  console.log(`  Direct plans that store their own launch date (it differs, and a plan is under one year old): ${rd.si.ownInception.length}`);
+  rd.si.ownInception.forEach(x => console.log(`      - ${x.key}: Direct ${x.direct}, Regular ${x.regular}`));
+  const listKept = (label, rows) => { console.log(`  WARN ${label}: ${rows.length}`); rows.forEach(r => console.log(`      ! ${r.name} [inception ${r.inception}]: ${r.si}`)); };
+  listKept('kept absolute figures (marked #) of funds that are now over a year old and not in this file', siReg.keptAged);
+  listKept('kept yearly figures (unmarked) of funds under a year old and not in this file (ask the owner; blank them in tools/data/si_checks.json once decided)', siReg.keptUnmarked);
   console.log(`  DIRECT_PERF: ${before.DP} -> ${Object.keys(W.DIRECT_PERF).length}  (matched ${rd.matched}, unmatched ${rd.unmatched})`);
   if (rd.sampleUnmatched.length) console.log(`    sample unmatched: ${rd.sampleUnmatched.slice(0, 6).join(' | ')}`);
   if (lostDp.length) {
@@ -280,10 +296,11 @@ console.log('BEFORE:', JSON.stringify(before));
     ? '*** FAIL (this index.html predates the C19 parser fix and does not report them)'
     : unclRows ? `*** FAIL ${Object.entries(uncl).map(([s, n]) => `"${s}": ${n}`).join(', ')} — add each sheet to SHEET_MAP or REFRESH_ONLY_SHEETS in site/index.html` : 'PASS (0)'}`);
   if (!unclKnown || unclRows) fail = true;
-  // ---- young-fund rule gates (D94, D103; Q2 of the TASK-067 pre-check) ----
-  const regSrc = flag('--nav-date') ? '--nav-date' : 'from --as-on';
-  const dirSrc = flag('--nav-date-direct') ? '--nav-date-direct' : flag('--nav-date') ? 'from --nav-date' : 'from --as-on';
-  console.log(`GATE fund-life NAV dates: Regular ${NAV_DATE} (${regSrc}), Direct ${NAV_DATE_DIRECT} (${dirSrc})`);
+  // ---- since-inception basis (D116) ----
+  if (SB.report('Regular', basisReg, siReg, s => console.log(s))) fail = true;
+  if (SB.report('Direct', rd.basis, rd.si, s => console.log(s))) fail = true;
+  // ---- young-fund rule gates (D94; Q2 of the TASK-067 pre-check) ----
+  console.log(`GATE fund-life NAV dates: Regular ${NAV_DATE}, Direct ${NAV_DATE_DIRECT}`);
   console.log(`GATE refreshed MF records report monitorNames: ${monitorKnown ? 'PASS' : '*** FAIL (this index.html does not report the Monitor names; the young-fund rule cannot run)'}`);
   if (!monitorKnown) fail = true;
   console.log(`GATE refreshed MF inception (missing or not YYYY-MM-DD, with a return): ${incFail.length ? `*** FAIL ${incFail.length}: ${incFail.slice(0, 8).map(r => `${r.name} (${JSON.stringify(r.inception)})`).join(' | ')}` : 'PASS (0)'}`);
