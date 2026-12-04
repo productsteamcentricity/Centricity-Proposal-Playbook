@@ -42,7 +42,7 @@ TASK-060, TASK-061 and TASK-074 notes) take effect when the record that adds the
 1. **Search first.** Before adding a task, search this file for the KNOWN_ISSUES ID, REQ ID or key words.
    If the owner repeats a request, update the existing task (add the new date and source to its
    evidence line). Never open a second task for the same work.
-2. **New task = next free number.** Next free on 4-Dec-2026: **TASK-095** (TASK-094, the November 2026 MF cycle, was created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
+2. **New task = next free number.** Next free on 4-Dec-2026: **TASK-096** (TASK-094, the November 2026 MF cycle, and TASK-095, the small fixes, were created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
    renumbered or recycled, even when a task is dropped (mark it SUPERSEDED and say by what).
 3. **Every task records:** title (imperative), workstream (EX, NB, OPS, GOV), status, priority, owner
    chat, depends on, blocked by, acceptance criteria, evidence or next step, related REQ / KNOWN_ISSUES /
@@ -217,7 +217,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-082 | PMS and AIF performance from the Reckoner (D95) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
 | TASK-083 | GIFT City products from the offshore options deck (D90) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
 | TASK-084 | One Bond List from the two desk lists, new file layout (D90) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
-| TASK-085 | Direct Equity returns from a public price source (D89) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
+| TASK-085 | Direct Equity returns from a public price source (D89) | OPS/NB | IN PROGRESS (4-Dec-2026: built, returns as on 30-Nov calculated, branch `data/2026-11-shares`, no PR; waits for the owner, D125) | P1 | OPS-05 | R |
 | TASK-086 | Look-through code fixes C72 (strict FoF matching, owner pins) and C74 (non-stock rows out of the equity top-20) (D110, D111) | EX | VERIFIED COMPLETE (PR #70, a016fc5, 23-Nov-2026) | P2 | EX-02 | R |
 | TASK-087 | D112 points 2 and 3, D114: the equity "Others (cash, unlisted, foreign, REITs)" label; one expected-figure rule on every proposal surface (Excel export, totals, the screen star) | EX | VERIFIED COMPLETE (PR #74, eb00377, 26-Nov-2026) | P2 | EX-02 | R |
 | TASK-088 | D112 bundle B1: the new funds and peer bands of D113 (Titanium SIF, 22 MF stubs, 7 Reckoner instruments, 101 bands) | OPS | VERIFIED COMPLETE (PR #72, 368fe0a, 24-Nov-2026) | P1 | OPS-02 | R |
@@ -226,7 +226,8 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-091 | Tools: A) the monthly debt YTM band tool (D117); B) the absolute since-inception return under one year (D116 point 4), with an EX label piece | NB/OPS | VERIFIED COMPLETE (B: PR #89, `abdfd72`; A: PR #90, `30a9cbe`; both 4-Dec-2026; D124 for the settings of A is still to be recorded) | P2 | OPS-02 (contracts), OPS-04 (B), OPS-05 (A) | R |
 | TASK-092 | Owner requests 5 to 7 of 2-Dec-2026: the genuine "Together Forward" OneDigital logo, logos readable on white backgrounds, the "Invictus" preset removed (D119; closes C68) | EX | VERIFIED COMPLETE (PR #81, 1e01a66, 3-Dec-2026) | P1 | EX-02 | R |
 | TASK-093 | Owner requests 1 to 4 of 2-Dec-2026: lock-ins and exit loads against the Reckoner, returns found only on one-pagers (PIPE), debt PMS/AIF ranges, the international funds of the owner's list | OPS/EX | VERIFIED COMPLETE (group A: PR #83, 6c3e3a5; group B: PR #86, d40724f, both 3-Dec-2026; D121; the owner's open points are C113 and C114) | P1 | OPS-02 (A), OPS-03 (B) | R |
-| TASK-094 | The November 2026 MF cycle (`/monthly-update November 2026`), with step 14b and D124 in the settings file; High risk this once | OPS | IN PROGRESS (claimed for OPS-05 on 4-Dec-2026, in force on MOD-04's word, branch `data/2026-11`) | P1 | OPS-05 | R |
+| TASK-094 | The November 2026 MF cycle (`/monthly-update November 2026`), with step 14b and D124 in the settings file; High risk this once | OPS | VERIFIED COMPLETE except the share part (PR #92, `e1fcec7`, 4-Dec-2026; the share returns wait for the owner: TASK-085) | P1 | OPS-05 | R |
+| TASK-095 | The small fixes C116, C117 (the minimum texts), C118 (the Master Data column), C120, C127, C128 (the rest of C117 and C118, and C115, wait for the owner) | EX | IN PROGRESS (claimed for EX-03 on 4-Dec-2026, in force on MOD-04's word, branch `fix/small-fixes-dec`; Material) | P2 | EX-03 | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).
