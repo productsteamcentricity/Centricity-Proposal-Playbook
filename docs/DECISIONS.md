@@ -1445,7 +1445,7 @@ and the entry says so. "—" means no date is recorded.
 - **Context:** a few PMS on the page have no figures in the monthly Reckoner. The APMI website publishes the returns of every PMS by month.
 - **Decision:** every month, look up on the APMI website the returns of the PMS that are not in the Reckoner, and only of those.
 - **Rules:** the Reckoner wins where it has a figure; the month-end must be the data month-end (wait until the manager has reported, never mix dates without a label); APMI is shown as the source; strategy names are matched by hand and an unclear match is reported, never guessed; no copy of the whole list is kept or published.
-- **Today:** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha (31-Oct figures live since D108). The page does not name APMI beside them yet; that comes with the next data change.
+- **Today:** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha (31-Oct figures live since D108). Since PR #94 (TASK-095, 4-Dec-2026, C120) the page names APMI beside them: the note "Source: APMI ..." under the PMS performance table on screen, in Excel and in the deck.
 - **Consequences:** a step in `MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill, to come with the release record of PR #86 (both files are in that PR).
 - **Source:** the owner's chat messages of 3-Dec-2026 (MOD-04).
 

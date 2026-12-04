@@ -69,7 +69,7 @@ OPS-05 | Playbook OPS - Monthly data operations | TASK-091A (debt range tool), t
 OPS-06 | Playbook OPS - Monthly data operations | reserve session; holds nothing | RESERVE
 NB-04  | NB - New build     | Young-fund rule in the MF bake (TASK-067, D94, D103) | COMPLETED
 EX-02  | Playbook EX - Existing dashboard | Look-through code fixes C72, C74 (bundle 2 of D110); C73 later | COMPLETED
-EX-03  | Playbook EX - Existing dashboard | TASK-095 (the small fixes) | ACTIVE
+EX-03  | Playbook EX - Existing dashboard | TASK-095 (the small fixes) | COMPLETED
 ```
 
 | ID | Status | Session id | Title in the app | Tasks | Works in | Successor |
@@ -90,7 +90,7 @@ EX-03  | Playbook EX - Existing dashboard | TASK-095 (the small fixes) | ACTIVE
 | OPS-04 | COMPLETED (archived, 4-Dec-2026; TASK-091B merged as PR #89, `abdfd72`; holds nothing; session `2529d470`) | `2529d470` | OPS-04 TASK-091B | TASK-091B (D116 point 4, D123) | a worktree cut from `origin/main` `7ff5708`, branch `data/2026-12-task091b-abs-si` (merged) | none |
 | OPS-05 | ACTIVE (from 4-Dec-2026; TASK-091A merged as PR #90, `30a9cbe`; TASK-094 merged as PR #92, `e1fcec7`, 4-Dec-2026; stays active for the share returns, branch `data/2026-11-shares`, which waits for the owner; session `f2f1c349`) | `f2f1c349` | OPS-05 TASK-091A and the November cycle | TASK-091A and TASK-094 (done), then the share part of TASK-085 | worktrees cut from `origin/main`, branches `data/2026-12-task091a-debt-ranges` and `data/2026-11` (merged); `data/2026-11-shares` (open) | the share returns, only when the owner decides |
 | OPS-06 | RESERVE (from 4-Dec-2026; holds nothing; takes work only on MOD-04's word; session `8590f6b9`) | `8590f6b9` | OPS-06 reserve session | none | none | none |
-| EX-03 | ACTIVE (from 4-Dec-2026; claim of TASK-095 recorded, in force on MOD-04's word; session `1f88de7a`) | `1f88de7a` | EX-03 Small fixes | TASK-095 | a fresh worktree cut from `origin/main`, branch `fix/small-fixes-dec` | the TASK-095 claim, once in force |
+| EX-03 | COMPLETED (4-Dec-2026; TASK-095 merged as PR #94, `fa9bcd6`; holds nothing; session `1f88de7a`) | `1f88de7a` | EX-03 Small fixes | TASK-095 | a fresh worktree cut from `origin/main`, branch `fix/small-fixes-dec` (merged) | none |
 | NB-04 | COMPLETED (18-Nov-2026: PR #47 merged, `44590d4`; holds nothing) | `local_20daef41` | NB-04 Young-fund rule in the MF bake (D94) | TASK-067 (and TASK-023 through the October bake) | worktree `.claude/worktrees/competent-neumann-0880fa` (app branch `claude/competent-neumann-0880fa`, cut from `a3dce51`); task branch `feat/task-067-young-fund-rule` (merged as PR #47) | none |
 | EX-02 | COMPLETED (3-Dec-2026; from 22-Nov-2026; TASK-086 (PR #70) and TASK-087 (PR #74) and TASK-089 (PR #78, D118) and TASK-092 (PR #81, D119) merged; no claim) | `local_e9d4d1cf` | EX-02 Look-through code fixes (C72, C74) | bundle 2 of D110 (C72 FoF strict matching with owner pins; C74 non-stock rows out of the equity top-20); bundle 3 (C73) later, after the arbitrage rule | its own worktree (app-created, started by MOD-03 on 22-Nov-2026 at the owner's "Approve all"); task branch `fix/lookthrough-fof-nonstock` planned | none |
 

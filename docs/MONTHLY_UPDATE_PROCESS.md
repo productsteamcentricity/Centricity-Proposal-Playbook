@@ -325,8 +325,9 @@ The decks are native shapes, so they must be rendered (script in `tools/README.m
    `gh pr view <PR> --json headRefOid -q .headRefOid` (no `--delete-branch` until the owner decides
    DEC-OPEN-22). Otherwise stop and ask.
 6. Watch the Pages run:
-   `gh run watch "$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status`,
-   then download the seven published files from the live URL and compare SHA-256 with `site/`
+   `gh run watch "$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status`.
+   If the job `publish` fails with "No artifacts named github-pages were found" (KNOWN_ISSUES C140), run
+   `gh run rerun <run-id> --failed` and watch again; then download the seven published files from the live URL and compare SHA-256 with `site/`
    (`docs/DEPLOYMENT.md`). Only then report "published", and note the PR, merge commit and live check
    in the PR and in the next run's log.
 
