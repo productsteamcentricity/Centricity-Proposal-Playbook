@@ -334,7 +334,8 @@ Guardian pre-check (material or high risk): date, verdict, conditions
 10. **Gates and overrides**: an override flag (`--accept-drops`, `--allow-coverage-drop`, `--allow-shrink`,
     `--allow-layout-change`), a change to any tool's gates or exit codes (D72), or a refresh that is not
     routine (a correction run, a universe change, applying an owner decision such as DEC-OPEN-07 or
-    DEC-OPEN-08).
+    DEC-OPEN-08). A change of `tools/data/si_checks.json` or `tools/data/debt_ytm_map.json`, and any override flag of
+    `debt_ytm_bands.js`, also makes a refresh High risk.
 11. **Deployment and shared contracts**: repository or Pages settings (only on the owner's instruction),
     the share-link payload keys, CDN versions or SRI hashes (forbidden without the owner).
 12. **Cross-claim effects**: any change that crosses an interface in the INTERFACE_CONTRACTS ripple lists or

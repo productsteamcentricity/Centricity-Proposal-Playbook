@@ -77,6 +77,8 @@ and 7 of 7 live SHA-256).
 
 ## 3. Last verified baseline
 
+**Update 4-Dec-2026 (MOD-04): `origin/main` = `30a9cbe` (PR #90 TASK-091A; PR #89 = `abdfd72`, TASK-091B; PR #88 = `7ff5708`, a record; site content S23). site/index.html sha256 1499840d..., Centricity_SIF_Refresh.js da2775c2...; Centricity_June_Refresh.js e6ba23e6..., Centricity_IRR_Offshore.js 2036bdfd..., Centricity_PMS_AIF_Terms.js 4ba0a0ba..., ExtraSlides fc355f0a... and robots.txt d6add17b... unchanged from S22. verify_page at PR #89: MASTER 7,721, Centricity Select 184 (184 in MASTER), 0 duplicates, 0 script errors; npm test 14 files at #89, 15 at #90; live 7 of 7 equal `site/` after #89 (#90 changed no `site/` file); push runs 47090502009 (#88), 47283613116 (#89), 47302562360 (#90) success. Recovery: `git revert -m 1 abdfd72` for #89 while nothing is on top of it; #90 changes tools and documents only.**
+
 **Update 3-Dec-2026 (MOD-04): `main` = `origin/main` = `9ab4e52` (PR #87; PR #86 = `d40724f`, TASK-093 group B, D121; site content S22). site/index.html sha256 640bb341..., Centricity_June_Refresh.js e6ba23e6..., Centricity_IRR_Offshore.js 2036bdfd..., Centricity_PMS_AIF_Terms.js 4ba0a0ba...; ExtraSlides fc355f0a..., SIF_Refresh ef5f303a... and robots.txt d6add17b... unchanged. verify_page on the downloaded live files: MASTER effective 7,721, Centricity Select 184 (184 in MASTER) with details 53, PMS 696 / AIF 10 / benchmarks 4, aliases 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,231, PMS_AIF_TERMS 73, 0 duplicates, 0 script errors; npm test 13 files; live 7 of 7 equal `site/`; push run 47088511114 success (PR #87 push run 47088714605 success). Recovery: `git revert -m 1 d40724f` while nothing is on top; afterwards fix forward.**
 
 **Update 3-Dec-2026 (MOD-04): `main` = `origin/main` = `6c3e3a5` (PR #83, TASK-093 group A, D121; site content S21). site/index.html sha256 b75fd9ec..., Centricity_June_Refresh.js d70e0d07..., Centricity_IRR_Offshore.js 602e3a5d...; the other siblings and robots.txt unchanged. verify_page: MASTER effective 7,715, Centricity Select 184 (184 in MASTER) with details 53, PMS 696 / AIF 10 / benchmarks 4, aliases 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,231, 0 duplicates, 0 script errors; npm test 12 files; live 7 of 7 equal `site/`; push run 47067205841 success. Recovery: restore `backups/2026-12-03_pre-task-093/` or `git revert -m 1 6c3e3a5` while nothing is on top; afterwards fix forward.**
@@ -143,7 +145,7 @@ Previous baselines: `f5c2431` (PR #29 merge, 30-Oct-2026, S7; the baseline named
 
 ---
 
-## 4. Per-PR integration table (#1-#87)
+## 4. Per-PR integration table (#1-#90)
 
 Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #87 on 18-Nov to 3-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 87 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
 check was SUCCESS and its `publish` job SKIPPED by design (publish runs only on `main`); every one of the 30
@@ -246,6 +248,9 @@ written down at the time.
 | #85 | 3-Dec-2026 | `1150517` / 47069510603 | docs/mod-04-release-pr83-20261203 | GOV | MOD-04 | Release record of PR #83; D121; C102 to C107 | 17 files, no site/ change | PR run 47069398055 success | 7 of 7 | site stays S21 |
 | #86 | 3-Dec-2026 | `d40724f` / 47088511114 | data/2026-12-task093-group-b | OPS | OPS-03 | TASK-093 group B: debt PMS/AIF and international ranges, six GIFT City funds, own printed returns, notes and tags, liquidity words, minimums, 44 Select cards (D121) | 19 files: site/index.html, Centricity_June_Refresh.js, Centricity_IRR_Offshore.js, Centricity_PMS_AIF_Terms.js, new status_notes.test.js, tools/README.md, SKILL.md, docs | PR run 47085867073 success | 7 of 7 = site/ (MOD-04) | site S22; High risk; Gate B GO WITH CONDITIONS, met; the owner's yes before the merge |
 | #87 | 3-Dec-2026 | `9ab4e52` / 47088714605 | docs/mod-04-d121-d122-20261203 | GOV | MOD-04 | D121 updated with the owner's later answers; D122 (APMI lookup) | 1 file (docs/DECISIONS.md), no site/ change | PR run 47087236841 success | 7 of 7 | site stays S22 |
+| #88 | 3-Dec-2026 | `7ff5708` / 47090502009 | docs/mod-04-release-pr86-20261203 | GOV | MOD-04 | Release record of PR #86; C115 to C120; claim of TASK-091B | 17 files, no site/ change | PR run 47090391156 success | 7 of 7 | site stays S22 |
+| #89 | 4-Dec-2026 | `abdfd72` / 47283613116 | data/2026-12-task091b-abs-si | OPS | OPS-04 | TASK-091B: "#" for absolute since-inception returns, yearly rate for SIFs over a year, NAV dates required (D116 point 4, D123) | 34 files: site/index.html and Centricity_SIF_Refresh.js (code only), new tools/lib/si_basis.js and page_guard.js, tools/data/si_checks.json, 3 new tests, docs | PR run 47129037794 success | 7 of 7 = site/ | site S23; High risk; Gate B GO; 36 figures get "#"; the owner's advance approval |
+| #90 | 4-Dec-2026 | `30a9cbe` / 47302562360 | data/2026-12-task091a-debt-ranges | OPS | OPS-05 | TASK-091A: the monthly debt mutual fund range tool, step 14b (D117, D121 point 6) | 16 files: tools/debt_ytm_bands.js, tools/data/debt_ytm_map.json, new test, tool_inputs.test.js, docs; no site/ change | PR run 47287804963 success | 7 of 7 = site/ | site stays S23; High risk; Gate B GO WITH CONDITIONS (for the November `--apply`) |
 
 ### 4.1 Totals (VERIFIED)
 

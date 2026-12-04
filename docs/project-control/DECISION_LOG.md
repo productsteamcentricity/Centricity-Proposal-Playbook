@@ -1580,3 +1580,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 3-Dec-2026 | D120 recorded (how the project is run: OPERATING_SYSTEM.md). | MOD-03 |
 | 3-Dec-2026 | D121 recorded (the owner's answers on TASK-093); DEC-OPEN-27 answered; TASK-093 group A merged (PR #83). | MOD-04 |
 | 3-Dec-2026 | D121 updated (the owner's later answers; Northern Arc's own 9.21% in proposals and totals; "Yes, publish"); D122 recorded (monthly APMI lookup for the PMS not in the Reckoner); TASK-093 group B merged (PR #86). | MOD-04 |
+| 4-Dec-2026 | PR #89 (TASK-091B, D123) and PR #90 (TASK-091A) merged. D124 (the 17 settings of the debt range tool) is still to be recorded, after the owner has seen them in the November pack. | MOD-04 |

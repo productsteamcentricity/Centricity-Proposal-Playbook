@@ -69,8 +69,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    the owner in a code PR, and `npm test` (`lookthrough.test.js`) fails until then; the refresh is then no
    longer routine (KNOWN_ISSUES C88).
    `DATA_DATES.debtYtm` is the as-on date of the YTM data behind the debt mutual funds' bands (D117, D118): it must name
-   the same month as the bands in force. **Step 14b** sets both: `tools/debt_ytm_bands.js` (always in the MF cycle, after the last step that
-   changes a debt fund; command, inputs and stops: `docs/MONTHLY_UPDATE_PROCESS.md`, step 14b and "Debt mutual fund ranges"). The debt-fund set is `H.isDebtMutualFund`
+   the same month as the bands in force. **Step 14b** sets both: `tools/debt_ytm_bands.js` (always in the MF cycle, after the launches are added and after the last bake; add `--direct-monitor "<Direct monitor file>"` when the settings file holds a `direct` entry; command, inputs and stops: `docs/MONTHLY_UPDATE_PROCESS.md`, step 14b and "Debt mutual fund ranges"). The debt-fund set is `H.isDebtMutualFund`
    (11 named exclusions beside it; `labels_notes.test.js` fails if one is renamed or removed: update the list with the
    operator's YTM list, in a code PR).
    **Standing rule (D121):** the Investment Reckoner is the main source of the monthly update. Read the one-pager of every fund, not only the tables, and suggest useful improvements to the owner.
