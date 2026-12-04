@@ -315,10 +315,11 @@ function newReport() {
   return R;
 }
 
+// env is for the tests only (a failed write, other settings); the command line cannot set it.
 async function main(argv, env) {
   const o = readArgs(argv), R = newReport(), { say, check } = R;
   const decisions = readDecisions(path.join(__dirname, '..', 'docs', 'DECISIONS.md'));
-  const mapText = fs.readFileSync(o.map || path.join(__dirname, 'data', 'debt_ytm_map.json'), 'utf8'), P = readMap(mapText, decisions);
+  const mapText = env && env.SETTINGS ? env.SETTINGS : fs.readFileSync(o.map || path.join(__dirname, 'data', 'debt_ytm_map.json'), 'utf8'), P = readMap(mapText, decisions);
   if (P.bad.length) die(2, 'settings: ' + P.bad.join('; '));
   const S = P.S, acceptMove = readAccept(o.bandMove, '--accept-band-move', false, P, decisions), acceptOld = readAccept(o.oldHouse, '--accept-old-house', true, P, decisions);
   const cmp = o.compare ? readCompare(o.compare, P) : null;

@@ -72,7 +72,8 @@ function page(rows, perf, ytmDate, fn) {
 }
 const PREV = page(R0.p1, '31st October 2026', '30th September 2026'), NOW = (rows, fn) => page(rows || R0.now, '30th November 2026', '30th September 2026', fn), GOOD = NOW();
 const mapFile = fn => { const m = clone(MAP); m.oneMonth = null; Object.values(m.settings).forEach(s => { s.decision = 'D117'; }); if (fn) fn(m); const p = tmp('map.json'); fs.writeFileSync(p, JSON.stringify(m)); return p; };
-const MAP0 = mapFile();
+const MAP0 = mapFile(), PENDING = clone(MAP);
+Object.values(PENDING.settings).forEach(s => { s.decision = 'pending, D124'; });   // whatever the committed file says today
 
 async function run(o, env) {
   const a = Object.assign({ site: GOOD, monitor: M.now, 'as-on': '30th November 2026', 'nav-date': '2026-11-30', 'ytm-as-on': '31st October 2026', 'prev-site': PREV, map: MAP0, out: tmp('out'), 'prev-monitor': [M.p1, M.p2] }, o), args = [];
@@ -87,7 +88,7 @@ const shows = r => `exit ${r.code}, stops ${r.stops || 'none'}: ` + (r.text.matc
 const stops = async (name, letters, re, o) => { const r = await run(Object.assign({ more: ['--apply'] }, o)); check(name, r.code === 1 && r.same && r.stops === letters && re.test(r.text), shows(r)); };
 const table = r => (r.text.match(/^ {2}.* \| \d+ of \d+ \| .*$/gm) || []).join();
 const passes = async (name, re, o) => { const r = await run(o); check(name, r.code === 0 && r.same && !r.stops && re.test(r.text), shows(r)); return r; };
-const refuses = async (name, re, o) => { const r = await run(Object.assign({ more: ['--apply'] }, o)); check(name, r.code === 2 && r.same && re.test(r.text) && !fs.existsSync(r.dir), shows(r)); };
+const refuses = async (name, re, o, env) => { const r = await run(Object.assign({ more: ['--apply'] }, o), env); check(name, r.code === 2 && r.same && re.test(r.text) && !fs.existsSync(r.dir), shows(r)); };
 const is = (sub, house) => r => r.name === `${house} ${sub} Fund-Reg(G)`, low = h => is('Low Duration', h);
 // the same edit in the monitor and on the page baked from it
 const both = (fn, pageFn) => { const rows = clone(R0.now).filter(r => fn(r) !== false); return { monitor: monitor(rows, HEAD.now), site: NOW(rows, pageFn) }; };
@@ -101,7 +102,7 @@ const both = (fn, pageFn) => { const rows = clone(R0.now).filter(r => fn(r) !== 
     check('2,000 random averages', !bad, bad); }
   check('weighted by AUM', T.bandFor([{ u: 70000, w: 300 }, { u: 80000, w: 100 }, { u: 90000, w: null }], 'aum-weighted').mean === 72500);
   { let bad = 0; for (let q = 32; q <= 240; q++) if (Math.round(q / 400 * 400) !== q || JSON.parse(JSON.stringify(q / 400)) !== q / 400) bad++; check('every range end from 8 to 60 quarters survives', !bad); }
-  { const P = T.readMap(JSON.stringify(MAP), new Set(['D121'])), at = (name, sub, base) => T.assign({ name, sub_category: sub }, P, base || '2026-11-30');
+  { const P = T.readMap(JSON.stringify(PENDING), new Set(['D121'])), at = (name, sub, base) => T.assign({ name, sub_category: sub }, P, base || '2026-11-30');
     check('3 months from the target: Overnight, not in an average', at('X Nifty SDL Feb 2027 Index Fund', 'Gilt').cat === 'Overnight' && at('X Nifty SDL Feb 2027 Index Fund', 'Gilt').feed === 0);
     check('4 months: Index Funds', at('X Nifty SDL Mar 2027 Index Fund', 'Gilt').cat === 'Index Funds - FI');
     check('a 1D Rate ETF is Overnight', at('X Nifty 1D Rate Liquid ETF', 'Debt ETF').cat === 'Overnight');
@@ -218,7 +219,7 @@ const both = (fn, pageFn) => { const rows = clone(R0.now).filter(r => fn(r) !== 
   await refuses('--out inside site/', /--out is inside site\//, { out: path.join(GOOD, 'x') });
   await refuses('--out in the repository', /outside monthly-updates/, { out: path.join(ROOT, 'docs', 'x') });
   await refuses('--map with --apply on the page of a repository', /--map is for tests/, { site: SITE });
-  await refuses('pending settings with --apply on the page of a repository', /these settings have no decision/, { site: SITE, map: null });
+  await refuses('pending settings with --apply on the page of a repository', /these settings have no decision/, { site: SITE, map: null }, { SETTINGS: JSON.stringify(PENDING) });
   await refuses('a wrong setting', /setting coverage: 3 is not between/, { map: mapFile(m => { m.settings.coverage.value = 3; }) });
   await refuses('a page without getAMC', /has no getAMC/, { site: NOW(null, P => { P.html = P.html.replace('window.getAMC = function', 'window.getAMCx = function'); }) });
 
