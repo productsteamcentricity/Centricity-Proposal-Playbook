@@ -1347,12 +1347,12 @@ window.RATIONALE = {
   "Gilt 10Y": "Invests almost exclusively in 10-year Government of India securities, anchoring portfolio duration to the benchmark 10-year tenor. Provides the investor with a pure, sovereign-credit, duration-driven exposure to the benchmark yield — the cleanest expression of an interest-rate view in mutual funds.",
 
   // ===== PMS =====
-  "Equity PMS": "A discretionary portfolio management service where a SEBI-registered manager builds and operates a concentrated portfolio of typically 15-30 stocks tailored to the client's mandate, with shares held directly in the client's own demat account. Provides the investor with bespoke, transparent active management — including capital-gains harvesting flexibility, single-investor reporting and direct ownership — for a minimum investment of Rs 50 lakh.",
-  "Debt PMS": "A discretionary PMS strategy investing in corporate bonds, G-Secs, NCDs and structured credit instruments held directly in the client's own demat account. Provides the investor with bespoke, professionally managed fixed-income exposure with credit and duration calls customised to the client's risk profile and horizon — minimum ticket Rs 50 lakh.",
+  "Equity PMS": "A discretionary portfolio management service where a SEBI-registered manager builds and operates a concentrated portfolio of typically 15-30 stocks tailored to the client's mandate, with shares held directly in the client's own demat account. Provides the investor with bespoke, transparent active management — including capital-gains harvesting flexibility, single-investor reporting and direct ownership — for a minimum investment from Rs 50 lakh; some strategies need more.",
+  "Debt PMS": "A discretionary PMS strategy investing in corporate bonds, G-Secs, NCDs and structured credit instruments held directly in the client's own demat account. Provides the investor with bespoke, professionally managed fixed-income exposure with credit and duration calls customised to the client's risk profile and horizon — minimum ticket from Rs 50 lakh; some strategies need more.",
 
   // ===== AIF =====
-  "AIF CAT III - Listed Equity": "A SEBI Category-III Alternative Investment Fund that invests in listed equities and can use leverage and derivatives — typically deployed as long-only or long-short strategies. Provides the investor with sophisticated, performance-fee-aligned equity strategies inside a regulated vehicle; Rs 1 crore minimum, taxed at the fund level for sophisticated HNI / family-office capital.",
-  "AIF CAT II - Unlisted Equity": "A SEBI Category-II AIF that invests in unlisted equity, late-stage private companies and pre-IPO opportunities with a typical 5-8-year lock-in. Provides the investor with curated exposure to high-conviction private bets at sizable cheques (Rs 1 crore minimum), with pass-through taxation; suitable only where the investor can lock up capital for the long term.",
+  "AIF CAT III - Listed Equity": "A SEBI Category-III Alternative Investment Fund that invests in listed equities and can use leverage and derivatives — typically deployed as long-only or long-short strategies. Provides the investor with sophisticated, performance-fee-aligned equity strategies inside a regulated vehicle; minimum from Rs 1 crore (some funds need more), taxed at the fund level for sophisticated HNI / family-office capital.",
+  "AIF CAT II - Unlisted Equity": "A SEBI Category-II AIF that invests in unlisted equity, late-stage private companies and pre-IPO opportunities with a typical 5-8-year lock-in. Provides the investor with curated exposure to high-conviction private bets at sizable cheques (from Rs 1 crore; some funds need more), with pass-through taxation; suitable only where the investor can lock up capital for the long term.",
   "Debt AIF": "A Category-II or Category-III AIF investing in structured credit, NCDs, real-estate debt, mezzanine financing and other private-credit opportunities not accessible through mutual funds. Provides the investor with risk-adjusted returns materially above traditional debt funds, in exchange for limited liquidity (each fund's own lock-in and exit terms apply) and the Rs 1 crore minimum investment.",
 
   // ===== DIRECT / ALT EXPOSURES =====
@@ -2134,6 +2134,13 @@ window.linkIdcwToGrowth();
     if (!b && !o) return null;
     return "Past returns of " + (b ? b + " are before fees" : "") + (b && o ? "; those of " : "") + (o ? o + " are not confirmed as after fees" : "") + ".";
   };
+  // PMS that are not in the Investment Reckoner: their returns are looked up on the APMI website every month (D122, step 15b of
+  // docs/MONTHLY_UPDATE_PROCESS.md). By exact MASTER name; a fund whose figures come from the Reckoner again leaves the list.
+  H.APMI_SOURCED = new Set(["ICICI Pru Contra Strategy", "AlfAccurate India Opportunities Plan", "Julius Baer Premier Focused Portfolio", "Abakkus Diversified Alpha Approach Portfolio"]);
+  H.apmiNote = function(funds) {
+    const n = namesOf((funds || []).map(fund => ({ fund })), f => H.APMI_SOURCED.has(f.name));
+    return n ? "Source: APMI (www.apmiindia.org) for the returns of " + n + "." : null;
+  };
   H.returnBasisNote = function(selected) {
     const n = H.beforePerfFeeNames(selected);
     return n ? H.RETURN_BASIS_NOTE.replace(/\.$/, "") + ", and before the performance fee for " + n + "." : H.RETURN_BASIS_NOTE;
@@ -2204,6 +2211,10 @@ window.linkIdcwToGrowth();
     return Math.max(0, min - others.reduce((a, s) => a + corpus * (s.pct || 0) / 100, 0));
   };
   H.minText = fund => H.fmtMinInv(H.minInvestment(fund)) + (H.isSIF(fund) ? ' per fund house' : '');
+
+  // A percentage rounded to 2 decimals, but never below the minimum: 5 Cr of 15 Cr stays 33.3333...%, since 33.33% is 4.9995 Cr and would
+  // block the downloads (C116).
+  H.roundPct = (pct, minPct) => Math.max(Math.round(pct * 100) / 100, Math.min(minPct || 0, 100));
 
   // Returns array of selections that breach their minimum investment.
   // Each item: { fund, pct, amountCr, minCr, shortfallCr }
@@ -4454,6 +4465,7 @@ window.mfBenchmarkPerfFor = function(sub) {
         }
       }
       if (absUsed) aoa.push([], [H.ABS_SI_NOTE]);   // these sheets have no weighted row
+      const apmi = H.apmiNote(funds); if (apmi) aoa.push([], [apmi]);
       return aoa;
     }
 
@@ -4581,10 +4593,11 @@ window.mfBenchmarkPerfFor = function(sub) {
     const wb = XLSX.utils.book_new();
     const cols = ["name","asset_class","product_class","sub_category","irr_low","irr_high","aum",
       "r1m","r3m","r6m","r1y","r2y","r3y","r5y","r10y","si","si_abs","expense","inception","fund_mgr","exit_load",
-      "mcap_large","mcap_mid","mcap_small","mcap_other","ytm","avg_maturity","mod_duration","bond_issuer","bond_rating","bond_maturity"];
+      "mcap_large","mcap_mid","mcap_small","mcap_other","ytm","avg_maturity","mod_duration","bond_issuer","bond_rating","bond_maturity","ret_note"];
     const aoa = [cols];
-    // si_abs: TRUE where the figure in "si" is absolute, stored flag or not
-    for (const f of master) aoa.push(cols.map(c => c === "si_abs" ? (H.isAbsoluteSi(f) ? true : "") : f[c] ?? ""));
+    // si_abs: TRUE where the figure in "si" is absolute, stored flag or not. ret_note: only where it says that the returns in this row are before
+    // fees or not confirmed as after fees (C118)
+    for (const f of master) aoa.push(cols.map(c => c === "si_abs" ? (H.isAbsoluteSi(f) ? true : "") : c === "ret_note" && !H.feeLabel(f) ? "" : f[c] ?? ""));
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     XLSX.utils.book_append_sheet(wb, ws, "Master Data");
     XLSX.writeFile(wb, "Centricity_Master_Data.xlsx");
@@ -5591,15 +5604,15 @@ window.mfBenchmarkPerfFor = function(sub) {
         return { header, body, sticky: [wRow] };
       };
       const cols = [{ wrap: true, min: 2.4, prefer: 4.6 }, {}, {}, ...Array(ncol - 3).fill(0).map(() => ({}))];
-      return { bn: title, asOn, build, cols, track: funds.some(f => f.track), fees: funds.some(H.feeLabel), abs: funds.some(f => H.isAbsoluteSi(H.perfRow(f))) };
+      return { bn: title, asOn, build, cols, track: funds.some(f => f.track), fees: funds.some(H.feeLabel), apmi: !!H.apmiNote(funds), abs: funds.some(f => H.isAbsoluteSi(H.perfRow(f))) };
     });
     // the star note shows when any cell carries a star
     starUsed = false; blocks.forEach(b => b.build(9));
-    const feesNote = H.returnFeesNote(selected);
+    const feesNote = H.returnFeesNote(selected), apmiNote = H.apmiNote(selected.map(x => x.fund));
     const absNote = H.ABS_SI_NOTE + " " + H.ABS_SI_WEIGHT_NOTE;
-    const perfNotes = (starUsed ? [STAR_NOTE] : []).concat(blocks.some(b => b.abs) ? [absNote] : [], feesNote ? [feesNote] : [], selected.some(x => x.fund.track) ? [H.TRACK_NOTE] : []);
-    // the notes about "#", left-out records and fees go only on the slides of a table that holds one (all its pages: the weighted row may stand alone); the room for them is kept on every slide
-    const notesOn = grp => perfNotes.filter(n => n === H.TRACK_NOTE ? grp.some(b => b.track) : n === absNote ? grp.some(b => b.abs) : n === feesNote ? grp.some(b => b.fees) : true);
+    const perfNotes = (starUsed ? [STAR_NOTE] : []).concat(blocks.some(b => b.abs) ? [absNote] : [], feesNote ? [feesNote] : [], selected.some(x => x.fund.track) ? [H.TRACK_NOTE] : [], apmiNote ? [apmiNote] : []);
+    // the notes about "#", left-out records, fees and APMI go only on the slides of a table that holds one (all its pages: the weighted row may stand alone); the room for them is kept on every slide
+    const notesOn = grp => perfNotes.filter(n => n === H.TRACK_NOTE ? grp.some(b => b.track) : n === absNote ? grp.some(b => b.abs) : n === feesNote ? grp.some(b => b.fees) : n === apmiNote ? grp.some(b => b.apmi) : true);
     if (blocks.length) {
       const fbS = footerBlock(perfNotes, null), fbP = footerBlock(perfNotes, "x");
       const HEAD = 0.4;                                    // block heading + gap above its table
@@ -6616,8 +6629,7 @@ function StepperInput({
   const commit = v => {
     let n = parseFloat(v);
     if (isNaN(n)) n = 0;
-    n = Math.max(min, Math.min(max, n));
-    n = Math.round(n * 100) / 100;
+    n = H.roundPct(Math.max(min, Math.min(max, n)), min);
     onChange(n);
     setText(n.toFixed(2));
   };
@@ -8100,6 +8112,7 @@ function PerfTable({
   kind
 }) {
   // rows: array of { type: 'sub' | 'fund' | 'bench', ... }
+  const apmiNote = H.apmiNote(rows.filter(r => r.type === 'fund').map(r => r.fund));
   return /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 16,
@@ -8249,7 +8262,9 @@ function PerfTable({
     className: "hint"
   }, H.ABS_SI_NOTE + " " + H.ABS_SI_WEIGHT_NOTE), rows.some(r => r.type === 'fund' && r.fund.track) && /*#__PURE__*/React.createElement("div", {
     className: "hint"
-  }, H.TRACK_NOTE));
+  }, H.TRACK_NOTE), apmiNote && /*#__PURE__*/React.createElement("div", {
+    className: "hint"
+  }, apmiNote));
 }
 function PerformanceTab({
   selected
@@ -9725,7 +9740,7 @@ function App() {
     if (minPct > 0) initialPct = Math.max(initialPct, Math.min(minPct, 100));
     setSelected(arr => [...arr, {
       fund: f,
-      pct: Number(initialPct.toFixed(2)),
+      pct: H.roundPct(initialPct, minPct),
       strategy: H.defaultStrategy(f)
     }]);
   };

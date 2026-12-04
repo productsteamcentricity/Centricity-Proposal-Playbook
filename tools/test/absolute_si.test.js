@@ -243,7 +243,8 @@ const sifBook = (rows, o) => bookOf(['Sheet1', [['SIF Monitor'], (o && o.dates |
     const good = [line(D(aged), 10, over.sif_raw, over.asset_class)], refused = (t, re) => t.code === 1 && t.same && re.test(t.out);
     let t = tool(good, { dates: [NAV, '2026-12-01'] }), z = t.rows.find(x => x.name === over.name); check('tool: writes the rate an upload on the same date gives', t.code === 0 && z.si_abs === false && near(z.si, rate(0.1, aged)) && /10\.00% in 406 days since 2025-10-20 -> /.test(t.out), t.out.slice(-600));
     check('tool: it stops on another date at the top of the workbook', refused(tool(good, { dates: ['2026-10-29'] }), /dated 2026-10-29/)); check('tool: it stops on the heading "CAGR"', refused(tool(good, { head: 'CAGR' }), /yearly rate/));
-    check('tool: it stops on Direct plan rows', refused(tool(good.concat([line(D(aged), 10, 'ZZ Other Fund(G)-Direct Plan')])), /1 Direct plan row/));
+    check('tool: it stops on Direct plan rows', refused(tool(good.concat([line(D(aged), 10, 'ZZ Other Fund(G)-Direct Plan')])), /holds Direct plans/));   // parseSif refuses first; the tool's own gate stays behind it
+    check('... and the gate of the tool itself names them', SB.checkSifMonitor(SB.readSifMonitor(sifBook(good.concat([line(D(aged), 10, 'ZZ Other Fund(G)-Direct Plan')]))), NAV).fails.some(x => /1 Direct plan row/.test(x)));
     check('tool: it stops on a cell that does not fit the launch date', refused(tool(good.concat([line(D('2026-08-27'), 10, 'ZZ Other Fund-Reg(G)')])), /6 Months is filled, launched 2026-08-27/) && refused(tool([[over.sif_raw, 100, D(aged), 1, 2, null, 10, over.asset_class]]), /6 Months is blank/));
     const vote = si => [[over.sif_raw, 100, D('2026-08-28'), 1, 6, null, si, over.asset_class]]; check('tool: without a heading the young funds vote', tool(vote(6.05), { head: null }).code === 0 && refused(tool(vote(26), { head: null }), /vote does not say absolute/) && refused(tool(good, { head: null }), /0 absolute, 0 yearly/));
 
@@ -277,7 +278,7 @@ const sifBook = (rows, o) => bookOf(['Sheet1', [['SIF Monitor'], (o && o.dates |
     }
     { // Master Data
       let wb = null; const k = XLSX.writeFile; XLSX.writeFile = b => { wb = b; }; try { EX.exportMaster(M); } finally { XLSX.writeFile = k; } const g = grid(wb, 'Master Data'), i = g[0].indexOf('si_abs'), j = g[0].indexOf('si'), marks = g.slice(1).filter(x => x[i] === true);
-      check('Master Data: si_abs beside si, TRUE exactly where the figure is absolute', i === j + 1 && g[0].length === 31 && marks.length === M.filter(A).length && marks.length > 0 && marks.every(x => typeof x[j] === 'number'), marks.length);
+      check('Master Data: si_abs beside si, TRUE exactly where the figure is absolute', i === j + 1 && g[0].length === 32 && marks.length === M.filter(A).length && marks.length > 0 && marks.every(x => typeof x[j] === 'number'), marks.length);
     }
     M.splice(M.indexOf(y), 1); M.splice(M.indexOf(o1), 1); W.DIRECT_PERF = keepDP;
   } catch (e) { check('uploads and exports run', false, e.stack); }
