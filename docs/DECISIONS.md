@@ -1489,7 +1489,7 @@ and the entry says so. "—" means no date is recorded.
      but 91.6% counted by share and 92.1% for 5Y. MOD-04 took the stricter reading, so point 3 waits. The owner reads the pack on return.
 - **Rationale:** the owner's answers; a dash is better than an old figure under a new date (rule 6, no invented data).
 - **Alternatives / supersedes:** keeping the old figures; keeping the old expense ratios: not chosen.
-- **Consequences:** PMS, AIF and listed shares keep their own date on screen, in Excel and in the deck (`window.perfDateOf`, `DATA_DATES.stocks`; C30, C104). The share tool and its returns are on the branch `data/2026-11-shares`: `tools/fetch_stock_returns.js` is new, `merge_direct_equity_returns.js` has `--blank-missing`.
+- **Consequences:** PMS, AIF and listed shares keep their own date on screen, in Excel and in the deck (`window.perfDateOf`, `DATA_DATES.stocks`; C30, C104); the index rows of an unlisted share carry the date in their name. The share tool and its returns are on the branch `data/2026-11-shares`: `tools/fetch_stock_returns.js` is new, `merge_direct_equity_returns.js` has `--blank-missing`.
 - **Source:** the owner's answers of 4-Dec-2026 in chat, relayed by MOD-04.
 
 ### Analytics & credit

@@ -2,7 +2,7 @@
 
 **Run:** 4-Dec-2026, branch `data/2026-11-shares` on top of `data/2026-11`. Operator: Claude Code, chat OPS-05, Moderator MOD-04.
 **Waits for the owner (D125 point 3). No PR, not published.** The owner asked for 95% of the shares within 1 point in the September proof. Counted by return it is 97.0%, counted by share 91.6%, 5Y alone 92.1%.
-**Changes on top of November:** the six returns of the listed shares and `DATA_DATES.stocks` = 30th November 2026; nothing else in `site/`. `index.html` is `7924db4a...`.
+**Changes on top of November:** the six returns of the listed shares and `DATA_DATES.stocks` = 30th November 2026; nothing else in `site/`. `index.html` is `01bdee61...`.
 
 ## Method (D89)
 Prices: Excel's `STOCKHISTORY`, daily closes; BSE where the BSE knows the share, else NSE. Method of the owner's calculator: the price on the day, or of the last trading day before it.

@@ -21,7 +21,7 @@ Dates are commit dates in IST.
 ## 2026-12-04 - Listed shares as on 30-Nov-2026 (`data/2026-11-shares`, waits for the owner, D125)
 
 - Share returns calculated from Excel's price history with the owner's method; a share without a price shows a dash; `DATA_DATES.stocks` 30th November 2026.
-- New: `tools/fetch_stock_returns.js` with `fetch_stock_returns.ps1`, `tools/test/stock_returns.test.js`; `--blank-missing` in `merge_direct_equity_returns.js`. C136, C137.
+- New: `tools/fetch_stock_returns.js` with `fetch_stock_returns.ps1`, `tools/test/stock_returns.test.js`; `--blank-missing` in `merge_direct_equity_returns.js`. C138, C139.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
 
@@ -34,10 +34,10 @@ Record: `docs/update-log/2026-12-04_share-returns.md`.
 - Ten funds whose names are in neither of the last two monitors show a dash instead of old returns (D125). One leftover look-through entry of a matured fund is deleted.
 
 ### Fixed
-- PMS, AIF and listed shares carry their own date on screen, in Excel and in the deck: 31-Oct-2026, 31-Oct-2026 and 30-Sep-2026 (C30, C104).
+- PMS, AIF and listed shares carry their own date on screen, in Excel and in the deck: 31-Oct-2026, 31-Oct-2026 and 30-Sep-2026 (C30, C104). The three debt PMS are now in the PMS table on screen and in Excel, as in the deck. The index rows of an unlisted share (group "Other") carry "(as on 31st October 2026)" in their name.
 
 ### Added
-- D124 (the debt range method and its settings), D125; D89 corrected: a script can read Excel's price history. C131 to C135. Checks of the dates in `labels_notes.test.js`.
+- D124 (the debt range method and its settings), D125; D89 corrected: a script can read Excel's price history. C131 to C137. Checks of the dates in `labels_notes.test.js`.
 
 Record: `docs/update-log/2026-11_Nov-2026.md`. Look-through stays 31-Oct-2026, PMS, AIF and Select 31-Oct-2026, listed shares and the Portfolio Matrix 30-Sep-2026. The share returns as on 30-Nov wait for the owner (branch `data/2026-11-shares`).
 
