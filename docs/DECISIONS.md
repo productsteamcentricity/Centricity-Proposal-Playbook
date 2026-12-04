@@ -158,7 +158,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D122 | 3-Dec-2026 | Every month the returns of the PMS that are not in the Investment Reckoner are looked up on the APMI website, at the data month-end, with APMI shown as the source (owner) | Data | Active |
 | D123 | 3-Dec-2026 | How D116 point 4 is built: "#" marks an absolute since-inception return; a SIF over one year shows a yearly rate on its NAV date; UTI BSE India Sector Leaders ETF stays blank until the desk answers (Moderator, with the owner's go-ahead to publish when every check passes) | Data | Active |
 | D124 | 4-Dec-2026 | The monthly debt fund ranges: the method of step 14b and its 17 settings are approved, for November 2026 and every month after (owner) | Data | Active |
-| D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund that is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
+| D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund whose name is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1478,7 +1478,7 @@ and the entry says so. "—" means no date is recorded.
 
 #### D125 - November 2026 cycle: funds without a new figure, expense ratios, and the listed shares
 `Active` - 4-Dec-2026 (chat with MOD-04) - **owner decision**
-- **Context:** the trial of the November refresh left three questions: ten funds are in neither of the last two monitors and would show September figures under the new date; eleven expense ratios rise by more than 0.5 to above 2.7%; the returns file of the listed shares stops at 30-Sep-2026.
+- **Context:** the trial of the November refresh left three questions: ten fund names are in neither of the last two monitors (two are probably old names of funds that the page also holds, C81) and would show September figures under the new date; eleven expense ratios rise by more than 0.5 to above 2.7%; the returns file of the listed shares stops at 30-Sep-2026.
 - **Decision:**
   1. The returns of those ten funds are blanked (a dash); the funds stay. Motilal Oswal Asset Allocation Passive FoF - Conservative keeps its figures (the desk question is open).
   2. The eleven expense ratios of the file are used; the desk is asked to confirm them.
