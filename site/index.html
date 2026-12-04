@@ -3374,9 +3374,11 @@ window.benchmarksFor = function(sub) {
 
 // Returns the array of PMS-benchmark-with-performance objects for a sub-category
 // Each: {name, r1m, r3m, r6m, r1y, r2y, r3y, r5y, si}
+// Unlisted shares stand in the table "Other", which has the mutual fund date: there the row name carries the date of these figures when it differs.
 window.pmsBenchmarkPerfFor = function(sub) {
-  const names = window.PMS_BM_FOR_SUB[sub] || [];
-  return names.map(n => Object.assign({name: n}, ((window.PMS_PERFORMANCE || {}).benchmarks || {})[n] || window.PMS_BENCHMARK_PERF[n] || {}));
+  const names = window.PMS_BM_FOR_SUB[sub] || [], d = window.perfDateOf("PMS");
+  const tag = sub === "Unlisted Direct Equity" && d !== window.perfDateOf("Other") ? " (as on " + d + ")" : "";
+  return names.map(n => Object.assign({}, ((window.PMS_PERFORMANCE || {}).benchmarks || {})[n] || window.PMS_BENCHMARK_PERF[n] || {}, {name: n + tag}));
 };
 
 // ===== MF Monitor NSE Benchmark Performance =====
@@ -4460,7 +4462,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       const b = (function bof() {
         const f = s.fund;
         if (f.asset_class === "Equity" && ["Mutual Fund","Index Fund","ETF"].includes(f.product_class)) return "Equity MF";
-        if (f.asset_class === "Equity" && f.product_class === "PMS") return "PMS";
+        if (f.product_class === "PMS") return "PMS";
         if (f.asset_class === "Equity" && f.product_class === "AIF") return "AIF";
         if (f.asset_class === "Hybrid") return "Hybrid MF";
         if (f.asset_class === "Debt" && f.product_class === "Mutual Fund") return "Debt MF";
@@ -8082,7 +8084,7 @@ function bucketOf(fund) {
   if (fund.asset_class === "Equity" && fund.product_class === "Mutual Fund") return "Equity MF";
   if (fund.asset_class === "Equity" && fund.product_class === "Index Fund") return "Equity MF";
   if (fund.asset_class === "Equity" && fund.product_class === "ETF") return "Equity MF";
-  if (fund.asset_class === "Equity" && fund.product_class === "PMS") return "PMS";
+  if (fund.product_class === "PMS") return "PMS";
   if (fund.asset_class === "Equity" && fund.product_class === "AIF") return "AIF";
   if (fund.asset_class === "Hybrid") return "Hybrid MF";
   if (fund.asset_class === "Debt" && fund.product_class === "Mutual Fund") return "Debt MF";
