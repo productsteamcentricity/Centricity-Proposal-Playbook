@@ -1126,7 +1126,8 @@ node tools/merge_sif_monitor.js "<SIF monitor, Regular plans>.xlsx" --as-on "30t
 (3-Dec-2026, TASK-091B, D123.) `--nav-date` is required: from one year after launch the since-inception figure becomes a yearly rate on that
 date. Use the Regular file only (the desk also sends a Direct file with the same scheme names; the tool stops on it), and the NAV date, not the day
 the file was made. A blank launch date in the file never overwrites a stored one. An upload uses the date of the picker, the file name or the
-banner in the same way; without any date every figure stays absolute ("#"). A heading with "CAGR" is refused.
+banner in the same way; without any date every figure stays absolute ("#"). A heading with "CAGR" and a scheme name with "Direct" or "Dir" as a word are refused; all sheets are
+checked before anything is written, and a file without a matching scheme changes nothing, the SIF date included (C127, C128).
 
 It runs **the sibling's own `REFRESH.parseSif`** in a `vm` sandbox — the same parser the Section 7
 card calls — so a bake and an upload of one file produce byte-identical data. There is no second

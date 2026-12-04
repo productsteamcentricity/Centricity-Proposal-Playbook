@@ -18,6 +18,23 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - Small fixes: minimums, a label, an exact minimum, the SIF upload, APMI as the source (TASK-095, `fix/small-fixes-dec`)
+
+### Changed
+- The category texts of Equity PMS, Debt PMS, AIF CAT III and AIF CAT II say "from Rs 50 lakh" or "from Rs 1 crore" and that some strategies or funds need more (C117, the minimums).
+
+### Added
+- Master Data download: a last column `ret_note` with the label of the returns that are before fees or not confirmed as after fees: Neo Yield Enhancer, Sundaram F.I.R.S.T. and Inquant (C118, the download).
+- The note "Source: APMI (www.apmiindia.org) for the returns of ..." under the PMS performance table on screen, in Excel and in the deck, with the names held (C120, D122). The list `H.APMI_SOURCED` is kept in step 15b.
+- `tools/test/small_fixes.test.js` (41 checks).
+
+### Fixed
+- "+ Add" and the % field no longer round a fund at exactly its minimum to just below it, which blocked the downloads (C116).
+- SIF upload: a file of Direct plans is refused, every sheet is checked before anything is written, and a file without a matching scheme no longer changes the SIF date (C127, C128).
+
+### Notes
+- No data block changes. C115, the Hybrid SIF text (C117) and the 1Y pills and own 1Y figures (C118) are ready and wait for the owner; the exact words are in `docs/KNOWN_ISSUES.md`.
+
 ## 2026-12-04 - Release record of PR #92 (November 2026); claim of the small fixes, TASK-095 (docs only)
 
 ### Changed
