@@ -77,6 +77,8 @@ and 7 of 7 live SHA-256).
 
 ## 3. Last verified baseline
 
+**Update 4-Dec-2026, latest (MOD-04): `origin/main` = `fa9bcd6` (PR #94 TASK-095, the small fixes; PR #93 = `37669a1`, a record; site content S25). site/index.html sha256 04122187..., Centricity_SIF_Refresh.js 4519653b...; Centricity_IRR_Offshore.js d81df62b..., Centricity_June_Refresh.js e6ba23e6..., Centricity_PMS_AIF_Terms.js 4ba0a0ba..., ExtraSlides fc355f0a... and robots.txt d6add17b... unchanged from S24. verify_page counts unchanged (MASTER 7,741, Centricity Select 184 (184 in MASTER), 0 duplicates, 0 script errors); npm test 16 files; live 7 of 7 equal `site/` after #94. Push runs: 47362110680 (#93; the publish job failed, re-run attempt 2 success) and 47365219703 (#94) success. Recovery: `git revert -m 1 fa9bcd6` for #94 while nothing is on top of it, or restore the six files from `backups/` (on the day only).**
+
 **Update 4-Dec-2026, later (MOD-04): `origin/main` = `e1fcec7` (PR #92 TASK-094, the November 2026 MF cycle; PR #91 = `ca74608`, a record; site content S24). site/index.html sha256 0399548c..., Centricity_IRR_Offshore.js d81df62b..., Centricity_SIF_Refresh.js 408959c2...; Centricity_June_Refresh.js e6ba23e6..., Centricity_PMS_AIF_Terms.js 4ba0a0ba..., ExtraSlides fc355f0a... and robots.txt d6add17b... unchanged from S23. verify_page on the live files: MASTER 7,741, Centricity Select 184 (184 in MASTER), PMS 696 / AIF 10 / benchmarks 4, PMS_PERF_ALIAS 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,222, 0 duplicates, 0 script errors; npm test 15 files; live 7 of 7 equal `site/` after #92. Push runs: 47303854093 (#91; verify success, the publish job failed at the deploy step, no `site/` change in it) and 47360053512 (#92) success. Recovery: `git revert -m 1 e1fcec7` for #92 while nothing is on top of it, or restore `backups/2026-12-04_pre-nov/` (six files together, on the day only).**
 
 
@@ -148,7 +150,7 @@ Previous baselines: `f5c2431` (PR #29 merge, 30-Oct-2026, S7; the baseline named
 
 ---
 
-## 4. Per-PR integration table (#1-#92)
+## 4. Per-PR integration table (#1-#94)
 
 Rows #37 to #39 were added on 17-Nov-2026 by MOD-03 (TASK-080; `gh pr view`, `gh run list`); rows #40 to #87 on 18-Nov to 3-Dec-2026. Rows #31 to #36 were added on 17-Nov-2026 (VERIFIED with `gh pr view` and `gh run list`; 0 open PRs: `gh pr list --state open` empty). All 87 PRs are MERGED (the first 30 were VERIFIED with `gh pr list --state all`, recounted 2-Nov-2026 after PR #30). Every PR's own `verify`
 check was SUCCESS and its `publish` job SKIPPED by design (publish runs only on `main`); every one of the 30
@@ -256,6 +258,8 @@ written down at the time.
 | #90 | 4-Dec-2026 | `30a9cbe` / 47302562360 | data/2026-12-task091a-debt-ranges | OPS | OPS-05 | TASK-091A: the monthly debt mutual fund range tool, step 14b (D117, D121 point 6) | 16 files: tools/debt_ytm_bands.js, tools/data/debt_ytm_map.json, new test, tool_inputs.test.js, docs; no site/ change | PR run 47287804963 success | 7 of 7 = site/ | site stays S23; High risk; Gate B GO WITH CONDITIONS (for the November `--apply`) |
 | #91 | 4-Dec-2026 | `ca74608` / 47303854093 | docs/mod-04-release-pr89-90-20261204 | GOV | MOD-04 | Release record of PR #89 and PR #90; claim of the November MF cycle | 16 files, no site/ change | PR run 47303695774 success | no site/ change | site stays S23; push run: verify success, the publish job failed at the deploy step; the next push (#92) published |
 | #92 | 4-Dec-2026 | `e1fcec7` / 47360053512 | data/2026-11 | OPS | OPS-05 | TASK-094: the November 2026 MF cycle (20 launches, MF bake and SIF run as on 30-Nov-2026, debt ranges from the YTM of 31-Oct-2026, D124, D125) | 12 files: site/index.html, Centricity_IRR_Offshore.js and Centricity_SIF_Refresh.js, labels_notes.test.js, docs | PR run 47358750934 success | 7 of 7 = site/ | site S24; High risk; Gate B GO WITH CONDITIONS (one date fix); the share returns are not in it |
+| #93 | 4-Dec-2026 | `37669a1` / 47362110680 | docs/mod-04-release-pr92-20261204 | GOV | MOD-04 | Release record of PR #92; claim of the small fixes (TASK-095) | 10 files, no site/ change | PR run success | no site/ change | site stays S24; push run: verify success, the publish job failed ("No artifacts named github-pages were found"); re-run attempt 2 success (KNOWN_ISSUES C140) |
+| #94 | 4-Dec-2026 | `fa9bcd6` / 47365219703 | fix/small-fixes-dec | EX | EX-03 | TASK-095: the small fixes (four minimum texts, Master Data column `ret_note`, exact minimum, SIF upload checks, APMI as source; C116, C117, C118, C120, C127, C128) | site/index.html, Centricity_SIF_Refresh.js, small_fixes.test.js, docs | PR run success | 7 of 7 = site/ | site S25; Material; Gate B GO, minor findings only; the rest of C117 and C118, and C115, wait for the owner |
 
 ### 4.1 Totals (VERIFIED)
 

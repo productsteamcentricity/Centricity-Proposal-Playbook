@@ -18,6 +18,20 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - Release record of PR #94 (the small fixes, TASK-095) (docs only)
+
+### Changed
+- Registers: TASK-095 DONE (PR #94, `fa9bcd6`, push run 47365219703 success, site S25: index.html 04122187, Centricity_SIF_Refresh.js 4519653b; the other five files unchanged; live 7 of 7); EX-03 finished; the claim released; INTEGRATION_AND_REGRESSION_LOG rows #93 and #94; DECISION_LOG; project-control README numbers; `docs/PROJECT_STATE.md`, the CLAUDE.md headline.
+- Checks of #94: `npm test` 16 of 16 files; `verify_page` counts unchanged; independent browser, Excel and PowerPoint check 6 of 6; Gate B GO (minor findings only).
+- Documents made true after Gate B: Master Data has 32 columns (PRD, INTERFACE_CONTRACTS), `parseSif` refuses Direct plans, the new `H` keys `apmiNote`, `APMI_SOURCED`, `roundPct`, 104 `H` keys (ARCHITECTURE_AND_DEPENDENCY_MAP), the page names APMI (DECISIONS).
+
+### Added
+- `docs/KNOWN_ISSUES.md`: C140 (the publish race), C141 (a two-digit year in the SIF file name), C142 (the Direct test reads footnotes), C143 (one third and a typed 33.34); all P3.
+- `docs/MONTHLY_UPDATE_PROCESS.md`: one sentence on re-running a failed publish job.
+
+### Notes
+- The publish job failed in the push runs of PR #91 and PR #93 (no "github-pages" artifact found, although the upload had just succeeded); no `site/` file was in either. Re-run attempt 2 of the run of #93 succeeded. Cause INFERRED: a timing race at GitHub.
+
 ## 2026-12-04 - Small fixes: minimums, a label, an exact minimum, the SIF upload, APMI as the source (TASK-095, `fix/small-fixes-dec`)
 
 ### Changed
