@@ -18,6 +18,13 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - Release record of PR #92 (November 2026); claim of the small fixes, TASK-095 (docs only)
+
+### Changed
+- Registers: TASK-094 released (PR #92, `e1fcec7`, site S24, live 7 of 7); the share returns as their own row (branch `data/2026-11-shares`, waiting for the owner; TASK-085 IN PROGRESS); the claim of TASK-095 (EX-03, branch `fix/small-fixes-dec`, Material); CHAT_REGISTRY (EX-03 active, OPS-06 reserve), INTEGRATION_AND_REGRESSION_LOG rows #91 and #92, DECISION_LOG, project-control README numbers.
+- `docs/PROJECT_STATE.md`, the November update log and the CLAUDE.md headline (shortened to today's dates and counts; older releases point to PROJECT_STATE).
+- Recorded: the push run of PR #91 failed in its publish job (the next push published).
+
 ## 2026-12-04 - Nov-2026 data: mutual funds, ETFs and SIFs as on 30-Nov-2026 (TASK-094, `data/2026-11`)
 
 ### Changed
