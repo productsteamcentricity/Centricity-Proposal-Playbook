@@ -30,6 +30,8 @@ const CASES = [
   ['fill_variant_analytics', 'bad --html', ['--dir', NOPE_DIR, '--html', BAD]],
   ['fold_duplicate_names', 'missing source', ['--monitor', NOPE]],
   ['fold_duplicate_names', 'bad --html', ['--monitor', ANY, '--html', BAD]],
+  ['debt_ytm_bands', 'missing source', ['--monitor', NOPE, '--as-on', LONG, ...NAV, '--ytm-as-on', LONG, '--prev-site', 'site', '--prev-monitor', ANY], /file not found/],
+  ['debt_ytm_bands', 'bad --site', ['--monitor', ANY, '--as-on', LONG, ...NAV, '--ytm-as-on', LONG, '--prev-site', 'site', '--prev-monitor', ANY, '--site', NOPE_DIR], /has no index\.html/],
   ['rename_schemes', 'missing source', ['--monitor', NOPE]],
   ['rename_schemes', 'bad --html', ['--monitor', ANY, '--html', BAD]],
   ['rebuild_directperf', 'missing source', [NOPE, ...NAV]],

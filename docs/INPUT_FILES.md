@@ -70,7 +70,8 @@ node -e "const X=require('xlsx');const wb=X.readFile(process.argv[1],{sheetRows:
 level of the month folder. Senders, by role only (from the outgoing owner's handover export,
 25-Oct-2026):
 - **#1–#10:** e-mailed from the ACE / Accord data-export mailbox to a shared analyst mailbox, then
-  forwarded by the products desk. The month-end set lands around the 12th–17th of the next month.
+  forwarded by the products desk. The month-end set landed around the 12th–17th of the next month; the MF Monitors are asked for in the first
+  three working days (the sentence to the desk: `MONTHLY_UPDATE_PROCESS.md`, "Debt mutual fund ranges").
 - **#15:** the Reckoner comes from the firm-wide "Centricity Updates" mailer, around the 18th–20th.
 - **#13:** a research or products-desk analyst.
 - **#14:** the PMS-data vendor's format, about four weeks after month-end.
@@ -160,9 +161,11 @@ exceptions are noted under their files:
   duration are in years. Both stay as they are.
 - **As-on:** two places. The A3 banner sits on every data sheet. The B12 date sits on the debt-style
   sheets. They usually agree. In April A3 read 17-May against a B12 of 30-Apr, and in May A3 read
-  01-Jun against 31-May. **Use the B12 date to choose the data month.** `bake_month.js` takes the
+  01-Jun against 31-May. **The B12 date is the month-end of the portfolios (AUM, YTM, maturity), not of the
+  returns:** in the 2-Nov-2026 file it reads 30-Sep, in the 30-Nov-2026 file 31-Oct. It is the `--ytm-as-on` of step 14b; the returns' date is the NAV date. `bake_month.js` takes the
   date as `--as-on`. The browser uploader uses the picker first, then the file name, then the in-file
   date (`site/index.html:3448-3462`).
+- **Also read by** `debt_ytm_bands.js` (step 14b): this month's Regular file, the Regular files of the two months before (keep them), and the Direct file only for a `oneMonth` answer.
 - **Size:** 2,079 (Apr) to 2,161 (Sep) fund rows.
 - **Traps:** the soft-hyphen name defeats a typed path (`rename_schemes.js:43` checks it with
   `fs.existsSync`). An earlier `\bmonitor\b` regex silently missed the underscore names (comment at

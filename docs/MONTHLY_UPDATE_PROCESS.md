@@ -215,7 +215,8 @@ and count lines never fail a run). **Exit 1: a gate failed — stop and read the
 `--apply`** (it would refuse anyway). Exit 2: a usage or input error (unknown flag, bad label, a
 missing value, two files for one input, a missing input file or `--html` page) — fix the command or
 the folder. Override flags are owner decisions, never Claude's: `--accept-drops <n>` (step 14),
-`--allow-coverage-drop` (step 6), `--allow-shrink` (step 4), `--allow-layout-change` and `--accept-missing <n>` (step 15).
+`--allow-coverage-drop` (step 6), `--allow-shrink` (step 4), `--allow-layout-change` and `--accept-missing <n>` (step 15);
+in step 14b `--range-monitor`, `--accept-old-house` and `--accept-band-move`, and every edit of `tools/data/debt_ytm_map.json`: each makes the refresh High risk.
 `merge_pms_performance.js` (step 12) has no override.
 
 | Step | Command (add `--apply` after a clean dry-run) | Stop and ask when |
@@ -235,19 +236,33 @@ the folder. Override flags are owner decisions, never Claude's: `--accept-drops 
 | 13 | `node tools/pin_pms_alias.js --html site/index.html` (after step 12 is applied) | any `*** key not in PMS_PERFORMANCE.pms` (blocks all pins) |
 | 14 | `node tools/merge_reckoner.js "<M>/<Monthly Investment Reckoner….pptx>" --html site/index.html` | a drop gate fails: a DROPPED fund whose category also lists an unmatched deck name (a join failure), more than 5% dropped, a category emptied, or a dropped fund still under an unmapped deck heading. Only the 5% and emptied-category gates can be waived, with `--accept-drops <n>` after the owner confirms the DROPPED list; `NARRATIVE` not refreshed from the deck's index slides |
 | 14a | `node tools/add_reckoner_funds.js "<M>/<Monthly Investment Reckoner….pptx>" --html site/index.html` — only if step 14 lists deck funds with no MASTER record | always confirm with the owner: this changes the universe |
+| 14b | `node tools/debt_ytm_bands.js --monitor "<M>/<Regular monitor>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30 --ytm-as-on "31st October 2026" --prev-site "<backup of site/ from before this month's bake>" --prev-monitor "<last month's Regular monitor>.xlsx" --prev-monitor "<the one before>.xlsx"` — in the MF cycle **always**, after every step that adds, removes, renames or reclassifies a debt fund or bakes again; in the Reckoner cycle only if a debt fund changed. See "Debt mutual fund ranges" below | any check A to S stops (exit 1): the whole list is a stop for the owner, and an answer is recorded with a decision number; every category's old and new range and every move above 0.50 go into the PR body, the update log and the report |
 | 15 | `node tools/merge_aif_performance.js "<M>/<Monthly Investment Reckoner….pptx>"` | MASTER-coverage gate fails: it lists, by name, the MASTER AIF funds that would lose their row (`--accept-missing <n>` only after the owner has read the names); the deck-layout gate fails (`--allow-layout-change` only after the slides were checked with the owner) |
 | 15a | **By hand, no tool** (3-Dec-2026, TASK-093): in the new deck re-read the 8 `track` records (November 2026 deck: slide 49 PIPE, 102 DSP, 105 Alchemy, 106 Motilal Oswal, 109 Abans, 103 JioBlackRock, 104 Aditya Birla; Edelweiss Greater China Fund: October 2026 Offshore deck, slide 65), the two desk exit loads (slide 41 TCG, 74 Neo), the four funds whose own printed returns stand in the proposal and the totals with a dated label (74 Neo Yield Enhancer before fees, 76 Sundaram F.I.R.S.T. and 97 Inquant not confirmed as after fees, 79 Northern Arc after fees; the label stops the vendor file for them, so nothing else refreshes them), the four hand-kept lists in the page code (`H.BEFORE_PERF_FEE`, `H.CLOSED_FUNDS`, `H.RESTRICTED_INTL`, `H.FOCUSED_LIST`), the minimums (`H.MIN_BY_NAME`, the SIF rule) and the 44 Select cards (C110). Changed figures go in with their new date in `ret_note`, through `blocklib`; GIFT City records in `NEW_GIFT` **and** MASTER. If a slide is gone, the record stays with its old date. A `track` record with a since-inception figure always says `si_abs` true (absolute, shown with "#") or false (a yearly rate); `absolute_si.test.js` fails without it. Store rules: OPERATING_MANUAL, "Hand-kept fund terms and records" | an exit load, lock-in or liquidity word in the deck differs from the page; a record changes its basis (currency, fees, whose record); `npm test` (`fund_terms.test.js`, `status_notes.test.js`) names a fund |
 | 15b | **By hand, no tool** (D122): look up on the APMI website the month-end returns of the PMS that are not in the Reckoner (today ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused, Abakkus Diversified Alpha), only those; name APMI as the source in the update log; match strategy names by hand and report an unclear match, never guess; wait until the manager has reported the data month-end (C120: the page does not yet name APMI beside them) | a month-end that is not the data month-end; an unclear match; a fund the Reckoner now covers (the Reckoner wins) |
 | 16 | `node tools/merge_pms_aif_analytics.js "<M>/<PMS & AIF Analytics….xlsx>" --as-on "31st October 2026"` | a failed gate (totals, or `MASTER PMS/AIF with look-through` falling); a scheme listed under `no MASTER instrument`; two sheets qualify (pass `--sheet`). Record the printed `look-through as on` date in the update log: the tool leaves `DATA_DATES.analytics` alone (D70) |
 | 17 | `node tools/verify_page.js site` | exit 1, or see B6 |
 
-**Debt mutual fund bands and `DATA_DATES.debtYtm` (D117, D118).** The debt mutual funds' indicative ranges are their
-category average YTM, and the page's footnote names the YTM data's as-on date from `DATA_DATES.debtYtm`
-("31st October 2026" since TASK-089). **Gate:** `DATA_DATES.debtYtm` must name the month of the YTM data behind the bands
-in force. Until the monthly band tool (TASK-091A) exists, change the date only in the same PR that changes the debt bands
-(`blocklib.setDataDate(html, 'debtYtm', label)`, a plain long label). A run that refreshes performance but not the debt
-bands leaves it alone. Once TASK-091A merges, that tool stamps it in the same run as the bands, and `--ytm-as-on` is its
-only source. The set of funds is `H.isDebtMutualFund` (the page's single gate; see OPERATING_MANUAL "Return-basis notes").
+**Debt mutual fund ranges and `DATA_DATES.debtYtm` (step 14b; D117, D118, D121).** The debt mutual funds' indicative ranges are their
+category average YTM, rounded half-up to 0.25, plus and minus 0.25; `tools/debt_ytm_bands.js` sets them and, in the same run, the
+footnote's date `DATA_DATES.debtYtm`. `--ytm-as-on` is the only source of that date: the date above the AUM column of the debt sheets.
+A run without step 14b leaves both alone, which is truthful. The set of funds is `H.isDebtMutualFund` (the page's single gate; see
+OPERATING_MANUAL "Return-basis notes"). Until the method has its decision number (D124, with the owner's November pack), `--apply` refuses a page in a repository.
+
+| Run | 14b? | `--prev-site` | `--prev-monitor` (twice) | `--range-monitor` |
+|---|---|---|---|---|
+| Run 1, the MF cycle | always | the backup from before the bake | last month's file, then the one before | only after a skip with the same heading |
+| Run 2, the Reckoner | only if it changed a debt fund | the same as run 1 | the same two | the same as run 1 |
+| After a skipped month, headings one month apart | always | as run 1 | last month's file (the one that was baked), then the one before | no: refused |
+| No usable monitor (a check stops) | no; ask the desk for another export first, then the owner | | | |
+
+- **Keep the Regular monitors of the last two months** in their month folders. A replaced export goes to `_superseded/`.
+- **One month's answer about fund houses that did not update** is the part `oneMonth` of `tools/data/debt_ytm_map.json` (November 2026: Canara Robeco from
+  the Direct monitor, given with `--direct-monitor`, Shriram left out; D121). It counts only for the YTM date it names; set it back to `null` in the next refresh.
+- **High risk:** any stop, any override, any edit of the settings file, and the first real run in November 2026.
+- **December 2026:** check H stops for the five funds whose target month is December 2026, unless the owner has decided on them before.
+- The update log records the sha256 of every input and of the workbook the owner said yes to; the table of the `--apply` run must equal it.
+- **To the desk, every month:** "In the first three working days of every month, please export the Regular and Direct MF Monitors 'as on' the last day of the month just ended, check that the date above the AUM column on the debt sheets is the end of the month before that (for the 31 December file it must read 30 November), and send us that export without replacing it with a later one."
 
 Periodic inputs (P1–P5) follow the "Periodic" section of `tools/README.md` and always need the
 owner's confirmation of what changed. A Bond List run names its desk (`--desk Invictus` or
