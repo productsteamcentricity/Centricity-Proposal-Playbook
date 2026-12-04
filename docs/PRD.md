@@ -862,7 +862,7 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 7. **Overlap Matrix**: N×N, or a "fewer than 2" note.
 
 Other files:
-- `Centricity_Master_Data.xlsx`: the full MASTER, 31 columns (3-Dec-2026, TASK-091B: `si_abs` after `si`, TRUE where the since-inception figure is absolute).
+- `Centricity_Master_Data.xlsx`: the full MASTER, 32 columns (3-Dec-2026, TASK-091B: `si_abs` after `si`, TRUE where the since-inception figure is absolute; 4-Dec-2026, TASK-095: last column `ret_note`, filled only where the returns are before fees or not confirmed as after fees).
 - `Centricity_Allocation.xlsx`: see §7.6.
 - `Centricity_Overlap_Matrix.png`: navy `#233140`, gold bar `#B98C5A`.
 

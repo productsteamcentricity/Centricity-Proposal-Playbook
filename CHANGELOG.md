@@ -25,6 +25,44 @@ Dates are commit dates in IST.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
 
+## 2026-12-04 - Release record of PR #94 (the small fixes, TASK-095) (docs only)
+
+### Changed
+- Registers: TASK-095 DONE (PR #94, `fa9bcd6`, push run 47365219703 success, site S25: index.html 04122187, Centricity_SIF_Refresh.js 4519653b; the other five files unchanged; live 7 of 7); EX-03 finished; the claim released; INTEGRATION_AND_REGRESSION_LOG rows #93 and #94; DECISION_LOG; project-control README numbers; `docs/PROJECT_STATE.md`, the CLAUDE.md headline.
+- Checks of #94: `npm test` 16 of 16 files; `verify_page` counts unchanged; independent browser, Excel and PowerPoint check 6 of 6; Gate B GO (minor findings only).
+- Documents made true after Gate B: Master Data has 32 columns (PRD, INTERFACE_CONTRACTS), `parseSif` refuses Direct plans, the new `H` keys `apmiNote`, `APMI_SOURCED`, `roundPct`, 104 `H` keys (ARCHITECTURE_AND_DEPENDENCY_MAP), the page names APMI (DECISIONS).
+
+### Added
+- `docs/KNOWN_ISSUES.md`: C140 (the publish race), C141 (a two-digit year in the SIF file name), C142 (the Direct test reads footnotes), C143 (one third and a typed 33.34); all P3.
+- `docs/MONTHLY_UPDATE_PROCESS.md`: one sentence on re-running a failed publish job.
+
+### Notes
+- The publish job failed in the push runs of PR #91 and PR #93 (no "github-pages" artifact found, although the upload had just succeeded); no `site/` file was in either. Re-run attempt 2 of the run of #93 succeeded. Cause INFERRED: a timing race at GitHub.
+
+## 2026-12-04 - Small fixes: minimums, a label, an exact minimum, the SIF upload, APMI as the source (TASK-095, `fix/small-fixes-dec`)
+
+### Changed
+- The category texts of Equity PMS, Debt PMS, AIF CAT III and AIF CAT II say "from Rs 50 lakh" or "from Rs 1 crore" and that some strategies or funds need more (C117, the minimums).
+
+### Added
+- Master Data download: a last column `ret_note` with the label of the returns that are before fees or not confirmed as after fees: Neo Yield Enhancer, Sundaram F.I.R.S.T. and Inquant (C118, the download).
+- The note "Source: APMI (www.apmiindia.org) for the returns of ..." under the PMS performance table on screen, in Excel and in the deck, with the names held (C120, D122). The list `H.APMI_SOURCED` is kept in step 15b.
+- `tools/test/small_fixes.test.js` (41 checks).
+
+### Fixed
+- "+ Add" and the % field no longer round a fund at exactly its minimum to just below it, which blocked the downloads (C116).
+- SIF upload: a file of Direct plans is refused, every sheet is checked before anything is written, and a file without a matching scheme no longer changes the SIF date (C127, C128).
+
+### Notes
+- No data block changes. C115, the Hybrid SIF text (C117) and the 1Y pills and own 1Y figures (C118) are ready and wait for the owner; the exact words are in `docs/KNOWN_ISSUES.md`.
+
+## 2026-12-04 - Release record of PR #92 (November 2026); claim of the small fixes, TASK-095 (docs only)
+
+### Changed
+- Registers: TASK-094 released (PR #92, `e1fcec7`, site S24, live 7 of 7); the share returns as their own row (branch `data/2026-11-shares`, waiting for the owner; TASK-085 IN PROGRESS); the claim of TASK-095 (EX-03, branch `fix/small-fixes-dec`, Material); CHAT_REGISTRY (EX-03 active, OPS-06 reserve), INTEGRATION_AND_REGRESSION_LOG rows #91 and #92, DECISION_LOG, project-control README numbers.
+- `docs/PROJECT_STATE.md`, the November update log and the CLAUDE.md headline (shortened to today's dates and counts; older releases point to PROJECT_STATE).
+- Recorded: the push run of PR #91 failed in its publish job (the next push published).
+
 ## 2026-12-04 - Nov-2026 data: mutual funds, ETFs and SIFs as on 30-Nov-2026 (TASK-094, `data/2026-11`)
 
 ### Changed

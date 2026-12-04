@@ -144,15 +144,16 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 
 ## Headline state (update after every refresh; full detail in `docs/PROJECT_STATE.md`)
 
-MF performance and SIF as on **31-Oct-2026** (the October MF bake, 19-Nov-2026: Regular monitor NAV 2-Nov, D99;
-Direct NAV 30-Oct; the young-fund rule applied, C20 and C43 fixed; 5 hand-added funds, D106); risk matrix
-30-Sep-2026; MF analytics (look-through) **31-Oct-2026**
-(October analytics run, 18-Nov-2026, with the 8 D96 renames applied); Centricity Select, AIF and PMS
-performance **31-Oct-2026** (the "November 2026" Reckoner run, 20-Nov-2026, D108; PMS from the deck and APMI, Neo
-Yield Enhancer 31-Jul (its own one-pager figures since PR #86); `DATA_DATES.pms` "31st October 2026"; later-run risks KNOWN_ISSUES C57); PMS/AIF
-look-through 31-Jul-2026; fund managers = the 2-Nov
-Monitor's first-named manager only (the Sep bake replaced the 31-Aug roster). `verify_page`: MASTER 7,721 ·
-Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 / benchmarks 4 · PMS_PERF_ALIAS 29 (1 null) · RISK_MATRIX 1,088 ·
-EQUITY_ANALYTICS 1,231 · 0 duplicates · 0 script errors. Next due: the Nov-2026 MF cycle. Open from October: KNOWN_ISSUES C61 to C66. D113 (23-Nov): 23 October MF launches added as stubs (figures from the Nov bake), 7 Reckoner instruments and Titanium added, peer bands on 101 funds (C60 closed). D116 and D117 (26-Nov): debt MF ranges from category YTM (the owner's October file; monthly from November, TASK-091A), 9 matured target-maturity funds removed (C61 closed). D118 (live 28-Nov, PR #78): logos placed at their own aspect, "Indicative Return Range" labels, the note "Indicative returns are post-expense and pre-tax." and the debt YTM note dated by `DATA_DATES.debtYtm`. D119 (live 3-Dec, PR #81): the genuine OneDigital logo, every logo in black on white surfaces and white on dark ones, the Invictus preset removed. D121 and TASK-093 group A (live 3-Dec, PR #83): lock-ins, exit loads and liquidity words from printed sources, dated records in the fund performance tables (`track`), index rows from the monthly block (C41), exit load from "Remark" (C98), one new offshore fund. Group B (live 3-Dec, PR #86, `d40724f`): debt PMS/AIF and international ranges, six GIFT City funds, own printed returns of Neo Yield Enhancer, Sundaram F.I.R.S.T., Inquant and Northern Arc in proposals and totals, tags and notes, SIF liquidity, minimums, Select cards. TASK-091B (live 4-Dec, PR #89, `abdfd72`, site S23): an absolute since-inception return under one year carries "#" and stays out of the weighted figure; a SIF over one year shows a yearly rate (D123). TASK-091A (live 4-Dec, PR #90, `30a9cbe`, no `site/` change): the monthly debt range tool, step 14b (settings pending D124). Next: the November MF cycle (TASK-094, OPS-05).
+MF and ETF performance, benchmarks and SIF as on **30-Nov-2026** (the November MF cycle, TASK-094, PR #92, live
+4-Dec-2026; D124, D125; the small fixes, TASK-095, PR #94, live 4-Dec-2026, site content S25); listed shares **30-Sep-2026** (the 30-Nov returns wait for the owner on the
+branch `data/2026-11-shares`); MF look-through **31-Oct-2026**; PMS, AIF and Centricity Select **31-Oct-2026**
+(`DATA_DATES.pms` "31st October 2026"; PMS/AIF look-through 31-Jul-2026); debt fund ranges from the category YTM of
+**31-Oct-2026** by the D124 method (monthly step 14b); risk matrix **30-Sep-2026**; fund managers = the 2-Nov Monitor's
+first-named manager only. `verify_page`: MASTER 7,741 · Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 /
+benchmarks 4 · PMS_PERF_ALIAS 29 (1 null) · RISK_MATRIX 1,088 · EQUITY_ANALYTICS 1,222 · 0 duplicates · 0 script errors;
+`npm test` 16 files. Next: nothing more without the owner; then the December MF cycle. Open with the owner: the share
+returns, C115, the rest of C117 and C118, two old Quantum gold records, Zerodha CASE BSE Top 10 Banks ETF, the November analytics. Older releases (the
+October bake, D113 to D123, TASK-091A and TASK-091B, TASK-093) and the open issues: `docs/PROJECT_STATE.md`,
+`CHANGELOG.md` and `docs/KNOWN_ISSUES.md`.
 The Portfolio Matrix is to be fed from the MF dashboard from the October cycle (D86; the data-pack reading is INFERRED); the
 build is TASK-022, and until it is merged the page keeps '30 Sep 2026' (KNOWN_ISSUES B8, C46).

@@ -80,7 +80,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   one key, rows disagreeing on inception, missing or text inception, an inception after the NAV date with and without a return,
   the Direct launch date stored only beside a figure of a young plan that differs); and the exit-2 cases of the required `--nav-date` and
   `--nav-date-direct` in `bake_month.js` and of the required `--nav-date` in `rebuild_directperf.js` (dry runs that stop before any workbook).
-- `absolute_si.test.js` (132 checks, added 3-Dec-2026 with TASK-091B, D116 and D123; about 1 to 2 minutes). The since-inception figure from
+- `absolute_si.test.js` (133 checks, added 3-Dec-2026 with TASK-091B, D116 and D123; about 1 to 2 minutes). The since-inception figure from
   the monitor to the client: the formulas (365 days, the exact one-year day, three time zones), the basis, NAV date and plausibility gates of the
   bake, the recorded answers (`tools/data/si_checks.json`), DIRECT_PERF with its own launch dates; `parseSif` and `merge_sif_monitor.js` with
   real small workbooks (a Regular file, a Direct file, no date, a corrected launch date, a blank cell, a "CAGR" heading, a second run with the
@@ -141,6 +141,9 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   the slides that hold one; no text on the page says that no return is published, and the star note fits on one line; ELSS exit loads; the parser's three
   headings; the index rows equal `PMS_PERFORMANCE.benchmarks` in all seven periods; GIFT City records agree in `NEW_GIFT` and MASTER.
   After a rename or a Reckoner run a failure here usually means: correct the hand-kept entry it names, with the owner.
+- `small_fixes.test.js` (41 checks, added 4-Dec-2026 with TASK-095). A stand-in for React that keeps state drives the real "+ Add" and the real % field at the minimum (C116). Also: the minimums in
+  the category texts against `H.minInvestment` (C117), the column `ret_note` (C118), the APMI note on screen, in Excel and in the deck (C120), and the SIF upload with made-up workbooks (C127, C128).
+  On the site of PR #92 (`e1fcec7`) 27 of the 41 fail. A failure after a Reckoner run usually means: a name of `H.APMI_SOURCED` was renamed, or the last fund of a category that needs more than the base minimum left.
 - `status_notes.test.js` (87 checks, added 3-Dec-2026 with TASK-093 group B, D121). It loads the page and its siblings in a vm with a small stand-in for React, so the real picker, switch list, Section 4,
   Live Output and Select card are rendered, and it drives the real Excel, deck and upload code. It checks the tags, words and notes by fund (`H.fundTags`, `H.rangeWords`, `H.returnBasisNote`,
   `H.statusNote`), the minimums (`H.MIN_BY_NAME`, the SIF rule by fund house), the lock-in texts, and that every stored copy of a range agrees (C108 names the two known exceptions). Every hand-kept list
