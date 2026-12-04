@@ -14,6 +14,8 @@
 //   node tools/merge_direct_equity_returns.js "<returns-workbook.xlsx>" --apply   # writes index.html
 //   ... [--html <path to index.html>]   defaults to site/index.html (the dashboard)
 //   ... [--allow-coverage-drop]         let --apply through a failed tenor-coverage gate (owner's call)
+//   ... [--blank-missing]               a stock without any return in the file gets a dash, not its old figures
+//                                       (D125; for the workbook of fetch_stock_returns.js). The gate counts them too.
 //
 // The dry run prints the join statistics and the regression gates; always read it before
 // passing --apply. A failed gate exits 1 (dry run or --apply), and --apply then writes nothing.
@@ -34,17 +36,18 @@ const MAX_TENOR_DROP = 0.05;   // tenor-coverage gate: refuse when more than 5% 
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error('Usage: node tools/merge_direct_equity_returns.js "<returns-workbook.xlsx>" [--apply] [--html <index.html>] [--allow-coverage-drop]');
+  console.error('Usage: node tools/merge_direct_equity_returns.js "<returns-workbook.xlsx>" [--apply] [--html <index.html>] [--blank-missing] [--allow-coverage-drop]');
   console.error('  The returns workbook is "Listed Direct equity_<date>.xlsx" — the ~8,400-row one,');
   console.error('  NOT the sector/mcap file of a similar name in the Analytics folder.');
   process.exit(2);
 }
 const argv = process.argv.slice(2);
-let APPLY = false, SRC = null, HTML = null, ALLOW_DROP = false;
+let APPLY = false, SRC = null, HTML = null, ALLOW_DROP = false, BLANK = false;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--apply') { APPLY = true; continue; }
   if (a === '--allow-coverage-drop') { ALLOW_DROP = true; continue; }
+  if (a === '--blank-missing') { BLANK = true; continue; }
   if (a === '--html') { HTML = argv[++i] || usage('--html needs a path'); continue; }
   if (a.startsWith('--')) usage(`unknown flag: ${a}`);
   if (SRC !== null) usage(`unexpected argument: ${a}`);
@@ -150,7 +153,7 @@ const master = mB.value;
 console.log(`\nMASTER line ${html.slice(0, mB.s).split('\n').length}: ${master.length} records`);
 
 // --- 3. join ---
-let viaIsin = 0, viaName = 0, unmatched = 0, de = 0;
+let viaIsin = 0, viaName = 0, unmatched = 0, de = 0, blanked = 0;
 const misses = [];
 const covBefore = {}, covAfter = {}, covLost = {};
 for (const [field] of COLMAP) { covBefore[field] = 0; covAfter[field] = 0; covLost[field] = 0; }
@@ -164,7 +167,12 @@ for (const rec of master) {
     const nn = normName(rec.name);
     if (byName.has(nn)) { hit = byName.get(nn); viaName++; }
   }
-  if (!hit) { unmatched++; if (misses.length < 12) misses.push(rec.name); continue; }
+  if (!hit) {
+    unmatched++; if (misses.length < 12) misses.push(rec.name);
+    if (!BLANK) continue;
+    if (COLMAP.some(([field]) => rec[field] != null)) blanked++;
+    hit = {};
+  }
   for (const [field] of COLMAP) {
     if (rec[field] != null) covBefore[field]++;
     if (hit[field] != null) covAfter[field]++;
@@ -177,6 +185,7 @@ console.log(`Direct Equity records: ${de}`);
 console.log(`  matched by ISIN : ${viaIsin}`);
 console.log(`  matched by name : ${viaName}`);
 console.log(`  unmatched       : ${unmatched}`);
+if (BLANK) console.log(`  blanked         : ${blanked} unmatched stocks lose their old returns (--blank-missing)`);
 if (misses.length) console.log(`  sample unmatched: ${misses.join(' | ')}`);
 
 // --- 4. regression gates ---
@@ -201,7 +210,7 @@ const covRows = COLMAP.map(([field]) => {
 const covVerdict = !drops.length ? 'PASS'
   : ALLOW_DROP ? `OVERRIDDEN by --allow-coverage-drop — ${drops.join(', ')}`
   : `*** FAIL — ${drops.join(', ')} (re-request the file, or --allow-coverage-drop if the owner accepts it)`;
-console.log(`GATE tenor coverage among matched stocks (max ${MAX_TENOR_DROP * 100}% losing a tenor): ${covVerdict}`);
+console.log(`GATE tenor coverage among ${BLANK ? 'all' : 'matched'} stocks (max ${MAX_TENOR_DROP * 100}% losing a tenor): ${covVerdict}`);
 console.log('    tenor  before   after    change   lost');
 covRows.forEach(l => console.log(l));
 if (drops.length && !ALLOW_DROP) fail = true;

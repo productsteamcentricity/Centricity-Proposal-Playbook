@@ -248,6 +248,11 @@ exceptions are noted under their files:
 
 ### 7. Listed Direct Equity — returns
 
+- **Since November 2026 (D125) this file is made here:** `tools/fetch_stock_returns.js` calculates the returns from Excel's
+  `STOCKHISTORY` and writes a workbook with `Company Name`, `CD_ISIN No`, `Ret_<ddMonyyyy>_3M` … `_5Y_CAGR`, `Ticker` and
+  `Found by`. Its own inputs are the two public lists of the NSE website (`EQUITY_L.csv`, `SME_EQUITY_L.csv`: symbol, name,
+  ISIN). Prices are adjusted for splits and bonuses, not for dividends or demergers. The vendor file below still works.
+
 - **Names seen:** `Listed Direct Equity Returns_31st July 2026`, `Listed Direct Equity_31st Aug 2026`
   and `Listed Direct Equity_30th Sep 2026`. The stem is the same as #6. Tell them apart by content
   (3M…5Y returns columns and `CD_ISIN No`, about 8,400–8,650 rows) and by folder.

@@ -18,6 +18,13 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - Listed shares as on 30-Nov-2026 (`data/2026-11-shares`, waits for the owner, D125)
+
+- Share returns calculated from Excel's price history with the owner's method; a share without a price shows a dash; `DATA_DATES.stocks` 30th November 2026.
+- New: `tools/fetch_stock_returns.js` with `fetch_stock_returns.ps1`, `tools/test/stock_returns.test.js`; `--blank-missing` in `merge_direct_equity_returns.js`. C136, C137.
+
+Record: `docs/update-log/2026-12-04_share-returns.md`.
+
 ## 2026-12-04 - Nov-2026 data: mutual funds, ETFs and SIFs as on 30-Nov-2026 (TASK-094, `data/2026-11`)
 
 ### Changed
