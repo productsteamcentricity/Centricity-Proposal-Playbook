@@ -161,6 +161,32 @@ added.forEach(r => M.push(r));
     const faint = new Uint8ClampedArray(w * h * 4); faint[3] = 10;
     check('logoAlphaBox: below the threshold is margin', box(faint, w, h, 16) === null);
   }
+  // each table carries the date of its own data (C30, C104)
+  const keep = sandbox.window.DATA_DATES, D = { performance: 'A', pms: 'B', stocks: 'C' }; sandbox.window.DATA_DATES = D;
+  const of = sandbox.window.perfDateOf, all = sandbox.window.perfDatesText;
+  check('mutual funds and Other: the performance date', of('Equity MF') === 'A' && of('Debt Mutual Funds') === 'A' && of('Other') === 'A');
+  check('PMS and AIF: their own date, with and without an asset class', of('PMS') === 'B' && of('AIF') === 'B' && of('PMS - Equity') === 'B');
+  check('listed shares: their own date', of('Listed Direct Equity') === 'C');
+  check('the proposal names the dates that differ', all() === 'A (PMS and AIF: B; listed shares: C)', all());
+  D.pms = 'A'; check('only the shares differ', all() === 'A (listed shares: C)', all());
+  D.stocks = 'A'; check('one date for all: no bracket', all() === 'A', all());
+  delete D.stocks; check('a missing date is a dash, never another date', of('Listed Direct Equity') === '\u2014' && all() === 'A', all());
+  // no figure of an older date in "Other" without its date: unlisted shares and debt PMS (TASK-094, Gate B)
+  const ix = s => W.pmsBenchmarkPerfFor(s).map(r => r.name), UN = M.find(f => f.sub_category === 'Unlisted Direct Equity'), DP = M.find(f => f.product_class === 'PMS' && f.asset_class === 'Debt');
+  Object.assign(D, { performance: 'A', pms: 'B', stocks: 'C' });
+  check('unlisted share: every index row carries its date', ix(UN.sub_category).length === 4 && ix(UN.sub_category).every(n => n.endsWith(' - TRI (as on B)')), ix(UN.sub_category).join(' | '));
+  check('Equity PMS and AIF index rows: plain names', ix('Equity PMS').length === 4 && ix('Equity PMS').concat(ix('AIF CAT III - Listed Equity')).every(n => / - TRI$/.test(n)));
+  check('screen: a debt PMS stands in the PMS table', W.bucketOf(DP) === 'PMS' && W.bucketOf(UN) === 'Other', W.bucketOf(DP));
+  let wb = null; const wf = XLSX.writeFile; XLSX.writeFile = b => { wb = b; };
+  try { EX.exportXlsx([{ fund: UN, pct: 50 }, { fund: DP, pct: 50 }], 100, M); } finally { XLSX.writeFile = wf; }
+  const col = n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }).map(r => String(r[0]));
+  check('Excel: the debt PMS is in the sheet PMS with its date', col('PMS').some(x => x.startsWith(DP.name)) && col('PMS').includes('Performance as on B') && !col('Other').some(x => x.startsWith(DP.name)));
+  check('Excel: the index rows of the unlisted share carry their date', col('Other').filter(x => x.endsWith(' - TRI (as on B)')).length === 4 && !col('Other').some(x => / - TRI$/.test(x)));
+  await EX.exportPpt([{ fund: UN, pct: 50 }, { fund: DP, pct: 50 }], 100, 'Cr');
+  const deck = JSON.stringify(Pptx.last.slides.flatMap(s => s.items.filter(i => i.type === 'table').map(i => i.r)));
+  check('deck: the index rows of the unlisted share carry their date', deck.split('NIFTY 50 - TRI (as on B)').length === 2 && !deck.includes('"NIFTY 50 - TRI"'));
+  D.pms = 'A'; check('one date: no date in the names', ix(UN.sub_category).every(n => / - TRI$/.test(n)));
+  sandbox.window.DATA_DATES = keep; check('the page has a date for the shares', /^\d+(st|nd|rd|th) \w+ 20\d\d$/.test(keep.stocks || ''), keep.stocks);
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('  FAIL ' + (e && e.stack || e)); process.exit(1); });
