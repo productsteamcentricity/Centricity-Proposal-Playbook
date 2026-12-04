@@ -189,6 +189,8 @@
         var matched = 0, updatedFields = 0, missed = [], added = [];
         var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
         var fileDate = null;   // an as-on date found inside the workbook
+        // Two passes: every sheet is checked first, then the rows are written. A refused file leaves the page as it was (C127).
+        var plans = [];
         wb.SheetNames.forEach(function (sn) {
           var sheet = wb.Sheets[sn]; if (!sheet || !sheet['!ref']) return;
           var range = XLSX.utils.decode_range(sheet['!ref']);
@@ -221,6 +223,15 @@
               return;
             }
           });
+          // The page holds the Regular plans. "(G)-Direct Plan" or "-Dir(G)" in a scheme name means the wrong file (C128).
+          for (var dr = HR + 1; dr <= range.e.r; dr++) {
+            var dn = String(cv(sheet, dr, nameCol) == null ? '' : cv(sheet, dr, nameCol)).trim();
+            if (dn.length <= 120 && /\bdir(ect)?\b/i.test(dn)) throw new Error('This file holds Direct plans ("' + dn + '"). The page needs the SIF Monitor of the Regular plans; nothing was changed.');
+          }
+          plans.push({ sheet: sheet, range: range, HR: HR, nameCol: nameCol, colMap: colMap, metaMap: metaMap });
+        });
+        plans.forEach(function (p) {
+          var sheet = p.sheet, range = p.range, HR = p.HR, nameCol = p.nameCol, colMap = p.colMap, metaMap = p.metaMap;
           for (var r = HR + 1; r <= range.e.r; r++) {
             var nm = cv(sheet, r, nameCol);
             if (nm == null || String(nm).trim() === '') continue;
@@ -272,6 +283,8 @@
           }
         });
 
+        if (matched === 0) return { ok: false, error: 'No SIF schemes matched the file. Ensure it has a "Scheme Name" column and return columns (1M/3M/6M/SI). Unmatched sample: ' + missed.slice(0, 4).join(' | ') };
+
         // As-on precedence, same as the MF Monitor: the picker (explicit intent) beats the file
         // name, which beats whatever the workbook says about itself.
         var d = parseDateLite(opts.asOn);
@@ -290,7 +303,6 @@
         var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
         if (asOnStr && window.DATA_DATES) window.DATA_DATES.sif = asOnStr;
 
-        if (matched === 0) return { ok: false, error: 'No SIF schemes matched the file. Ensure it has a "Scheme Name" column and return columns (1M/3M/6M/SI). Unmatched sample: ' + missed.slice(0, 4).join(' | ') };
         return { ok: true, freshSi: freshSi.map(function (x) { return { name: x[0].name, abs: x[1] }; }), message: 'SIF Monitor loaded \u2014 ' + matched + ' scheme(s), ' + updatedFields + ' value(s)'
           + (added.length ? (' (+' + added.length + ' new: ' + added.slice(0, 3).join(', ') + ')') : '')
           + (asOnStr ? ' \u00b7 as on ' + asOnStr : '')
