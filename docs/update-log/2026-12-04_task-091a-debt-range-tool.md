@@ -4,6 +4,8 @@
 **No file of `site/` changes, so nothing changes for a client.** **Decisions:** D117, D121 point 6; D124 (the method and its 17 settings) is pending.
 **Risk:** High (a tool that will write client-facing ranges). Contract v5, delta note v5.1.
 
+**Released:** PR #90, merge `30a9cbe`, 4-Dec-2026; push run 47302562360 success; live 7 of 7; site stays S23. **Gate B:** GO WITH CONDITIONS; the conditions apply to the November `--apply` only. The owner approved it in advance on 3-Dec-2026 ("Young-fund step + tool").
+
 ## What was added
 - `tools/debt_ytm_bands.js`: step 14b of the monthly order. It sets the indicative range of every debt mutual fund from the month's category average YTM,
   and the date of the footnote. Checks A to S stop the run. It always leaves a workbook for the owner.

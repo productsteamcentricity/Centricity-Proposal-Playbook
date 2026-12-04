@@ -4,6 +4,8 @@
 Page code, the SIF parser and the monthly tools; **no data block changes**. **Decisions:** D116 point 4 (the owner), D123. **Request:** REQ-097.
 **Risk:** High. Contract v2.1 with addendum v3; pre-check GO WITH CONDITIONS (15).
 
+**Released:** PR #89, merge `abdfd72`, 4-Dec-2026; push run 47283613116 success; live 7 of 7; site S23 (index.html 1499840d..., SIF sibling da2775c2...). **Gate B:** one review, GO. The owner approved it on 3-Dec-2026 without a sample and was told on 4-Dec-2026 that 36 figures get "#" (30 SIF, 4 PMS/AIF, 2 labelled records).
+
 ## What a client sees from the merge on
 
 | Where | Change |

@@ -18,6 +18,16 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-04 - Release record of PR #89 and PR #90; claim of the November 2026 MF cycle (docs only)
+
+### Changed
+- Registers: TASK-091B (PR #89, `abdfd72`, site S23) and TASK-091A (PR #90, `30a9cbe`) released; TASK-091 VERIFIED COMPLETE; the claim of the November 2026 MF cycle (TASK-094, OPS-05, `data/2026-11`, High risk this once); CHAT_REGISTRY, INTEGRATION_AND_REGRESSION_LOG rows #88 to #90, DECISION_LOG, project-control README numbers.
+- `docs/KNOWN_ISSUES.md`: C127 to C130 added.
+- `FILE_OWNERSHIP_AND_CHANGE_CONTROL.md` section 7: a change of `si_checks.json` or `debt_ytm_map.json`, or an override flag of `debt_ytm_bands.js`, makes a refresh High risk.
+- `MONTHLY_UPDATE_PROCESS.md` and the `monthly-update` skill, step 14b: the `--direct-monitor` flag, and that it runs after the launches and the last bake.
+- `OPERATING_SYSTEM.md`: a fallback wake-up for work while the owner is away. PROJECT_STATE, the CLAUDE.md headline and both update logs say "merged".
+
+
 ## 2026-12-04 - The monthly debt range tool (TASK-091A, D117, D121 point 6; `data/2026-12-task091a-debt-ranges`)
 
 No file of `site/` changes.

@@ -138,3 +138,4 @@ scan finds no secret, and no client name in the git part. The owner is told whic
 - Only when the owner writes or a worker reports: usage checks, history checkpoints, succession.
 - Not possible from a chat: changing its own model, seeing the cost of one worker, opening a chat for the owner without a click. Archiving can
   be refused by the app.
+- For work while the owner is away the Moderator sets a fallback wake-up; on 3-Dec-2026 a finished worker did not wake the Moderator while the computer was in standby.
