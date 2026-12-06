@@ -21,7 +21,8 @@ branch (data/<YYYY-MM> | feat/… | fix/… | docs/… | chore/…)
 pull request ──► "verify" job: six files present + verify_page parity gate (also runs on push to main / manual run)
    │ green
    ▼
-merge to main ──► "verify" again ──► "publish": upload-pages-artifact (site/) ──► deploy-pages
+merge to main ──► "verify" again ──► "publish": upload-pages-artifact (site/) ──► wait 10 s ──► deploy-pages
+                                                 (on failure: wait 30 s ──► deploy-pages once more, C140)
    ▼
 confirm: SHA-256 of the 7 published files on the live URL == site/
 ```

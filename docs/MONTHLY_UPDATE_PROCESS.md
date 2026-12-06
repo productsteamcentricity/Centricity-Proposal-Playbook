@@ -326,7 +326,8 @@ The decks are native shapes, so they must be rendered (script in `tools/README.m
    DEC-OPEN-22). Otherwise stop and ask.
 6. Watch the Pages run:
    `gh run watch "$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status`.
-   If the job `publish` fails with "No artifacts named github-pages were found" (KNOWN_ISSUES C140), run
+   The job `publish` retries `deploy-pages` once by itself when it fails (KNOWN_ISSUES C140, D126). If it
+   still fails with "No artifacts named github-pages were found", run
    `gh run rerun <run-id> --failed` and watch again; then download the seven published files from the live URL and compare SHA-256 with `site/`
    (`docs/DEPLOYMENT.md`). Only then report "published", and note the PR, merge commit and live check
    in the PR and in the next run's log.
