@@ -29,18 +29,39 @@ ok('15 days old does not', Object.values(F.returnsFor(px([200, 160, 100, 250, 50
 const a5 = px([200, 160, 100, 250, 50, 25, 100]); a5['2021-11-30'][1] -= 60; a5['2023-11-30'][1] -= 60;
 ok('60 days old counts for 5Y only', F.returnsFor(a5, '2026-11-30')['5Y_CAGR'] !== null && F.returnsFor(a5, '2026-11-30')['3Y_CAGR'] === null);
 a5['2021-11-30'][1]--; ok('61 days old does not', F.returnsFor(a5, '2026-11-30')['5Y_CAGR'] === null);
-// a split that the price series missed: prices 500 before 1-Jan-2023, 100 after, flat otherwise
-const two2 = [...new Set([...F.datesFor('2026-11-30'), ...F.datesFor('2026-09-30')])], J = F.serial('2023-01-01');
-const sp = (k = 5) => Object.fromEntries(two2.map(d => [d, [F.serial(d) < J ? 100 * k : 100, F.serial(d)]])), v0 = k => ({ ret: {}, close: Object.fromEntries(F.TENORS.map(([x]) => [x, 100])), past: Object.fromEntries(F.TENORS.map(([x]) => [x, x === '5Y_CAGR' ? k : 100])) });
-let z0 = F.finalReturns(sp(), '2026-11-30', J, v0(100), '2026-09-30');
-ok('the missed split is corrected with the proof file', near(z0.ret['5Y_CAGR'], 0) && z0.ret['3Y_CAGR'] === 0 && z0.notes.length === 1 && /corrected/.test(z0.notes[0].what), z0);
-z0 = F.finalReturns(sp(), '2026-11-30', J, null, null); ok('without a proof file it is not shown', z0.ret['5Y_CAGR'] === null && z0.ret['3Y_CAGR'] === 0);
-z0 = F.finalReturns(sp(), '2026-11-30', J, v0(500), '2026-09-30'); ok('a jump that the proof file has too is a real one', near(z0.ret['5Y_CAGR'], (Math.pow(0.2, 0.2) - 1) * 100) && !z0.notes.length, z0);
-z0 = F.finalReturns(sp(30), '2026-11-30', J, v0(100), '2026-09-30'); ok('a gap above 20 times is not shown', z0.ret['5Y_CAGR'] === null);
-z0 = F.finalReturns(sp(1 / 11), '2026-11-30', 0, v0(100), '2026-09-30'); ok('a bonus counted twice is corrected', near(z0.ret['5Y_CAGR'], 0) && /twice/.test(z0.notes[0].what), z0);
-z0 = F.finalReturns(sp(0.52), '2026-11-30', 0, v0(100), '2026-09-30'); ok('a demerger that Excel adjusted for stays', near(z0.ret['5Y_CAGR'], (Math.pow(1 / 0.52, 0.2) - 1) * 100) && /kept/.test(z0.notes[0].what), z0);
-const mv = sp(); mv['2021-11-30'][0] = 100; z0 = F.finalReturns(mv, '2026-11-30', J, v0(100), '2026-09-30'); ok('a split between the two past dates is not guessed', z0.ret['5Y_CAGR'] === null, z0);
-z0 = F.finalReturns(sp(1), '2026-11-30', F.serial('2026-10-15'), v0(100), '2026-09-30'); ok('a jump after the proof date: nothing that reaches over it is shown', F.TENORS.every(([x]) => z0.ret[x] === null), z0);
+// actions that the price series missed or counts twice (finalReturns). A case: Excel's price level by day, the factor of the proof
+// file's past price by day (Excel's past price / the file's), and the one-day breaks of the series [day, day before, close before, close].
+const two2 = [...new Set([...F.datesFor('2026-11-30'), ...F.datesFor('2026-09-30')])], sd = s => F.serial(s);
+const fin = (lvl, fOf, brk, proof = true) => {
+  const p = Object.fromEntries(two2.map(d => [d, [lvl(sd(d)), sd(d)]])), c = lvl(sd('2026-09-30'));
+  const v = { ret: {}, close: Object.fromEntries(F.TENORS.map(([x]) => [x, c])), past: Object.fromEntries(F.TENORS.map(([x, m]) => { const s = sd(F.monthsBack('2026-09-30', m)); return [x, lvl(s) / fOf(s)]; })) };
+  return F.finalReturns(p, '2026-11-30', brk, proof ? v : null, proof ? '2026-09-30' : null);
+};
+const cagr = (a, b, y) => (Math.pow(a / b, 1 / y) - 1) * 100, J = sd('2023-01-01'), one = () => 1, why = (z, x) => (z.notes.find(n => n.tenor === x) || {}).what || '';
+let z0 = fin(d => (d < J ? 500 : 100), d => (d < J ? 5 : 1), [[J, J - 1, 500, 100]]);
+ok('a split after our past date that the series missed: corrected by the factor', near(z0.ret['5Y_CAGR'], 0) && z0.ret['3Y_CAGR'] === 0 && z0.notes.length === 1 && /corrected/.test(z0.notes[0].what), z0);
+z0 = fin(d => (d < J ? 500 : 100), one, [[J, J - 1, 500, 100]], false); ok('a break without a proof file: not shown', z0.ret['5Y_CAGR'] === null && z0.ret['3Y_CAGR'] === 0, z0);
+z0 = fin(d => (d < J ? 500 : 100), one, [[J, J - 1, 500, 100]]); ok('a break that the proof file has too: not shown, never taken as a real move', z0.ret['5Y_CAGR'] === null && /same jump/.test(why(z0, '5Y_CAGR')), z0);
+z0 = fin(d => (d < J ? 3000 : 100), d => (d < J ? 30 : 1), [[J, J - 1, 3000, 100]]); ok('a factor above 20 times: not shown', z0.ret['5Y_CAGR'] === null);
+z0 = fin(one, d => (d < J ? 1 / 11 : 1), []); ok('a bonus that the series counts twice without a break cannot be: Excel is right', near(z0.ret['5Y_CAGR'], 0) && /no break/.test(why(z0, '5Y_CAGR')), z0);
+z0 = fin(d => (d < J ? 100 / 11 : 100), d => (d < J ? 1 / 11 : 1), [[J, J - 1, 100 / 11, 100]]); ok('a bonus that the series counts twice, with its break: corrected', near(z0.ret['5Y_CAGR'], 0) && /twice/.test(why(z0, '5Y_CAGR')), z0);
+z0 = fin(one, d => (d < J ? 0.52 : 1), []); ok('a demerger that Excel adjusted for stays', near(z0.ret['5Y_CAGR'], 0) && /kept/.test(why(z0, '5Y_CAGR')), z0);
+// the real patterns of the review of 4-Dec-2026
+const A = sd('2021-10-22');
+z0 = fin(d => (d < J ? 50 : 100), d => (d < J ? 20 : 1), []); ok('consolidation, no break (Keto Motors): the file misses it, Excel stays', near(z0.ret['5Y_CAGR'], cagr(100, 50, 5)) && near(z0.ret['3Y_CAGR'], 0), z0);
+z0 = fin(d => (d < A ? 272.5 : 100), d => (d < A ? 10 : 1), [[A, A - 56, 272.5, 100]]); ok('consolidation before our past date (3i Infotech): Excel stays', near(z0.ret['5Y_CAGR'], 0), z0);
+const U = sd('2025-10-10'); z0 = fin(one, d => (d < U ? 1 / 3 : 1), []); ok('an action after the past date of the proof file, before ours (Ujaas Energy 1Y): Excel stays', near(z0.ret['1Y'], 0), z0);
+const N2 = sd('2025-03-21'); z0 = fin(d => (d < N2 ? 40 : 100), d => (d < N2 ? 0.4 : 1), [[N2, N2 - 1, 40, 100]]); ok('a split counted twice (Navkar Urbanstructure): corrected, never kept as a demerger', near(z0.ret['2Y_CAGR'], 0) && near(z0.ret['5Y_CAGR'], 0) && /twice/.test(why(z0, '2Y_CAGR')), z0);
+z0 = fin(d => (d < N2 ? 100 / 5.64 : 100), d => (d < N2 ? 1 / 125 : 1), [[N2, N2 - 1, 100 / 5.64, 100]]); ok('a recorded break is never ignored (Kesoram)', z0.ret['2Y_CAGR'] === null && z0.ret['5Y_CAGR'] === null, z0);
+z0 = fin(one, d => (d < J ? 1.208 : 1), []); ok('a small factor and no break (PNB Housing): who is right is not known, a dash', z0.ret['5Y_CAGR'] === null && /no break/.test(why(z0, '5Y_CAGR')), z0);
+z0 = fin(one, () => 0.859, []); ok('Excel lower by a factor that no bonus has (a dividend): Excel stays', F.TENORS.every(([x]) => near(z0.ret[x], 0)), z0);
+z0 = fin(one, d => (d < J ? 0.8 : 1), []); ok('Excel lower by a bonus factor, no break: a dash', z0.ret['5Y_CAGR'] === null, z0);
+const W1 = sd('2021-11-08'), W2 = sd('2022-07-21'); z0 = fin(d => (d < W1 ? 100 / 0.623 / 0.604 : d < W2 ? 100 / 0.604 : 100), d => (d < W1 ? 2.754 : 1), [[W1, W1 - 1, 160.5, 100], [W2, W2 - 1, 165.6, 100]]);
+ok('only a part of the factor lies in our period (Swiss Military 5Y): a dash', z0.ret['5Y_CAGR'] === null, z0);
+z0 = fin(one, () => 1, [[sd('2026-10-15'), sd('2026-10-14'), 100, 30]]); ok('a jump after the proof date: nothing that reaches over it is shown', F.TENORS.every(([x]) => z0.ret[x] === null), z0);
+z0 = fin(one, () => 1, [[sd('2026-11-23'), sd('2026-11-20'), 100, 78.6]]); ok('a fall of 21% in one day after the proof date is a market move (APL Apollo): shown', near(z0.ret['1Y'], 0), z0);
+z0 = fin(one, () => 1, [[sd('2026-10-16'), sd('2026-08-24'), 100, 154.7]]); ok('a break after a halt of 53 days after the proof date: not shown', z0.ret['1Y'] === null, z0);
+z0 = F.finalReturns(Object.fromEntries(two2.map(d => [d, [100, sd(d)]])), '2026-11-30', undefined, null, null); ok('breaks not known: nothing is shown', F.TENORS.every(([x]) => z0.ret[x] === null), z0);
 const old = px([200, 160, 100, 250, 50, 25, 100]); old['2026-11-30'][1] -= 20;
 ok('a stopped share has no return at all', Object.values(F.returnsFor(old, '2026-11-30')).every(v => v === null));
 ok('no prices', Object.values(F.returnsFor(undefined, '2026-11-30')).every(v => v === null));
@@ -96,9 +117,10 @@ try {
   page();
   fs.writeFileSync(at('nse.csv'), 'SYMBOL,NAME OF COMPANY,ISIN NUMBER\n' + names.map((nm, i) => `S${i},${nm},IN${i}`).join('\n') + '\n');
   fs.mkdirSync(at('w')); const ds = F.datesFor('2026-11-30').slice().sort();   // oldest first, as the tool asks
-  const line = (i, v) => `XNSE:S${i},OK,0,` + ds.map((d, j) => `${v[j]},${F.serial(d)}`).join(',');
+  const line = (i, v) => `XNSE:S${i},OK,` + ds.map((d, j) => `${v[j]},${F.serial(d)}`).join(',');
   const px0 = [100, 100, 100, 160, 160, 160, 200];   // 5Y, 3Y, 2Y, 1Y, 6M, 3M, as-on
-  fs.writeFileSync(at('w/prices_2026-11-30.csv'), 'key,status,jump,' + ds.map((d, i) => `p${i + 1},d${i + 1}`).join(',') + '\n' + names.slice(0, 29).map((nm, i) => line(i, px0)).join('\n') + '\nXNSE:S29,ERR-2146826273,,,,,,,,,,,,,,,\n');
+  fs.writeFileSync(at('w/prices_2026-11-30.csv'), 'key,status,' + ds.map((d, i) => `p${i + 1},d${i + 1}`).join(',') + '\n' + names.slice(0, 29).map((nm, i) => line(i, px0)).join('\n') + '\nXNSE:S29,ERR-2146826273,,,,,,,,,,,,,,\n');
+  fs.writeFileSync(at('w/breaks_2026-11-30.csv'), 'key,status,breaks\n' + names.slice(0, 29).map((nm, i) => `XNSE:S${i},OK,""`).join('\n') + '\n');
   const args = ['--as-on', '2026-11-30', '--nse-list', at('nse.csv'), '--work', at('w'), '--out', at('ret.xlsx'), '--html', at('index.html'), '--no-fetch'];
   let z = run('fetch_stock_returns.js', args);
   ok('the command runs', z.status === 0, z.stderr.slice(0, 300)); ok('it prints what the page would lose', /1Y +30 +29 +1 \(3\.3%\)/.test(z.stdout), z.stdout.slice(-900));

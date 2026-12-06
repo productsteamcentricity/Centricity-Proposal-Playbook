@@ -3,12 +3,13 @@
 //
 // Method (the owner's stock calculator): the closing price on the date, or of the last trading day before it, at
 // most 14 days earlier (5Y: 60 days, as in the vendor files before). 3M, 6M, 1Y = P/Pn - 1; 2Y, 3Y, 5Y = (P/Pn)^(1/n) - 1. Past dates are month-ends when the
-// date is one. Excel's prices are adjusted for splits, bonuses and demergers, but the series misses some splits. So:
-// - a price that jumps in one day (below 0.6 or above 1.7 times the close before; the exchanges allow 20%) is an action the
-//   series missed. A return that reaches back over it is not shown, unless the --proof file has its own past price:
-// - where the file's past price is lower by 1.15 to 20 times, the past price is divided by that factor (corrections.csv);
-// - where the file's past price is higher by a whole number (2, 3, 11 times), Excel counts a split or bonus twice: corrected too;
-// - where it is higher by another factor, Excel has adjusted for a demerger: Excel's figure stays (corrections.csv).
+// date is one. Excel's prices are adjusted for splits, bonuses and demergers, but the series misses some and counts some twice.
+// Such an action leaves a one-day break in the prices (the exchanges allow 20% a day). So, with the past prices of the --proof file:
+// - the file differs by a factor, and a break of that size lies after our past date: the past price is corrected by the factor;
+// - the break lies before our past date, or there is none although the factor is large: Excel's figure stays (the file misses a
+//   demerger, a consolidation or a bonus);
+// - everything else is a dash: a break that nothing explains, a factor without a break that may be either, a factor above 20.
+// corrections.csv lists every such return with its reason.
 //
 // Usage (Windows with Microsoft 365 Excel, online; about 30 minutes for all shares, stop and rerun at will):
 //   node tools/fetch_stock_returns.js --as-on 2026-11-30 --nse-list <EQUITY_L.csv> --work <folder> --out <returns.xlsx>
@@ -19,7 +20,7 @@
 //   [--html <index.html>]             defaults to site/index.html (read only)
 //   [--no-fetch]                      only calculate from what is already in --work
 //
-// --work keeps tickers.csv, names_*.csv, bse_names.csv and prices_*.csv: a second run asks only for what is missing. Keep --work and
+// --work keeps tickers.csv, names_*.csv, bse_names.csv, prices_*.csv and breaks_*.csv: a second run asks only for what is missing. Keep --work and
 // --out local (monthly-updates/), never in site/.
 // BSE prices are used where the BSE knows the share (as in the vendor files before), else NSE prices.
 // Which share is which: 1. the NSE list, by ISIN; 2. Excel's Stocks data type, by the company name. A name Excel
@@ -31,7 +32,9 @@ const XLSX = require('xlsx');
 const B = require('./lib/blocklib.js');
 
 const MAX_AGE = 14, MAX_AGE_5Y = 60;       // days between the date asked and the price used
-const FACTOR = [1.15, 20], STEP = [0.6, 1.7];
+const FACTOR = [1.15, 20];                 // a smaller difference is the market, a larger one is never used
+const BIG = [0.6, 1.7], DAY = 1.3;         // a one-day move that is no trading; how far one day of trading (20%) and small actions can move a break
+const SURE = 1.6;                          // an action of this size always leaves a break when it is missed or counted twice
 const TENORS = [['3M', 3, 1], ['6M', 6, 1], ['1Y', 12, 1], ['2Y_CAGR', 24, 2], ['3Y_CAGR', 36, 3], ['5Y_CAGR', 60, 5]];
 const EXCH = { 'Bombay Stock Exchange': 'XBOM', 'National Stock Exchange of India': 'XNSE' };
 
@@ -55,26 +58,52 @@ function returnsFor(px, iso) {
   for (const [t, months, yrs] of TENORS) { const q = ok(monthsBack(iso, months), months === 60 ? MAX_AGE_5Y : MAX_AGE); out[t] = p && q ? (Math.pow(p / q, 1 / yrs) - 1) * 100 : null; }
   return out;
 }
-// The returns that are shown: returnsFor, checked for an action that the price series missed. v: the share in the proof file.
-function finalReturns(px, iso, jump, v, proofIso) {
-  const ret = returnsFor(px, iso), notes = [];
+// The returns that are shown: returnsFor, checked for an action (split, bonus, consolidation) that the price series missed or counted twice.
+// breaks: [day, day before, close before, close] of every day beyond the daily price limits. v: the share in the proof file.
+// f = the past price of the series, as a multiple of the past price of the proof file (after the actions up to today).
+// The limits allow 20% a day, so a missed or double-counted action shows as a break of about 1/f; a series without a break is adjusted.
+function finalReturns(px, iso, breaks, v, proofIso) {
+  const ret = returnsFor(px, iso), notes = [], ln = Math.log, size = b => ln(b[3] / b[2]), big = b => b[3] / b[2] < BIG[0] || b[3] / b[2] > BIG[1];
+  const c = v && px && px[proofIso], S = {}, f = {};
+  for (const [t, months] of TENORS) { const s = c && px[monthsBack(proofIso, months)]; S[t] = s ? s[1] : null; f[t] = s && v.close[t] > 0 && v.past[t] > 0 ? (s[0] / v.past[t]) / (c[0] / v.close[t]) : null; }
+  const known = Object.values(f).filter(x => x !== null), both = known.some(x => x > 1.1) && known.some(x => x < 1 / 1.1);
   for (const [t, months, yrs] of TENORS) {
     if (ret[t] === null) continue;
-    const q = px[monthsBack(iso, months)], jumped = jump > q[1], raw = ret[t];
-    const c = v && px[proofIso], s = v && px[monthsBack(proofIso, months)], f = c && s && v.close[t] > 0 && v.past[t] > 0 ? (s[0] / v.past[t]) / (c[0] / v.close[t]) : null;
-    const n = f ? Math.round(1 / f) : 0, twice = n >= 2 && n <= FACTOR[1] && Math.abs(1 / f / n - 1) <= 0.002;   // a whole number is a bonus ratio, never a demerger
-    const say = (what, r) => { ret[t] = r; notes.push({ tenor: t, what, factor: f === null ? '' : f.toFixed(3), raw: raw.toFixed(2), shown: r === null ? '' : r.toFixed(2) }); };
-    if (jumped && (!proofIso || jump > serial(proofIso))) say('not shown: the price jumps after the date of the proof file', null);
-    else if (f === null) { if (jumped) say('not shown: the price jumps, nothing to compare', null); }
-    else if (f > FACTOR[1]) say('not shown: the proof file differs by more than ' + FACTOR[1] + ' times', null);
-    else if (f >= FACTOR[0] || twice) {
-      const step = q[0] / s[0];
-      if (step < STEP[0] || step > STEP[1]) say('not shown: the proof file differs, and the price moved too much between the two past dates', null);
-      else say(twice ? 'corrected: a split or bonus that the price series counts twice' : 'corrected: a split that the price series missed', (Math.pow(px[iso][0] / (q[0] / f), 1 / yrs) - 1) * 100);
-    } else if (f <= 1 / FACTOR[0]) say('kept: Excel has adjusted for more than the proof file (demerger)', raw);
+    const q = px[monthsBack(iso, months)], raw = ret[t], k = f[t];
+    const say = (what, r) => { ret[t] = r; notes.push({ tenor: t, what, factor: k === null ? '' : k.toFixed(3), raw: raw.toFixed(2), shown: r === null ? '' : r.toFixed(2) }); };
+    if (!breaks) { say('not shown: the breaks of the price series are not known', null); continue; }
+    const after = breaks.filter(b => b[0] > q[1]);
+    // after the proof date no file can explain a break: a large one, or one after a halt of more than MAX_AGE days, is not shown
+    if (after.some(b => (big(b) || b[0] - b[1] > MAX_AGE) && (!proofIso || b[0] > serial(proofIso)))) { say(proofIso ? 'not shown: the price jumps after the date of the proof file' : 'not shown: the price jumps, nothing to compare', null); continue; }
+    if (k === null) { if (after.some(big)) say('not shown: the price jumps, nothing to compare', null); continue; }
+    const off = Math.abs(ln(k));
+    if (off < ln(FACTOR[0])) {
+      if (after.some(big)) say('not shown: the price jumps, and the proof file has the same jump', null);
+      else if (both && off > ln(1.02)) say('not shown: the proof file differs up and down', null);
+      continue;
+    }
+    if (off > ln(FACTOR[1])) { say('not shown: the proof file differs by more than ' + FACTOR[1] + ' times', null); continue; }
+    // which breaks since the past date of the proof file make up the factor, and do they lie in our period?
+    const since = breaks.filter(b => b[0] > S[t] && b[0] <= serial(proofIso)).sort((a, b) => Math.abs(size(b)) - Math.abs(size(a))).slice(0, 8), found = new Set();
+    for (let m = 1; m < 1 << since.length; m++) {
+      const g = since.filter((b, n) => m >> n & 1), rest = since.filter((b, n) => !(m >> n & 1));
+      if (Math.abs(g.reduce((a, b) => a + size(b), 0) + ln(k)) > ln(DAY) || rest.some(b => big(b) && b[0] > q[1])) continue;
+      if (g.some(b => TENORS.some(([u]) => f[u] !== null && S[u] >= b[0] && Math.abs(ln(f[u] / k)) < ln(1.05)))) continue;   // the factor is there without this break
+      const n = g.filter(b => b[0] > q[1]).length; found.add(n === g.length ? 'in' : n ? 'part' : 'before');
+    }
+    if (found.size === 1 && found.has('in') && both) say('not shown: the proof file differs up and down', null);
+    else if (found.size === 1 && found.has('in')) say(k > 1 ? 'corrected: an action that the price series missed' : 'corrected: an action that the price series counts twice', (Math.pow(px[iso][0] / (q[0] / k), 1 / yrs) - 1) * 100);
+    else if (found.size === 1 && found.has('before')) { if (after.some(big)) say('not shown: the price jumps and the factor is older', null); else say('kept: the action lies before our past date', raw); }
+    else if (found.size) say('not shown: the proof file differs, and only a part of it lies in our period', null);
+    else if (after.some(big)) say('not shown: the price jumps, but not as the proof file differs', null);
+    else if (off >= ln(SURE)) say('kept: the price series has no break, so the proof file misses an action (demerger, consolidation, bonus)', raw);
+    else if (k > 1 || both || plainRatio(k)) say('not shown: the proof file differs, and no break shows who is right', null);
+    else say('kept: Excel has adjusted for more than the proof file (demerger or large dividend)', raw);
   }
   return { ret, notes };
 }
+// 0.8 = 4/5, 0.75 = 3/4, ...: the factor of a bonus or split, not of a demerger or a dividend
+const plainRatio = k => [2, 3, 4, 5, 6].some(d => Math.abs(k * d - Math.round(k * d)) <= 0.001 * d);
 function parseCsv(text) {
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
@@ -220,8 +249,8 @@ const dates = [...new Set([...datesFor(o.asOn), ...(o.proof ? datesFor(o.proofAs
 const pxFile = W(`prices_${o.asOn}${o.proof ? '_' + o.proofAsOn : ''}.csv`);
 const tickers = [...new Set(T.flatMap(t => [t.ticker, t.alt]).filter(Boolean))];
 stop(excel('prices', tickers.map(t => ({ key: t, ticker: t })), ['key', 'ticker'], pxFile, dates));
-const px = new Map(), jump = new Map();
-for (const r of readCsv(pxFile)) if (r.status === 'OK') jump.set(r.key, +r.jump) && px.set(r.key, Object.fromEntries(dates.map((d, i) => [d, r['p' + (i + 1)] && r['d' + (i + 1)] ? [+r['p' + (i + 1)], +r['d' + (i + 1)]] : null])));
+const px = new Map(), breaks = new Map();
+for (const r of readCsv(pxFile)) if (r.status === 'OK') px.set(r.key, Object.fromEntries(dates.map((d, i) => [d, r['p' + (i + 1)] && r['d' + (i + 1)] ? [+r['p' + (i + 1)], +r['d' + (i + 1)]] : null])));
 
 // 3. the proof file: its returns, by ISIN and then by name
 let proof = null;
@@ -241,6 +270,10 @@ if (o.proof) {
   proof = new Map(); for (const s of shares) { const v = vi.get(clean(s.isin)) || vn.get(normName(s.name)); if (v) proof.set(s.name, v); }
 }
 settle(T, px, proof, o.proofAsOn, o.asOn);
+// the one-day breaks of the series that are used
+const brFile = W(`breaks_${o.asOn}${o.proof ? '_' + o.proofAsOn : ''}.csv`);
+stop(excel('breaks', [...new Set(T.filter(t => t.use && px.has(t.ticker)).map(t => t.ticker))].map(t => ({ key: t, ticker: t })), ['key', 'ticker'], brFile, dates));
+for (const r of readCsv(brFile)) if (r.status === 'OK') breaks.set(r.key, r.breaks ? r.breaks.split(';').map(x => x.split('|').map(Number)) : []);
 fs.writeFileSync(W('tickers.csv'), toCsv(['key', 'isin', 'ticker', 'how', 'excelName', 'use', 'note', 'same', 'other'], T));
 const unclear = T.filter(t => !t.use); fs.writeFileSync(W('unclear.csv'), toCsv(['key', 'isin', 'ticker', 'how', 'excelName', 'note'], unclear));
 const count = (a, f) => { const c = {}; a.forEach(x => { const k = f(x); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).map(([k, v]) => `${k} ${v}`).join(' | '); };
@@ -263,7 +296,7 @@ const tag = new Date(o.asOn + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '
 const F = { '3M': 'r3m', '6M': 'r6m', '1Y': 'r1y', '2Y_CAGR': 'r2y', '3Y_CAGR': 'r3y', '5Y_CAGR': 'r5y' }, by = new Map(shares.map(s => [s.name, s])), had = {}, now = {}, lost = {};
 const fixes = [], sheet = [['Company Name', 'CD_ISIN No', ...TENORS.map(([t]) => `Ret_${tag}_${t}`), 'Ticker', 'Found by']];
 for (const x of T) {
-  const z = x.use && px.has(x.ticker) ? finalReturns(px.get(x.ticker), o.asOn, jump.get(x.ticker), proof && proof.get(x.key), o.proofAsOn) : { ret: {}, notes: [] }, r = z.ret, s = by.get(x.key);
+  const z = x.use && px.has(x.ticker) ? finalReturns(px.get(x.ticker), o.asOn, breaks.get(x.ticker), proof && proof.get(x.key), o.proofAsOn) : { ret: {}, notes: [] }, r = z.ret, s = by.get(x.key);
   for (const c of z.notes) fixes.push({ name: x.key, ticker: x.ticker, ...c });
   for (const [t] of TENORS) { const a = s[F[t]] != null, b = r[t] != null; had[t] = (had[t] || 0) + a; now[t] = (now[t] || 0) + b; lost[t] = (lost[t] || 0) + (a && !b); }
   sheet.push([x.key, x.isin, ...TENORS.map(([t]) => (r[t] == null ? null : r[t])), x.use ? x.ticker : '', x.use ? x.how : x.note]);

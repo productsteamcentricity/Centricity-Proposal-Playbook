@@ -88,8 +88,9 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   (still a number) and in the deck (per table); a `track` record with a since-inception figure always has `si_abs`; the debt-fund exclusions by
   earlier names (C97). 52 one-line breaks were tried on a copy; all 52 are caught. No figure of a month is pinned, and it also passes on a trial of the
   November bake.
-- `stock_returns.test.js` (58 checks, added 4-Dec-2026 with TASK-094). Made-up companies and prices; Excel is never started (`--no-fetch`). The share returns:
-  dates and month-ends, how old a price may be, which share is which (ISIN, name, BSE or NSE), missed splits, double bonuses and demergers against a proof
+- `stock_returns.test.js` (70 checks, added 4-Dec-2026 with TASK-094; the rule of corrections since 6-Dec-2026). Made-up companies and prices; Excel is never started (`--no-fetch`). The share returns:
+  dates and month-ends, how old a price may be, which share is which (ISIN, name, BSE or NSE), missed and double-counted actions only with a matching break, the
+  patterns of the review of 4-Dec-2026 (a consolidation before the past date, an action after it, a split counted twice, an unexplained break), demergers against a proof
   file, the whole command on files, `--blank-missing` and its 5% gate, and that no local file can land in the repository.
 - `debt_ytm_bands.test.js` (104 checks, added 4-Dec-2026 with TASK-091A; about 25 seconds). Made-up funds, fund houses and monitors on the code of the
   real page: the rounding, every setting, each check A to S stopping and passing, the one-month answer (check N), the overrides, every refusal by its own

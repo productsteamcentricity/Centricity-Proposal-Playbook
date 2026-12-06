@@ -20,7 +20,8 @@ Dates are commit dates in IST.
 
 ## 2026-12-04 - Listed shares as on 30-Nov-2026 (`data/2026-11-shares`, waits for the owner, D125)
 
-- Share returns calculated from Excel's price history with the owner's method; a share without a price shows a dash; `DATA_DATES.stocks` 30th November 2026.
+- Share returns calculated from Excel's price history with the owner's method; a share without a price shows a dash.
+- 6-Dec-2026, after the financial review of 4-Dec-2026: a return is corrected only where a one-day break in the price series matches the vendor file; every doubtful return is a dash. The rebuilt returns fail the 5% coverage gate of `merge_direct_equity_returns.js` (3Y 5.4%, 5Y 5.7%), so `site/` on this branch keeps the live figures of 30-Sep-2026 until the owner decides; the workbook stays local.
 - New: `tools/fetch_stock_returns.js` with `fetch_stock_returns.ps1`, `tools/test/stock_returns.test.js`; `--blank-missing` in `merge_direct_equity_returns.js`. C138, C139.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
