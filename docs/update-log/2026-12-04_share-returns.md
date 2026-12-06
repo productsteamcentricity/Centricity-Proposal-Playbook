@@ -2,9 +2,9 @@
 
 **Run:** 4-Dec-2026, branch `data/2026-11-shares`; corrected 6-Dec-2026 after the financial review of 4-Dec-2026 ("FIX FIRST"). Operator: Claude Code, chat OPS-05, Moderator MOD-04.
 **Approved by the owner on 6-Dec-2026 (D126):** dashes allowed, 94.9% by share accepted, the 3Y and 5Y coverage drop accepted, dividends as Excel's price history gives them.
-**Built 6-Dec-2026** on `origin/main` `d3aa835`: the workbook rebuilt with the final tool code (`--no-fetch` on the prices of 4-Dec; `2abaab47...`, equal to the one of 6-Dec), then `merge_direct_equity_returns.js --blank-missing --allow-coverage-drop --apply` and `DATA_DATES.stocks` = 30th November 2026. `index.html` `da14593a...`; the five siblings and `robots.txt` unchanged. Backup: `backups/2026-12-06_shares/` in the main checkout.
-**What changed against `main`:** 26,291 figures of 4,831 shares (1,235 gain a figure, 1,145 become a dash, 23,911 new values), all in Direct Equity `r3m` to `r5y`, and the date. Nothing else.
-**The two-name companies stay unchanged** (Hind Rectifiers and Hirect, HEG Ltd. and HEG Advanced Materials, JB Chemicals & Pharmaceuticals): the owner sees the three choices first.
+**Built 6-Dec-2026** on `origin/main` `d3aa835`: the workbook rebuilt with the final tool code (`--no-fetch` on the prices of 4-Dec; `2abaab47...`, equal to the one of 6-Dec), then `merge_direct_equity_returns.js --blank-missing --allow-coverage-drop --apply` and `DATA_DATES.stocks` = 30th November 2026. `index.html` `c427c472...`; the five siblings and `robots.txt` unchanged. Backup: `backups/2026-12-06_shares/` in the main checkout.
+**What changed against `main`:** 26,261 figures of 4,826 shares (1,235 gain a figure, 1,121 become a dash, 23,905 new values), all in Direct Equity `r3m` to `r5y`, and the date. Nothing else.
+**The two-name companies stay unchanged** (Hind Rectifiers and Hirect, HEG Ltd. and HEG Advanced Materials, JB Chemicals & Pharmaceuticals): the owner sees the three choices first. The merge had changed them (the tool gives a shared price line to no share, then `--blank-missing`); Gate B found it, and the five records were set back to their values on `main` with a blocklib script (`9430a96` to the next commit). They keep their figures of 30-Sep-2026 under the new date until the owner decides.
 
 ## Method (D89)
 Prices: Excel's `STOCKHISTORY`, daily closes; BSE where the BSE knows the share, else NSE. Method of the owner's calculator: the price on the day, or of the last trading day before it.
@@ -27,14 +27,14 @@ Checked by hand: Sar Auto fell from 8,578 to 1,591 in two months by daily 5% lim
 
 4,615 shares have a September return; 4,534 are compared. The second line leaves out the corrections, because those take the file's own factor; 303 returns become a dash.
 
-## Coverage as on 30-Nov-2026 (returns on the page / in the workbook / lost)
-3M 4,605 / 4,607 / 174; 6M 4,562 / 4,549 / 189; 1Y 4,388 / 4,446 / 181; 2Y 4,115 / 4,122 / 192; 3Y 3,859 / 3,869 / 207 (5.4%); 5Y 3,542 / 3,568 / 202 (5.7%).
-Large shares that would lose figures: JB Chemicals & Pharmaceuticals, Gujarat Energy and HEG Advanced Materials all; RRP Semiconductor four, IDream Film three; PNB Housing, Diamond Power and Swan Defence only 5Y.
+## Coverage as on 30-Nov-2026 (figures on `main` that the page loses)
+3M 170 of 4,605; 6M 185 of 4,562; 1Y 177 of 4,388; 2Y 188 of 4,115; 3Y 203 of 3,859 (5.3%); 5Y 198 of 3,542 (5.6%). (The workbook alone: 3Y 207, 5Y 202; the difference is the five two-name records, kept.)
+Large shares that lose figures: Gujarat Energy all; RRP Semiconductor four, IDream Film three; PNB Housing, Diamond Power and Swan Defence only 5Y.
 
 ## Open points for the owner
 - Answered on 6-Dec-2026 (D126): the coverage drop is allowed; dividends stay as Excel gives them.
 - Large dividends (answered: as Excel gives them): Excel adjusts for some of them. 73 returns of 35 shares, where Excel's past price is lower than the file's without a break, differ by more than 5 points from the pure price return (Federal-Mogul 3M -20.4% as Excel gives it, -31.4% price only; Indo Borax 1Y 75.7% and 64.8%). The data cannot tell a dividend from a small demerger. Price only, or as Excel gives it?
-- Two names for one company, no record changed (waits for the owner; the choices are prepared): Hind Rectifiers and Hirect (one ISIN, both get a dash); HEG Ltd. and HEG Advanced Materials (one price line; HEG Ltd. gets the figures, the other a dash); JB Chemicals & Pharmaceuticals ("Amalgamated" in the September file; a dash).
+- **Open: the two-name choices wait for the owner** (OPS-05_two_names.md in the shared notes of MOD-04): Hind Rectifiers and Hirect (one ISIN); HEG Ltd. and HEG Advanced Materials (one ISIN, the current exchange name is HEG Advanced Materials); JB Chemicals & Pharmaceuticals (amalgamated into Torrent Pharmaceuticals, which is on the page). No record changed: the five keep their figures of 30-Sep-2026.
 - Already wrong on the live page today: the long periods of Keto Motors (2Y 707.5%, rebuilt 39.3%), Sical Logistics (5Y 49.6%, rebuilt -16.6%) and Sumeet Industries (2Y 290.4%, 3Y 173.1%, 5Y 55.1%; rebuilt: dashes).
 
 ## Checks
