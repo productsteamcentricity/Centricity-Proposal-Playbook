@@ -145,15 +145,14 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 ## Headline state (update after every refresh; full detail in `docs/PROJECT_STATE.md`)
 
 MF and ETF performance, benchmarks and SIF as on **30-Nov-2026** (the November MF cycle, TASK-094, PR #92, live
-4-Dec-2026; D124, D125; the small fixes, TASK-095, PR #94, live 4-Dec-2026, site content S25); listed shares **30-Sep-2026** (the 30-Nov returns wait for the owner on the
-branch `data/2026-11-shares`); MF look-through **31-Oct-2026**; PMS, AIF and Centricity Select **31-Oct-2026**
+4-Dec-2026; D124, D125; the small fixes, TASK-095, PR #94, live 4-Dec-2026); listed shares **30-Nov-2026** (TASK-085, PR #98, live 6-Dec-2026, D126; five two-name
+records show a dash); PR #97 (publish retry) and #99 (Quantum gold, Zerodha ETF) live 6-Dec-2026, site content S27; MF look-through **31-Oct-2026**; PMS, AIF and Centricity Select **31-Oct-2026**
 (`DATA_DATES.pms` "31st October 2026"; PMS/AIF look-through 31-Jul-2026); debt fund ranges from the category YTM of
 **31-Oct-2026** by the D124 method (monthly step 14b); risk matrix **30-Sep-2026**; fund managers = the 2-Nov Monitor's
-first-named manager only. `verify_page`: MASTER 7,741 · Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 /
+first-named manager only. `verify_page`: MASTER 7,740 · Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 /
 benchmarks 4 · PMS_PERF_ALIAS 29 (1 null) · RISK_MATRIX 1,088 · EQUITY_ANALYTICS 1,222 · 0 duplicates · 0 script errors;
-`npm test` 16 files. Next (owner decisions of 6-Dec-2026, D126): the share returns as on 30-Nov (TASK-085), then the two Quantum gold
-removals and the Zerodha ETF (TASK-096); the publish retry (TASK-097) in parallel; then the December MF cycle. Open with the owner: C115,
-the rest of C117 and C118, the November analytics. Older releases (the
+`npm test` 17 files. Next: the December MF cycle. Open with the owner: the two-name share choices (C144), the
+TASK-095 wordings left out (Hybrid SIF sentence, 1Y pills, C115), the November analytics. Older releases (the
 October bake, D113 to D123, TASK-091A and TASK-091B, TASK-093) and the open issues: `docs/PROJECT_STATE.md`,
 `CHANGELOG.md` and `docs/KNOWN_ISSUES.md`.
 The Portfolio Matrix is to be fed from the MF dashboard from the October cycle (D86; the data-pack reading is INFERRED); the
