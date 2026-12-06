@@ -18,10 +18,11 @@ Dates are commit dates in IST.
 
 ---
 
-## 2026-12-04 - Listed shares as on 30-Nov-2026 (`data/2026-11-shares`, waits for the owner, D125)
+## 2026-12-06 - Data: listed shares as on 30-Nov-2026 (TASK-085, D125, D126)
 
-- Share returns calculated from Excel's price history with the owner's method; a share without a price shows a dash.
-- 6-Dec-2026, after the financial review of 4-Dec-2026: a return is corrected only where a one-day break in the price series matches the vendor file; every doubtful return is a dash. The rebuilt returns fail the 5% coverage gate of `merge_direct_equity_returns.js` (3Y 5.4%, 5Y 5.7%), so `site/` on this branch keeps the live figures of 30-Sep-2026 until the owner decides; the workbook stays local.
+- The returns of the listed shares (3M to 5Y) as on 30-Nov-2026, calculated from Excel's price history with the owner's method; a share without a price, or with a doubtful figure, shows a dash. `DATA_DATES.stocks` 30th November 2026. 26,291 figures of 4,831 shares change; 3Y and 5Y lose 5.4% and 5.7% (`--allow-coverage-drop`, D126).
+- Unchanged and waiting for the owner: the records of three companies with two names (Hind Rectifiers / Hirect, HEG Ltd. / HEG Advanced Materials, JB Chemicals & Pharmaceuticals).
+- 6-Dec-2026, after the financial review of 4-Dec-2026: a return is corrected only where a one-day break in the price series matches the vendor file; every doubtful return is a dash. The workbook stays local.
 - New: `tools/fetch_stock_returns.js` with `fetch_stock_returns.ps1`, `tools/test/stock_returns.test.js`; `--blank-missing` in `merge_direct_equity_returns.js`. C138, C139.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
