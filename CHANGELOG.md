@@ -18,6 +18,23 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-06 - Release record of PR #97, #98 and #99 (TASK-097, TASK-085, TASK-096) (docs only)
+
+### Changed
+- Registers: TASK-097 DONE (PR #97, `b50fcae`, push run 47676992900 success), TASK-085 DONE except the two-name choices (PR #98, `9f1eb3e`, push run 47678413281 success), TASK-096 DONE (PR #99, `247f16f`, push run 47680583996 success); the three claims released; INTEGRATION_AND_REGRESSION_LOG rows #95 to #99; DECISION_LOG; CHAT_REGISTRY (OPS-05 and OPS-06 hold nothing); project-control README numbers; `docs/PROJECT_STATE.md`, the CLAUDE.md headline.
+- Site content S26 after #98 (index.html 63175a40) and S27 after #99 (index.html 4e5170b3, Centricity_IRR_Offshore.js d2db086d; SIF 4519653b, June e6ba23e6, PMS_AIF_Terms 4ba0a0ba, ExtraSlides fc355f0a, robots d6add17b unchanged). PR #97 changed no `site/` file (site stayed S25). Live 7 of 7 equal `site/` after each merge. `verify_page`: MASTER 7,740, Select 184/184, 0 duplicates, 0 script errors; `npm test` 17 files.
+- Gate B: #97 GO (High risk, workflow); #98 first STOP (five two-name records changed), fixed, then GO; #99 GO WITH CONDITIONS (the claim named only index.html and was extended to the IRR sibling on MOD-04's word before the merge; stale headline documents, fixed here).
+- PR #96 (`d3aa835`) was the record of D126 and the claims.
+
+### Fixed
+- C140 (the publish race): in the push run of #97 the new wait ran, the deploy succeeded at the first try and the retry was skipped. The manual re-run stays as the fallback.
+
+### Added
+- `docs/KNOWN_ISSUES.md` C144 (P3): the five two-name share records show a dash until the owner chooses the names.
+
+### Notes
+- Shares as on 30-Nov-2026 (#98): 26,291 figures of 4,831 shares change (1,235 gain a figure, 1,151 become a dash, 23,905 new values); losses 3Y 208 of 3,859 (5.4%), 5Y 203 of 3,542 (5.7%); the 30-Sep proof 94.9% by share (D126 accepts it). The financial review found the figures equal the workbook (27,857 of 27,858; Mrugesh Trading 1Y is over the gate and shows a dash). Five records (HEG Ltd., HEG Advanced Materials, Hind Rectifiers, Hirect, JB Chemicals & Pharmaceuticals) show a dash until the owner chooses (Moderator decision: their 30-Sep figures would sit under the 30-Nov date, and "HEG Limited" now names another, newly listed company).
+
 ## 2026-12-06 - Data: two old Quantum gold records out, Zerodha CASE BSE Top 10 Banks ETF in (TASK-096, D126)
 
 ### Removed
