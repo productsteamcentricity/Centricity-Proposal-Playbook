@@ -26,6 +26,15 @@ Dates are commit dates in IST.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
 
+## 2026-12-06 - Docs: the owner's decisions of 6-Dec-2026 (D126); claims of TASK-085, TASK-096, TASK-097 (docs only)
+
+### Added
+- `docs/DECISIONS.md`, `docs/project-control/DECISION_LOG.md`: D126 (publish the share returns as on 30-Nov with dashes allowed, widening D125 for this release; remove two old Quantum gold records; add Zerodha CASE BSE Top 10 Banks ETF; wait and retry in the publish step).
+- `TASK_REGISTER`: TASK-096 and TASK-097 (next free TASK-098); TASK-085 IN PROGRESS. `ACTIVE_CHANGE_REGISTER`: three claim rows (TASK-085, TASK-096, TASK-097), in force on MOD-04's word. `CHAT_REGISTRY`: OPS-05 holds TASK-085 then TASK-096; OPS-06 holds TASK-097.
+
+### Changed
+- `docs/KNOWN_ISSUES.md` C140: fix approved (D126, TASK-097). `docs/PROJECT_STATE.md`, the CLAUDE.md headline, `docs/project-control/README.md` (next free D127, TASK-098). No `site/`, `tools/` or workflow file changed.
+
 ## 2026-12-04 - Release record of PR #94 (the small fixes, TASK-095) (docs only)
 
 ### Changed
