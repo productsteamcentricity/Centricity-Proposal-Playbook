@@ -27,6 +27,14 @@ Dates are commit dates in IST.
 
 Record: `docs/update-log/2026-12-04_share-returns.md`.
 
+## 2026-12-06 - Fix: the publish step waits and retries once (TASK-097, C140, D126)
+
+### Fixed
+- `.github/workflows/pages.yml`, job `publish` only: a 10 s wait after `upload-pages-artifact`; the first `deploy-pages` (`id: deployment`) has `continue-on-error: true`; if it failed, a 30 s wait and one more `deploy-pages` (`id: deployment_retry`, same pin, same inputs). The job takes the retry's result, so two failures still turn it red. The environment URL comes from whichever step deployed. The `verify` job, triggers, permissions, concurrency, environment, pins and the uploaded folder (`site`) are unchanged; no new action.
+
+### Changed
+- `docs/KNOWN_ISSUES.md` C140 (fixed in the workflow; the manual re-run stays as the fallback), `docs/MONTHLY_UPDATE_PROCESS.md` step 6, `docs/DEPLOYMENT.md` flow. No `site/` or `tools/` file changed.
+
 ## 2026-12-06 - Docs: the owner's decisions of 6-Dec-2026 (D126); claims of TASK-085, TASK-096, TASK-097 (docs only)
 
 ### Added
