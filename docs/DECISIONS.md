@@ -159,6 +159,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D123 | 3-Dec-2026 | How D116 point 4 is built: "#" marks an absolute since-inception return; a SIF over one year shows a yearly rate on its NAV date; UTI BSE India Sector Leaders ETF stays blank until the desk answers (Moderator, with the owner's go-ahead to publish when every check passes) | Data | Active |
 | D124 | 4-Dec-2026 | The monthly debt fund ranges: the method of step 14b and its 17 settings are approved, for November 2026 and every month after (owner) | Data | Active |
 | D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund whose name is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
+| D126 | 6-Dec-2026 | The owner's answers of 6-Dec-2026: publish the share returns as on 30-Nov with dashes allowed (widens D125 for this release); remove two old Quantum gold records; add Zerodha CASE BSE Top 10 Banks ETF; wait and retry in the publish step (owner, MOD-04) | Data / Process | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1491,6 +1492,20 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** keeping the old figures; keeping the old expense ratios: not chosen.
 - **Consequences:** PMS, AIF and listed shares keep their own date on screen, in Excel and in the deck (`window.perfDateOf`, `DATA_DATES.stocks`; C30, C104); the index rows of an unlisted share carry the date in their name. The share tool and its returns are on the branch `data/2026-11-shares`, not merged.
 - **Source:** the owner's answers of 4-Dec-2026 in chat, relayed by MOD-04.
+
+#### D126 - The owner's answers of 6-Dec-2026: share returns, two Quantum gold records, a new ETF, the publish step
+`Active` - 6-Dec-2026 (the Moderator's dialog with the owner) - **owner decision**
+- **Context:** D125 left the share returns as on 30-Nov-2026 waiting for the owner. The 30-Sep proof reaches 94.9% of the shares within 1 point (D125 asked for 95%); with the 30-Nov returns the 3Y and 5Y figures lose 5.4% and 5.7% (the step's gate is 5%, `--allow-coverage-drop`). Other open small items: C140 and the November file items.
+- **Decision:**
+  1. Listed shares: publish the returns as on 30-Nov-2026, dashes allowed. This widens D125 for this release: 94.9% instead of 95% in the proof, and `--allow-coverage-drop` for the 3Y and 5Y losses. Dividends: keep the figures as Excel's price history gives them (no price-only correction; 73 figures of 35 shares differ by more than 5 points). Companies with two names (Hind Rectifiers / Hirect; HEG Ltd. / HEG Advanced Materials; JB Chemicals & Pharmaceuticals, "Amalgamated" in the September file): keep the name the exchange uses today with its returns and remove the old duplicate. The owner sees the three choices before anything goes live.
+  2. Remove the MASTER records "Quantum Gold Fund ETF" and "Quantum Gold Saving Fund" (very probably old names of funds already on the page; the worker confirms before removing).
+  3. Add "Zerodha CASE BSE Top 10 Banks ETF" (a new fund in the November MF file).
+  4. Fix the publish step: a short wait and retry in `.github/workflows/pages.yml` for "No artifacts named github-pages were found" (C140).
+  All four go live only after all checks pass.
+- **Rationale:** the owner's answers; a dash is better than a wrong or old figure (rule 6).
+- **Alternatives / supersedes:** a price-only correction for dividends; keeping the old duplicate names: not chosen. Widens D125 point 4 for this release; D125 stays.
+- **Consequences:** TASK-085 goes on (OPS-05), then TASK-096 (points 2 and 3, after TASK-085 is merged: one writer for `site/index.html`); TASK-097 (point 4, OPS-06) runs in parallel. Closes the two old Quantum records and the Zerodha item once merged.
+- **Source:** the owner's answers of 6-Dec-2026, relayed by MOD-04.
 
 ### Analytics & credit
 

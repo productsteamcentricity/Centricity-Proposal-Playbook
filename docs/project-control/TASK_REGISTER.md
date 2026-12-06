@@ -42,7 +42,7 @@ TASK-060, TASK-061 and TASK-074 notes) take effect when the record that adds the
 1. **Search first.** Before adding a task, search this file for the KNOWN_ISSUES ID, REQ ID or key words.
    If the owner repeats a request, update the existing task (add the new date and source to its
    evidence line). Never open a second task for the same work.
-2. **New task = next free number.** Next free on 4-Dec-2026: **TASK-096** (TASK-094, the November 2026 MF cycle, and TASK-095, the small fixes, were created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
+2. **New task = next free number.** Next free on 6-Dec-2026: **TASK-098** (TASK-096 and TASK-097 were created on 6-Dec-2026; TASK-094, the November 2026 MF cycle, and TASK-095, the small fixes, were created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
    renumbered or recycled, even when a task is dropped (mark it SUPERSEDED and say by what).
 3. **Every task records:** title (imperative), workstream (EX, NB, OPS, GOV), status, priority, owner
    chat, depends on, blocked by, acceptance criteria, evidence or next step, related REQ / KNOWN_ISSUES /
@@ -217,7 +217,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-082 | PMS and AIF performance from the Reckoner (D95) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
 | TASK-083 | GIFT City products from the offshore options deck (D90) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
 | TASK-084 | One Bond List from the two desk lists, new file layout (D90) | OPS/NB | PLANNED | P1 | MOD-03 assigns | R |
-| TASK-085 | Direct Equity returns from a public price source (D89) | OPS/NB | IN PROGRESS (4-Dec-2026: built, returns as on 30-Nov calculated, branch `data/2026-11-shares`, no PR; waits for the owner, D125) | P1 | OPS-05 | R |
+| TASK-085 | Direct Equity returns from a public price source (D89) | OPS/NB | IN PROGRESS (6-Dec-2026: owner approved publishing, D126) | P1 | OPS-05 | R |
 | TASK-086 | Look-through code fixes C72 (strict FoF matching, owner pins) and C74 (non-stock rows out of the equity top-20) (D110, D111) | EX | VERIFIED COMPLETE (PR #70, a016fc5, 23-Nov-2026) | P2 | EX-02 | R |
 | TASK-087 | D112 points 2 and 3, D114: the equity "Others (cash, unlisted, foreign, REITs)" label; one expected-figure rule on every proposal surface (Excel export, totals, the screen star) | EX | VERIFIED COMPLETE (PR #74, eb00377, 26-Nov-2026) | P2 | EX-02 | R |
 | TASK-088 | D112 bundle B1: the new funds and peer bands of D113 (Titanium SIF, 22 MF stubs, 7 Reckoner instruments, 101 bands) | OPS | VERIFIED COMPLETE (PR #72, 368fe0a, 24-Nov-2026) | P1 | OPS-02 | R |
@@ -228,6 +228,8 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-093 | Owner requests 1 to 4 of 2-Dec-2026: lock-ins and exit loads against the Reckoner, returns found only on one-pagers (PIPE), debt PMS/AIF ranges, the international funds of the owner's list | OPS/EX | VERIFIED COMPLETE (group A: PR #83, 6c3e3a5; group B: PR #86, d40724f, both 3-Dec-2026; D121; the owner's open points are C113 and C114) | P1 | OPS-02 (A), OPS-03 (B) | R |
 | TASK-094 | The November 2026 MF cycle (`/monthly-update November 2026`), with step 14b and D124 in the settings file; High risk this once | OPS | VERIFIED COMPLETE except the share part (PR #92, `e1fcec7`, 4-Dec-2026; the share returns wait for the owner: TASK-085) | P1 | OPS-05 | R |
 | TASK-095 | The small fixes C116, C117 (the minimum texts), C118 (the Master Data column), C120, C127, C128 (the rest of C117 and C118, and C115, wait for the owner) | EX | DONE (PR #94, `fa9bcd6`, 4-Dec-2026, site S25; the rest of C117 and C118, and C115, wait for the owner) | P2 | EX-03 | R |
+| TASK-096 | Remove the MASTER records "Quantum Gold Fund ETF" and "Quantum Gold Saving Fund" (after the worker confirms they are old names); add "Zerodha CASE BSE Top 10 Banks ETF" (D126 points 2 and 3) | OPS | PLANNED (claimed for OPS-05 on 6-Dec-2026; starts only after TASK-085 is merged, branch `data/2026-12-mf-small`; Material) | P2 | OPS-05 | R |
+| TASK-097 | The publish step: a short wait and retry in `.github/workflows/pages.yml` for "No artifacts named github-pages were found" (C140; D126 point 4) | OPS | PLANNED (claimed for OPS-06 on 6-Dec-2026, branch `fix/publish-retry`; Material) | P3 | OPS-06 | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).
