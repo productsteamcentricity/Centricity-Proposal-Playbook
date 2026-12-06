@@ -1461,8 +1461,8 @@ Status: ANSWERED.
 
 ## 2.1 Load-bearing approved decisions a Moderator must know
 
-`docs/DECISIONS.md` holds D1-D120 (never reused). Statuses there: Open D2, D58; D43 "Active (premise reopened)";
-Superseded D4, D5, D41, D45, D69. Next free: **D121**. The one-line summaries below are pointers; read the entry
+`docs/DECISIONS.md` holds D1-D126 (never reused). Statuses there: Open D2, D58; D43 "Active (premise reopened)";
+Superseded D4, D5, D41, D45, D69. Next free: **D127**. The one-line summaries below are pointers; read the entry
 before acting on it.
 
 | D | Title (short) | Status in DECISIONS.md | Why it matters now |
@@ -1583,3 +1583,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 4-Dec-2026 | PR #89 (TASK-091B, D123) and PR #90 (TASK-091A) merged. D124 (the 17 settings of the debt range tool) is still to be recorded, after the owner has seen them in the November pack. | MOD-04 |
 | 4-Dec-2026 | PR #92 (TASK-094, the November 2026 MF cycle) merged and live; D124 and D125 are recorded (D125: the owner approved publishing without a sample if every check and the final review pass). The share returns as on 30-Nov wait for the owner. TASK-095 (the small fixes) claimed. | MOD-04 |
 | 4-Dec-2026 | PR #94 (TASK-095, the small fixes) merged and live (site S25); the owner approved publishing if all checks pass. No new D-number. Waiting for the owner: the rest of C117 and C118, and C115. | MOD-04 |
+| 6-Dec-2026 | D126 recorded (the owner's answers of 6-Dec-2026: share returns as on 30-Nov published with dashes allowed, widening D125 for this release; two old Quantum gold records removed; Zerodha CASE BSE Top 10 Banks ETF added; wait and retry in the publish step, C140). Each goes live only after all checks pass. Claims of TASK-085, TASK-096 and TASK-097 recorded. | MOD-04 |
