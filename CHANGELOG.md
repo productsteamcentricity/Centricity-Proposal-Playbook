@@ -18,6 +18,17 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-06 - Data: two old Quantum gold records out, Zerodha CASE BSE Top 10 Banks ETF in (TASK-096, D126)
+
+### Removed
+- `window.MASTER`: "Quantum Gold Fund ETF" and "Quantum Gold Saving Fund-Reg(G)", the names of "Quantum Gold ETF" and "Quantum Gold ETF FOF-Reg(G)" until May 2026 (same launch dates and manager; the monitors list only the new names since 30-Jun-2026; the old records showed a dash since D125). Their two keys in `site/Centricity_IRR_Offshore.js` `var IRR` go with them (as for the matured funds of TASK-090; header count 2056 -> 2054). C81 closed.
+
+### Added
+- `window.MASTER`: Zerodha CASE BSE Top 10 Banks ETF (launched 29-Oct-2026), Equity / Index Fund, 11-13% like every bank ETF, manager from the Regular monitor of 30-Nov-2026; 1M and month-to-date 19.39%, since launch 19.39% absolute with "#" (the monitor's yearly rate settled as the bake does). AUM, expense, exit load and market-cap split are not in the monitor and stay empty. C134 closed.
+- MASTER effective 7,741 -> 7,740; 0 duplicates.
+
+Record: `docs/update-log/2026-12-06_task-096-mf-small.md`.
+
 ## 2026-12-06 - Data: listed shares as on 30-Nov-2026 (TASK-085, D125, D126)
 
 - The returns of the listed shares (3M to 5Y) as on 30-Nov-2026, calculated from Excel's price history with the owner's method; a share without a price, or with a doubtful figure, shows a dash. `DATA_DATES.stocks` 30th November 2026. 26,291 figures of 4,831 shares change; 3Y and 5Y lose 5.4% and 5.7% (`--allow-coverage-drop`, D126).
