@@ -42,7 +42,7 @@ TASK-060, TASK-061 and TASK-074 notes) take effect when the record that adds the
 1. **Search first.** Before adding a task, search this file for the KNOWN_ISSUES ID, REQ ID or key words.
    If the owner repeats a request, update the existing task (add the new date and source to its
    evidence line). Never open a second task for the same work.
-2. **New task = next free number.** Next free on 6-Dec-2026: **TASK-098** (TASK-096 and TASK-097 were created on 6-Dec-2026; TASK-094, the November 2026 MF cycle, and TASK-095, the small fixes, were created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
+2. **New task = next free number.** Next free on 7-Dec-2026: **TASK-099** (TASK-098 was created on 7-Dec-2026; TASK-096 and TASK-097 were created on 6-Dec-2026; TASK-094, the November 2026 MF cycle, and TASK-095, the small fixes, were created on 4-Dec-2026; TASK-079 to TASK-085 were created on 17-Nov-2026, TASK-086 to TASK-088 on 23-Nov-2026, TASK-089 to TASK-091 on 26-Nov-2026, TASK-092 and TASK-093 on 2-Dec-2026; no new number on 3-Dec-2026). Numbers are never reused,
    renumbered or recycled, even when a task is dropped (mark it SUPERSEDED and say by what).
 3. **Every task records:** title (imperative), workstream (EX, NB, OPS, GOV), status, priority, owner
    chat, depends on, blocked by, acceptance criteria, evidence or next step, related REQ / KNOWN_ISSUES /
@@ -230,6 +230,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-095 | The small fixes C116, C117 (the minimum texts), C118 (the Master Data column), C120, C127, C128 (the rest of C117 and C118, and C115, wait for the owner) | EX | DONE (PR #94, `fa9bcd6`, 4-Dec-2026, site S25; the rest of C117 and C118, and C115, wait for the owner) | P2 | EX-03 | R |
 | TASK-096 | Remove the MASTER records "Quantum Gold Fund ETF" and "Quantum Gold Saving Fund" (after the worker confirms they are old names); add "Zerodha CASE BSE Top 10 Banks ETF" (D126 points 2 and 3) | OPS | DONE (PR #99, `247f16f`, 6-Dec-2026, site S27) | P2 | OPS-05 | R |
 | TASK-097 | The publish step: a short wait and retry in `.github/workflows/pages.yml` for "No artifacts named github-pages were found" (C140; D126 point 4) | OPS | DONE (PR #97, `b50fcae`, 6-Dec-2026; C140 fixed; no `site/` change) | P3 | OPS-06 | R |
+| TASK-098 | The three two-name share records (D127, the owner's answer of 7-Dec-2026, "Use the three choices"; closes C144) | OPS | DONE (PR #101, `b15b109`, 7-Dec-2026, site S28; C145 and C146 open for the owner) | P3 | OPS-05 | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).

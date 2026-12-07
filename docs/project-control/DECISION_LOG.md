@@ -1462,7 +1462,7 @@ Status: ANSWERED.
 ## 2.1 Load-bearing approved decisions a Moderator must know
 
 `docs/DECISIONS.md` holds D1-D126 (never reused). Statuses there: Open D2, D58; D43 "Active (premise reopened)";
-Superseded D4, D5, D41, D45, D69. Next free: **D127**. The one-line summaries below are pointers; read the entry
+Superseded D4, D5, D41, D45, D69. Next free: **D128**. The one-line summaries below are pointers; read the entry
 before acting on it.
 
 | D | Title (short) | Status in DECISIONS.md | Why it matters now |
@@ -1585,3 +1585,4 @@ None of them may be implemented on the strength of the recommendation alone.
 | 4-Dec-2026 | PR #94 (TASK-095, the small fixes) merged and live (site S25); the owner approved publishing if all checks pass. No new D-number. Waiting for the owner: the rest of C117 and C118, and C115. | MOD-04 |
 | 6-Dec-2026 | D126 recorded (the owner's answers of 6-Dec-2026: share returns as on 30-Nov published with dashes allowed, widening D125 for this release; two old Quantum gold records removed; Zerodha CASE BSE Top 10 Banks ETF added; wait and retry in the publish step, C140). Each goes live only after all checks pass. Claims of TASK-085, TASK-096 and TASK-097 recorded. | MOD-04 |
 | 6-Dec-2026 | PR #97 (TASK-097), #98 (TASK-085) and #99 (TASK-096) merged and live (site S27), as D126 decided. No new D-number. Moderator decision in #98: the five two-name share records show a dash until the owner chooses. Waiting for the owner: those choices (C144). | MOD-04 |
+| 7-Dec-2026 | D127 recorded (the owner's answer of 7-Dec-2026, "Use the three choices": Hirect Ltd. and HEG Advanced Materials Ltd. keep the ISINs and the 30-Nov returns; Hind Rectifiers Ltd., HEG Ltd. and JB Chemicals & Pharmaceuticals Ltd. removed). PR #101 (TASK-098) merged and live (site S28). C144 closed; C145 and C146 wait for the owner. | MOD-04 |
