@@ -54,7 +54,8 @@ Registry names, in the format `[CHAT-ID] | [WORKSTREAM] | [RESPONSIBILITY] | [ST
 MOD-01 | Project-Wide | Master Project Moderator                    | RETIRED
 MOD-02 | Project-Wide | Master Project Moderator                    | RETIRED
 MOD-03 | Project-Wide | Master Project Moderator                    | RETIRED
-MOD-04 | Project-Wide | Master Project Moderator (Meridian, M4)     | ACTIVE
+MOD-04 | Project-Wide | Master Project Moderator (Meridian, M4)     | ACTIVE (handing over to MOD-05, 7-Dec-2026)
+MOD-05 | Project-Wide | Master Project Moderator (Altair, M5)       | STARTING
 ARC-01 | Project-Wide | Codebase Integrity & Integration Guardian   | ACTIVE
 NB-01  | NB - New build     | P1 tool risks A1, A3, A4 (TASK-003)         | COMPLETED (archived)
 NB-02  | NB - New build     | Five P3 tool and UI follow-ups (TASK-011)   | COMPLETED (archived)
@@ -77,7 +78,8 @@ EX-03  | Playbook EX - Existing dashboard | TASK-095 (the small fixes) | COMPLET
 | MOD-01 | RETIRED | `local_11e29451` | Investment Proposal Dashboard architecture | none open (TASK-015 released at the merge of PR #29); 12 completed incl. TASK-015 | main checkout, `main` | MOD-02 |
 | MOD-02 | RETIRED (17-Nov-2026) | `local_cecc2f4c` | Investment Proposal Dashboard | none open; done: TASK-016, TASK-079 (the handover, PRs #37 and #38); TASK-018 (GOV-01; merged 9-Nov-2026 as PR #35) | main checkout, `main` | MOD-03 |
 | MOD-03 | RETIRED (3-Dec-2026; early succession, D120; two compactions) | `local_ce891716` (another Claude account than MOD-02) | File path reference | TASK-080 (done); the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md) | main checkout, `main` | none |
-| MOD-04 | ACTIVE (from 3-Dec-2026): Moderator Meridian, M4 | `local_efe0e720` | [star] Proposal Playbook / Moderator Meridian / M4 | the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md); PRs #83 and #86 (TASK-093 groups A and B) merged 3-Dec-2026 | main checkout, `main` | none |
+| MOD-04 | ACTIVE (from 3-Dec-2026; hands over to MOD-05 at its third compaction, 7-Dec-2026; RETIRED at MOD-05's confirmation): Moderator Meridian, M4 | `local_efe0e720` | [star] Proposal Playbook / Moderator Meridian / M4 | the open tasks of [TASK_REGISTER.md](TASK_REGISTER.md); PRs #83 and #86 (TASK-093 groups A and B) merged 3-Dec-2026 | main checkout, `main` | none |
+| MOD-05 | STARTING (7-Dec-2026): Moderator Altair, M5; MOD-04's successor at its third compaction | recorded by MOD-05 | [star] Proposal Playbook / Moderator Altair / M5 | the open items of the successor prompt `MOD-04_TO_MOD-05_SUCCESSOR_PROMPT_2026-12-07.md` | main checkout, `main` | none |
 | ARC-01 | ACTIVE | none (subagent `integration-guardian`) | none | Gate B reviews; first review 2-Nov-2026 (TASK-015, GO WITH CONDITIONS); contract pre-check of TASK-018 3-Nov-2026 (GO WITH CONDITIONS, C1-C9); DIFF REVIEW (head `28e1d4e`) and DELTA REVIEW (`29e0d32`) of the TASK-018 branch 9-Nov-2026 (GO WITH CONDITIONS) | read-only | none |
 | NB-01 | COMPLETED (archived) | `local_d2d575b3` | Fix the three P1 tool risks before the next refresh | TASK-003 | worktree `focused-wright-d50bee` | none |
 | NB-02 | COMPLETED (archived) | `local_1f914af1` | Small tool and UI follow-ups from the 19-Oct fixes | TASK-011 | worktree `adoring-boyd-7028f6` (the app reuses the folder for OPS-01 since 9-Nov-2026) | none |
