@@ -18,6 +18,16 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-07 - Data: the three two-name share records (TASK-098, D127)
+
+### Removed
+- `window.MASTER`: "Hind Rectifiers Ltd." and "HEG Ltd." (the old names of the ISINs that "Hirect Ltd." and "HEG Advanced Materials Ltd." now carry) and "JB Chemicals & Pharmaceuticals Ltd." (amalgamated into Torrent Pharmaceuticals, which is on the page; no successor record). MASTER effective 7,740 -> 7,737.
+
+### Changed
+- Hirect Ltd. (ISIN INE835D01023): 3M -30.49%, 6M -23.78%, 1Y +11.17%, 2Y +15.91%, 3Y +40.60%, 5Y +58.81% a year; HEG Advanced Materials Ltd. (ISIN INE545A01024): 3M +4.89%, 6M +34.76%, 1Y +44.71%, 2Y +31.44%, 3Y +32.59%, 5Y +16.13% a year. The returns as on 30-Nov-2026 come from `fetch_stock_returns.js` with the rules of PR #98 (the 4-Dec prices; only the break checks of the two BSE price lines were asked, both without a break), merged with `merge_direct_equity_returns.js`. HEG Advanced Materials keeps Excel's demerger-adjusted figures (C139). Market caps unchanged. No `prev_name` (C146). C144 closed.
+
+Record: `docs/update-log/2026-12-07_task-098-two-names.md`.
+
 ## 2026-12-06 - Release record of PR #97, #98 and #99 (TASK-097, TASK-085, TASK-096) (docs only)
 
 ### Changed

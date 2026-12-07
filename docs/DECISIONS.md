@@ -160,6 +160,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D124 | 4-Dec-2026 | The monthly debt fund ranges: the method of step 14b and its 17 settings are approved, for November 2026 and every month after (owner) | Data | Active |
 | D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund whose name is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
 | D126 | 6-Dec-2026 | The owner's answers of 6-Dec-2026: publish the share returns as on 30-Nov with dashes allowed (widens D125 for this release); remove two old Quantum gold records; add Zerodha CASE BSE Top 10 Banks ETF; wait and retry in the publish step (owner, MOD-04) | Data / Process | Active |
+| D127 | 7-Dec-2026 | The owner's answer of 7-Dec-2026, "Use the three choices": keep Hirect Ltd. and HEG Advanced Materials Ltd. with the ISINs and the 30-Nov returns; remove Hind Rectifiers Ltd., HEG Ltd. and JB Chemicals & Pharmaceuticals Ltd.; no `prev_name`; the new HEG Limited is a separate question | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1506,6 +1507,19 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** a price-only correction for dividends; keeping the old duplicate names: not chosen. Widens D125 point 4 for this release; D125 stays.
 - **Consequences:** TASK-085 goes on (OPS-05), then TASK-096 (points 2 and 3, after TASK-085 is merged: one writer for `site/index.html`); TASK-097 (point 4, OPS-06) runs in parallel. Closes the two old Quantum records and the Zerodha item once merged.
 - **Source:** the owner's answers of 6-Dec-2026, relayed by MOD-04.
+
+#### D127 - The owner's answer of 7-Dec-2026: the three two-name share records
+`Active` - 7-Dec-2026 (the Moderator's dialog with the owner) - **owner decision**
+- **Context:** five listed-share records named three companies twice and showed a dash since PR #98 (C144). OPS-05 prepared three choices (TASK-085 step 1).
+- **Decision:** "Use the three choices".
+  1. Remove "Hind Rectifiers Ltd."; "Hirect Ltd." takes ISIN INE835D01023 and its returns as on 30-Nov-2026.
+  2. Remove "HEG Ltd."; "HEG Advanced Materials Ltd." takes ISIN INE545A01024 and its returns as on 30-Nov-2026.
+  3. Remove "JB Chemicals & Pharmaceuticals Ltd." (amalgamated into Torrent Pharmaceuticals, effective 8-Jul-2026; Torrent is on the page).
+  No `prev_name` on any record (the owner was not asked; C146). The newly listed HEG Limited (ISIN INE0Y9J01020, the demerged graphite business) is not added: a separate question (C145).
+- **Rationale:** the exchange names of the two ISINs; a removed duplicate is better than a dash or an old figure (rule 6).
+- **Alternatives / supersedes:** keeping the old names; carrying the old names as `prev_name`: not chosen now. Closes C144.
+- **Consequences:** TASK-098 (OPS-05). Returns by the rules of PR #98 (`fetch_stock_returns.js`, the 30-Nov workbook rebuilt for the new MASTER; every other row equal). MASTER effective 7,740 -> 7,737.
+- **Source:** the owner's answer of 7-Dec-2026, relayed by MOD-04.
 
 ### Analytics & credit
 
