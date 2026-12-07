@@ -28,6 +28,22 @@ Dates are commit dates in IST.
 
 Record: `docs/update-log/2026-12-07_task-098-two-names.md`.
 
+## 2026-12-07 - Release record of PR #101 (TASK-098, D127) (docs only)
+
+### Changed
+- Registers: TASK-098 DONE (PR #101, merge `b15b109`, push run 47741704652 success, verify and publish at the first try); the claim recorded now; INTEGRATION_AND_REGRESSION_LOG row #101 with Gate B and the incident; DECISION_LOG; CHAT_REGISTRY (OPS-05 finished TASK-098, holds nothing); project-control README numbers; `docs/PROJECT_STATE.md`, the CLAUDE.md headline.
+- PR #101 (OPS-05, branch `data/2026-12-two-names` from `477bb0d`; heads `7af489f`, then `7426996`, the D127 index row's Area cell, added after Gate B): the owner's answer of 7-Dec-2026, "Use the three choices". Site content S28: index.html 6d659878..., the other six files unchanged; live 7 of 7 equal `site/` at `b15b109`. `verify_page`: MASTER 7,737, Select 184/184, PMS 696 / AIF 10 / benchmarks 4, PMS_PERF_ALIAS 29 (1 null), RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,222, 0 duplicates, 0 script errors; `npm test` 17 files.
+- Gate B (ARC-01) GO WITH CONDITIONS: (1) the D127 index row's Area cell, fixed in `7426996` (DECISIONS.md only; CI verify passed on it); (2) TASK-098 had no claim row on `origin/main`: claim on MOD-04's word, single writer, recorded now; (3) ARC-01 rates the risk High (an applied owner decision, records removed); MOD-04 accepts High as the label for the record. No contract was written: the owner's approval was verbatim and narrow, and Gate B ran on the diff. Gate C: `npm test`, `verify_page`, financial-data-reviewer GO WITH CONDITIONS (in C144), scripted scan PASS.
+- Open for the owner: C145 (the new HEG Limited is not added), C146 (no `prev_name`; a saved proposal with a removed name drops it).
+
+### Fixed
+- C144 closed by D127.
+
+### Incident (recorded as it happened)
+- While making fix (1), a script of MOD-04's failed at every git step and then pushed an empty ref. That deleted the remote branch `data/2026-12-two-names` and closed PR #101. MOD-04 restored the branch at the same head `7af489f` within about a minute and reopened the PR. No commit was lost. Cause: Git Bash path conversion was off while the paths were in /c/... form, and the script did not stop on errors. Lesson: check each step's output before any push; never push a ref built from a variable without testing that it is not empty.
+
+---
+
 ## 2026-12-06 - Release record of PR #97, #98 and #99 (TASK-097, TASK-085, TASK-096) (docs only)
 
 ### Changed
