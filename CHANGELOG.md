@@ -18,6 +18,16 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-07 - Moderator handover MOD-04 -> MOD-05 (docs only)
+
+### Added
+- `docs/handover/continuations/MOD-04_TO_MOD-05_SUCCESSOR_PROMPT_2026-12-07.md`: the successor prompt for Moderator Altair (M5), short form of D120 (OPERATING_SYSTEM section 8). MOD-04 hands over at its third compaction.
+
+### Changed
+- `docs/handover/continuations/README.md` section 10: the index row. `CHAT_REGISTRY.md`: MOD-04 handing over, MOD-05 starting. `docs/PROJECT_STATE.md`: the handover line. No `site/`, `tools/` or workflow file changed.
+
+---
+
 ## 2026-12-07 - Data: the three two-name share records (TASK-098, D127)
 
 ### Removed
