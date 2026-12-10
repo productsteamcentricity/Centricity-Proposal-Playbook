@@ -18,6 +18,15 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-10 - Market Update slides December 2026, November data (TASK-099)
+
+### Changed
+- `EXTRA_SLIDES.market` in `site/Centricity_ExtraSlides.js`: the six slides of the desk's "Monthly Outlook Pagers- Dec 2026" (November 2026 data: two equity, debt, gold, Brent crude, overall outlook) replace the eight of November (the one-off of D107). Written by `tools/update_market_slides.js` from PowerPoint renders at 2001 x 1125, baked-in logos and slide numbers removed; the dividers, the disclaimer and the thank-you slide are byte-identical. No other deploy file changed.
+
+Record: `docs/update-log/2026-12-10_task-099-market-slides.md`.
+
+---
+
 ## 2026-12-07 - Moderator handover MOD-04 -> MOD-05 (docs only)
 
 ### Added
