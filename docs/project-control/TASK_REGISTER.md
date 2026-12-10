@@ -231,6 +231,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-096 | Remove the MASTER records "Quantum Gold Fund ETF" and "Quantum Gold Saving Fund" (after the worker confirms they are old names); add "Zerodha CASE BSE Top 10 Banks ETF" (D126 points 2 and 3) | OPS | DONE (PR #99, `247f16f`, 6-Dec-2026, site S27) | P2 | OPS-05 | R |
 | TASK-097 | The publish step: a short wait and retry in `.github/workflows/pages.yml` for "No artifacts named github-pages were found" (C140; D126 point 4) | OPS | DONE (PR #97, `b50fcae`, 6-Dec-2026; C140 fixed; no `site/` change) | P3 | OPS-06 | R |
 | TASK-098 | The three two-name share records (D127, the owner's answer of 7-Dec-2026, "Use the three choices"; closes C144) | OPS | DONE (PR #101, `b15b109`, 7-Dec-2026, site S28; C145 and C146 open for the owner) | P3 | OPS-05 | R |
+| TASK-099 | The Market Update slides of the desk's December deck (November 2026 data) replace the eight of November (the owner's instruction of 10-Dec-2026; D107 was a one-off) | OPS | DONE (PR #105, `2b45d3f`, 10-Dec-2026, site S29) | P3 | MOD-05 | R |
 
 Counts (17-Nov-2026): 85 tasks. Completed history 18 (VERIFIED COMPLETE 17, IMPLEMENTED NOT FULLY VERIFIED 1).
 Open 67: BLOCKED 22, NOT STARTED 27, PLANNED 14, UNKNOWN / NEEDS INVESTIGATION 2, IN PROGRESS 1, IMPLEMENTED NOT FULLY VERIFIED 1 (the one IMPLEMENTED NOT FULLY VERIFIED is TASK-064: it stays in group R until TASK-081 records its results).

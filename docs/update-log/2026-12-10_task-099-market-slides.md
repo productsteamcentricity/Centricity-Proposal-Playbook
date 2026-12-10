@@ -33,6 +33,8 @@ Unchanged from the baseline: MASTER 7,737; Centricity Select 184 (184 in MASTER)
 (1 null); EQUITY_ANALYTICS 1,222; RISK_MATRIX 1,088; PMS_AIF_TERMS 73; EXTRA_SLIDES 6 keys; DATA_DATES unchanged; 0 duplicates;
 0 script errors. `npm test`: 17 of 17 files pass.
 
-## Reviews
+## Reviews and release
 
-Recorded with the release.
+- Gate B (ARC-01) DIFF REVIEW on head `59eaba1`: GO, risk Medium (step B5 only). Minor findings: no claim row (single writer, MOD-05's word; recorded with this record); the "next free" line in PROJECT_STATE restored here; slide 1's SIP chart shows Dec-25 and Jan-26 both at 31,002 (desk content, kept as delivered, told to the owner).
+- qa-verifier export check PASS: page served from the branch; all 11 EXTRA_SLIDES images decode at 2001 x 1125; a 4-instrument deck has 23 slides, the market divider then the 6 new slides in deck order, one logo on each; dividers, disclaimer and thank-you present; Excel 13 sheets. Evidence local in `_review/TASK-099/`.
+- PR #105 CI `verify` success; merged as `2b45d3f` (10-Dec-2026); push run 48515147652 verify and publish success; live 7 of 7 equal `site/` at `2b45d3f` (sha256, cache-busted). Site content S29.

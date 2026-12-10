@@ -145,7 +145,7 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 ## Headline state (update after every refresh; full detail in `docs/PROJECT_STATE.md`)
 
 MF and ETF performance, benchmarks and SIF as on **30-Nov-2026** (the November MF cycle, TASK-094, PR #92, live
-4-Dec-2026; D124, D125; the small fixes, TASK-095, PR #94, live 4-Dec-2026); listed shares **30-Nov-2026** (TASK-085, PR #98, live 6-Dec-2026, D126); PR #97 (publish retry) and #99 (Quantum gold, Zerodha ETF) live 6-Dec-2026; PR #101 (D127: the three two-name share records settled, Hind Rectifiers, HEG Ltd. and JB Chemicals removed, Hirect and HEG Advanced Materials keep the ISINs) live 7-Dec-2026, site content S28; MF look-through **31-Oct-2026**; PMS, AIF and Centricity Select **31-Oct-2026**
+4-Dec-2026; D124, D125; the small fixes, TASK-095, PR #94, live 4-Dec-2026); listed shares **30-Nov-2026** (TASK-085, PR #98, live 6-Dec-2026, D126); PR #97 (publish retry) and #99 (Quantum gold, Zerodha ETF) live 6-Dec-2026; PR #101 (D127: the three two-name share records settled, Hind Rectifiers, HEG Ltd. and JB Chemicals removed, Hirect and HEG Advanced Materials keep the ISINs) live 7-Dec-2026; PR #105 (TASK-099: the Market Update slides of the December deck, November data, 6 slides) live 10-Dec-2026, site content S29; MF look-through **31-Oct-2026**; PMS, AIF and Centricity Select **31-Oct-2026**
 (`DATA_DATES.pms` "31st October 2026"; PMS/AIF look-through 31-Jul-2026); debt fund ranges from the category YTM of
 **31-Oct-2026** by the D124 method (monthly step 14b); risk matrix **30-Sep-2026**; fund managers = the 2-Nov Monitor's
 first-named manager only. `verify_page`: MASTER 7,737 · Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 /
