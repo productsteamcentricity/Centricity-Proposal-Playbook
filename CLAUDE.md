@@ -149,7 +149,7 @@ MF and ETF performance, benchmarks and SIF as on **30-Nov-2026** (the November M
 (`DATA_DATES.pms` "31st October 2026"; PMS/AIF look-through 31-Jul-2026); debt fund ranges from the category YTM of
 **31-Oct-2026** by the D124 method (monthly step 14b); risk matrix **30-Sep-2026**; fund managers = the 2-Nov Monitor's
 first-named manager only. `verify_page`: MASTER 7,738 · Centricity Select 184 (184 in MASTER) · PMS 696 / AIF 10 /
-benchmarks 4 · PMS_PERF_ALIAS 29 (1 null) · RISK_MATRIX 1,088 · EQUITY_ANALYTICS 1,237 · 0 duplicates · 0 script errors;
+benchmarks 4 · PMS_PERF_ALIAS 29 (1 null) · RISK_MATRIX 1,088 · EQUITY_ANALYTICS 1,236 · 0 duplicates · 0 script errors;
 `npm test` 18 files. Next: the December MF cycle. Open with the owner: C115, the residual look-through C148. Older releases (the
 October bake, D113 to D123, TASK-091A and TASK-091B, TASK-093) and the open issues: `docs/PROJECT_STATE.md`,
 `CHANGELOG.md` and `docs/KNOWN_ISSUES.md`.
