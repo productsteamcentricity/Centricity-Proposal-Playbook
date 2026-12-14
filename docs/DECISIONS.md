@@ -161,6 +161,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D125 | 4-Dec-2026 | November 2026 cycle: no return for a fund whose name is in neither of the last two monitors; the new expense ratios of the file are used; November is published while the owner is away when every check passes; the share returns as on 30-Nov are calculated and wait for the owner (owner, MOD-04) | Data | Active; shares open |
 | D126 | 6-Dec-2026 | The owner's answers of 6-Dec-2026: publish the share returns as on 30-Nov with dashes allowed (widens D125 for this release); remove two old Quantum gold records; add Zerodha CASE BSE Top 10 Banks ETF; wait and retry in the publish step (owner, MOD-04) | Data / Process | Active |
 | D127 | 7-Dec-2026 | The owner's answer of 7-Dec-2026, "Use the three choices": keep Hirect Ltd. and HEG Advanced Materials Ltd. with the ISINs and the 30-Nov returns; remove Hind Rectifiers Ltd., HEG Ltd. and JB Chemicals & Pharmaceuticals Ltd.; no `prev_name`; the new HEG Limited is a separate question | Data | Active |
+| D128 | 14-Dec-2026 | The owner's answers of 7-Dec and 14-Dec-2026: "Hind Rectifiers Ltd." carried to Hirect Ltd.; the demerged graphite company added as "HEG Ltd." (ISIN INE0Y9J01020; old proposals holding "HEG Ltd." now open it); the three TASK-095 wordings; the November look-through published with the HDFC 70:30 G-Sec index fund kept out of the equity look-through; the benchmark NAV file not used; Direct SIF plans to be added (TASK-102) | Data model & UI | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1520,6 +1521,18 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** keeping the old names; carrying the old names as `prev_name`: not chosen now. Closes C144.
 - **Consequences:** TASK-098 (OPS-05). Returns by the rules of PR #98 (`fetch_stock_returns.js`, the 30-Nov workbook rebuilt for the new MASTER; every other row equal). MASTER effective 7,740 -> 7,737.
 - **Source:** the owner's answer of 7-Dec-2026, relayed by MOD-04.
+
+#### D128 - The owner's answers of 7-Dec and 14-Dec-2026: old share names, the new HEG record, three wordings, the November look-through, Direct SIF plans
+`Active` - 14-Dec-2026 (the Moderator's choice cards with the owner, MOD-05) - **owner decision**
+- **Context:** C145 and C146 were left open by D127; EX-03 left three wordings out of TASK-095; the November analytics arrived on 14-Dec-2026 in six files (equity in three parts, a benchmark NAV file); the financial review found one fund the new equity file would count as 100% equity; the owner also sent a Direct SIF monitor of 30-Nov.
+- **Decision (verbatim options chosen):**
+  1. 7-Dec: C146 "Carry over both (Recommended)"; 14-Dec, after being told the November vendor names the graphite company "HEG Ltd." and no file gives its market value: "Add now, \"HEG Ltd.\"". Result: `prev_name` "Hind Rectifiers Ltd." on Hirect Ltd.; MASTER record "HEG Ltd." (Direct Equity, ISIN INE0Y9J01020, Capital Goods, SEBI class "Others" as the vendor gives it, market cap and returns empty); no `prev_name` "HEG Ltd." on HEG Advanced Materials Ltd., so an old proposal holding "HEG Ltd." now opens the graphite company (the owner was told).
+  2. 7-Dec: the wordings "Approve all three (Recommended)": the Hybrid SIF sentence, the fee words on the 1Y pills of Neo / Sundaram F.I.R.S.T. / Inquant, the ", except 1Y" label for a user's own 1Y.
+  3. 14-Dec: timing "Start now" (usage 81%); "Yes, same release (Recommended)"; the benchmark NAV file "Keep it filed, unused (Recommended)"; the HDFC Nifty LargeMidcap250 Plus 8-13 yr G-Sec 70:30 Index Fund "Keep it out, as before (Recommended)"; the Direct SIF monitor "Add Direct SIF plans" (a new feature, TASK-102, after this release).
+- **Rationale:** the owner's choices; every figure of the new record from the 30-Nov vendor rows, nothing estimated (rule 6).
+- **Alternatives / supersedes:** the name "HEG Graphite Ltd." (October vendor spelling) and adding HEG next month were offered and not chosen. Closes C145, C146 (C149 kept as a watch).
+- **Consequences:** TASK-100 and TASK-101 (OPS-07), PR #108; MASTER effective 7,737 -> 7,738; EQUITY_ANALYTICS 1,222 -> 1,236; `DATA_DATES.analytics` 30th November 2026. TASK-102 opened.
+- **Source:** the owner's choice cards of 7-Dec and 14-Dec-2026 (MOD-05).
 
 ### Analytics & credit
 
