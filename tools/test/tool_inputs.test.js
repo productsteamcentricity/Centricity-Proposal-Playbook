@@ -44,6 +44,8 @@ const CASES = [
   ['rekey_sif_analytics', 'bad --html', ['--html', BAD]],
   ['fold_index_funds', 'bad --html', ['--html', BAD]],
   ['split_sif_add_mld', 'bad --html', ['--html', BAD]],
+  ['combine_analytics_parts', 'missing source', ['--out', path.join(TMP, 'Equity Analytics_x.xlsx'), NOPE, ANY], /missing part/],
+  ['combine_analytics_parts', 'bad --html', ['--out', path.join(TMP, 'Equity Analytics_x.xlsx'), ANY, path.join(ROOT, 'package-lock.json'), '--html', BAD], /page not found/],
   ['merge_analytics', 'missing source', ['--hybrid', NOPE, '--as-on', LONG]],
   ['merge_analytics', 'bad --html', ['--hybrid', ANY, '--as-on', LONG, '--html', BAD]],
   ['merge_bond_list', 'missing source', [NOPE, '--desk', 'Invictus']],

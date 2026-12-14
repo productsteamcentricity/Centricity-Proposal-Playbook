@@ -200,6 +200,9 @@ exceptions are noted under their files:
     original subfolder was `Analytics_May 2026`.
   - Jun–Aug: `<Class> Analytics_<Month> 2026`, with Aug written `_Aug 2026`.
   - Sep: `<Class> Analytics_30th September 2026`.
+  - Nov (14-Dec-2026): `equity1_30niov26`, `equity2_30nov26`, `equity3_30nov26` (the equity file in three parts, each
+    with the banner, header on row 4 and its own footer), `debt_30nov26`, `hybrid_30nov26`. Combined and renamed to
+    `<Class> Analytics_30thNov26` before any tool ran (`tools/combine_analytics_parts.js`; `docs/MONTHLY_UPDATE_PROCESS.md` B3).
 - **Layout:** one sheet. The header is normally row 1. The June equity file had a ` >>Portfolio`
   banner in rows 1–3 and its header on row 4. The parser looks for `Scheme Name` in rows 1–25,
   columns A–D (`site/index.html:3621-3634`). All three classes share one 24-column header:
