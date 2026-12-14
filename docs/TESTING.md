@@ -145,11 +145,12 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
 - `small_fixes.test.js` (41 checks, added 4-Dec-2026 with TASK-095). A stand-in for React that keeps state drives the real "+ Add" and the real % field at the minimum (C116). Also: the minimums in
   the category texts against `H.minInvestment` (C117), the column `ret_note` (C118), the APMI note on screen, in Excel and in the deck (C120), and the SIF upload with made-up workbooks (C127, C128).
   On the site of PR #92 (`e1fcec7`) 27 of the 41 fail. A failure after a Reckoner run usually means: a name of `H.APMI_SOURCED` was renamed, or the last fund of a category that needs more than the base minimum left.
-- `names_labels_split.test.js` (40 checks, added 14-Dec-2026 with TASK-100 and TASK-101). The stand-in for React of `small_fixes.test.js` drives a real share
-  link (`#p=`) and the real allocation upload with the old names "Hind Rectifiers Ltd." and "HEG Ltd." (C146: both load the new records, exactly, no banner); the
+- `names_labels_split.test.js` (45 checks, added 14-Dec-2026 with TASK-100 and TASK-101). The stand-in for React of `small_fixes.test.js` drives a real share
+  link (`#p=`) and the real allocation upload with "Hind Rectifiers Ltd." (C146: loads Hirect Ltd.) and "HEG Ltd." (C145: loads the graphite company's own record), exactly, no banner;
+  the "HEG Ltd." record as the vendor gives it (class pill "Others", no M-Cap or return pill, the "Others" look-through bucket); the
   Hybrid SIF text in the page and in the SIF file (C117); the 1Y pill words in the real picker and switch list (`H.feeWords`, C118); a user's own 1Y, 3Y or 5Y
   (", except 1Y" in the row label, the fees note without the fund once every printed 1Y/3Y/5Y is the user's) on screen, in Excel and in the deck with no layout
-  warning; and `tools/combine_analytics_parts.js` on made-up parts (the page parser's union, the refusals). On `797d27d` 24 of the 33 checks it reaches fail.
+  warning; and `tools/combine_analytics_parts.js` on made-up parts (the page parser's union, the refusals). On `797d27d` 27 of the 36 checks it reaches fail.
 - `status_notes.test.js` (87 checks, added 3-Dec-2026 with TASK-093 group B, D121). It loads the page and its siblings in a vm with a small stand-in for React, so the real picker, switch list, Section 4,
   Live Output and Select card are rendered, and it drives the real Excel, deck and upload code. It checks the tags, words and notes by fund (`H.fundTags`, `H.rangeWords`, `H.returnBasisNote`,
   `H.statusNote`), the minimums (`H.MIN_BY_NAME`, the SIF rule by fund house), the lock-in texts, and that every stored copy of a range agrees (C108 names the two known exceptions). Every hand-kept list

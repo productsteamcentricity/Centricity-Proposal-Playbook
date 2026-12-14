@@ -1,4 +1,4 @@
-// Regression test for TASK-100 and TASK-101 (December 2026): the old names of two share records (C146), the 1Y pill words and the
+// Regression test for TASK-100 and TASK-101 (December 2026): the names of the share records Hirect and HEG Ltd. (C145, C146), the 1Y pill words and the
 // row label of a user's own 1Y (C118), the Hybrid SIF text (C117) and the combining of an analytics workbook sent in parts.
 // Runs the page and its siblings in a vm with a small stand-in for React that keeps state, so the real share link, the real
 // allocation upload, the picker and the switch list are driven. Synthetic workbooks only; no figure of a month is pinned.
@@ -53,12 +53,25 @@ const find = (n, ok) => { if (n == null || typeof n !== 'object') return null; i
 const textOf = n => { const out = []; (function walk(x) { if (x == null || x === false || x === true) return; if (Array.isArray(x)) return x.forEach(walk);
   if (typeof x !== 'object') return out.push(String(x)); walk(x.kids); })(n); return out.join(''); };
 
-// ---- 1. the old names of two share records (C146) ----
-const PAIRS = [['Hind Rectifiers Ltd.', 'Hirect Ltd.'], ['HEG Ltd.', 'HEG Advanced Materials Ltd.']];
-check('the two records are on the page and the old names are no MASTER name', PAIRS.every(([o, n]) => get(n) && !get(o)), PAIRS.map(([o, n]) => !!get(n) + '/' + !get(o)).join());
+// ---- 1. the names of the share records of D127 and C145/C146 ----
+// "Hind Rectifiers Ltd." is the old name of Hirect Ltd. (prev_name). "HEG Ltd." is, by the owner's choice of 14-Dec-2026, the record of
+// the demerged graphite company (ISIN INE0Y9J01020, the vendor's November name), no longer an alias of HEG Advanced Materials Ltd.
+const PAIRS = [['Hind Rectifiers Ltd.', 'Hirect Ltd.'], ['HEG Ltd.', 'HEG Ltd.']];
+const HEG = get('HEG Ltd.'), HAM = get('HEG Advanced Materials Ltd.');
+check('Hirect Ltd. is on the page with prev_name "Hind Rectifiers Ltd.", which is no MASTER name', get('Hirect Ltd.') && get('Hirect Ltd.').prev_name === 'Hind Rectifiers Ltd.' && !get('Hind Rectifiers Ltd.'));
+check('"HEG Ltd." is the Direct Equity record of ISIN INE0Y9J01020, once', !!HEG && HEG.product_class === 'Direct Equity' && HEG.isin === 'INE0Y9J01020' && M.filter(f => f.name === 'HEG Ltd.').length === 1, JSON.stringify(HEG));
+check('... from the vendor row only: Capital Goods, class "Others", no market cap, no return', !!HEG && HEG.sub_category === 'Capital Goods' && HEG.sebi_mcap === 'Others' && HEG.mktcap === null && ['r3m', 'r6m', 'r1y', 'r2y', 'r3y', 'r5y'].every(k => !(k in HEG)), JSON.stringify(HEG));
+check('... and HEG Advanced Materials Ltd. no longer carries "HEG Ltd." as an old name', !!HAM && HAM.prev_name !== 'HEG Ltd.' && !(HAM.prev_names || []).includes('HEG Ltd.'));
 {
   const ix = H.buildFundIndex(M);
   for (const [o, n] of PAIRS) { const r = H.resolveFundName(o, ix); check(`"${o}" resolves exactly to "${n}"`, r.fund && r.fund.name === n && r.how === 'exact', r.fund ? r.fund.name + ' / ' + r.how : r.reason); }
+  if (HEG) {
+    const S = [, 'HEG Ltd.']; store = S; at = 0; let tree; try { tree = W.PickFundsPane({ master: M, selectedNames: new Set(), corpus: 100, onAdd: noop, onAddBond: noop }); } finally { store = null; }
+    const pk = textOf(tree), row = pk.slice(pk.indexOf('HEG Ltd.'), pk.indexOf('HEG Ltd.') + 120);
+    check('picker: "HEG Ltd." shows the class pill "Others", no M-Cap and no return pill', pk.includes('HEG Ltd.') && /Others/.test(row) && !/M-Cap|1Y|3Y|5Y/.test(row.split('+ Add')[0]), row);
+    const agg = H.aggEquityScoped([{ fund: HEG, pct: 100 }], 10, new Set());
+    check('look-through: a holding of "HEG Ltd." counts as "Others" in the market-cap split, Capital Goods in the sectors', Math.abs(agg.mcap.Others - 100) < 1e-9 && agg.sectors.length === 1 && agg.sectors[0][0] === 'Capital Goods' && agg.stocks[0][0] === 'HEG Ltd.', JSON.stringify(agg.mcap));
+  }
 }
 { // a share link (#p=...) made before the change
   const link = { c: 10, u: 'Cr', r: 'Balanced', s: PAIRS.map(([o], i) => ({ n: o, p: 50 + i * 0 })) };
@@ -66,7 +79,7 @@ check('the two records are on the page and the old names are no MASTER name', PA
   const S = []; store = S; at = 0; let tree; try { tree = W.App({}); } finally { store = null; }
   const t = find(tree, x => x.props.setSelected && x.props.onExportMaster), words = textOf(tree);
   const names = t ? t.props.selected.map(s => s.fund.name) : [];
-  check('share link with both old names: both new records load', names.join(' | ') === PAIRS.map(p => p[1]).join(' | '), names.join(' | '));
+  check('share link with "Hind Rectifiers Ltd." and "HEG Ltd.": Hirect Ltd. and the graphite company load', names.join(' | ') === PAIRS.map(p => p[1]).join(' | ') && t.props.selected[1].fund.isin === 'INE0Y9J01020', names.join(' | '));
   check('... with their own share of the corpus', t && t.props.selected.every(s => s.pct === 50), t && t.props.selected.map(s => s.pct).join());
   check('... and no "could not be found" or "similar name" banner', !/could not be found|matched to a similar name/.test(words), words.match(/[^.]*(could not be found|similar name)[^.]*/) + '');
   W.location.hash = '';
@@ -83,7 +96,7 @@ async function upload() { // an allocation sheet saved before the change
   store = S; try { input.props.onChange({ target: { files: [file], value: '' } }); } finally { store = null; }
   for (let i = 0; i < 100 && !got; i++) await new Promise(r => setTimeout(r, 20));
   const msg = S.find(x => x && typeof x === 'object' && 'msg' in x);
-  check('allocation sheet with both old names: both new records load', got && got.map(s => s.fund.name).join(' | ') === PAIRS.map(p => p[1]).join(' | '), got ? got.map(s => s.fund.name).join(' | ') : JSON.stringify(msg));
+  check('allocation sheet with "Hind Rectifiers Ltd." and "HEG Ltd.": Hirect Ltd. and the graphite company load', got && got.map(s => s.fund.name).join(' | ') === PAIRS.map(p => p[1]).join(' | ') && got[1].fund.isin === 'INE0Y9J01020', got ? got.map(s => s.fund.name).join(' | ') : JSON.stringify(msg));
   check('... as an exact match, not a substituted fund', msg && !/\u2192|could not|unmatched|ambiguous/i.test(msg.msg), msg && msg.msg);
 }
 

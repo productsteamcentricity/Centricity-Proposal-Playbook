@@ -22,16 +22,17 @@ Dates are commit dates in IST.
 
 ### Added
 - `tools/combine_analytics_parts.js`: joins an analytics workbook sent in parts into the one file per class the tools read (header once, footers dropped, rows unchanged; gates: same header, no scheme in two parts, the page parser's union, every scheme's holdings total in 30-130%). Dry run by default.
-- `tools/test/names_labels_split.test.js` (40 checks) and two `tool_inputs.test.js` cases.
+- `tools/test/names_labels_split.test.js` (45 checks) and two `tool_inputs.test.js` cases.
+- C145: MASTER record "HEG Ltd." (Direct Equity), the demerged graphite company, ISIN INE0Y9J01020, the November vendor name (the owner's choice of 14-Dec-2026): Capital Goods, SEBI class "Others" as the vendor gives it, no market cap and no returns (no source). MASTER 7,737 -> 7,738.
 
 ### Changed
 - Look-through (EQUITY/HYBRID/DEBT_ANALYTICS) as on 30-Nov-2026 from the owner's files of 14-Dec (equity in three parts, combined): `merge_analytics.js`, `fill_variant_analytics.js`, `rekey_sif_analytics.js`, no bake. `DATA_DATES.analytics` "30th November 2026". EQUITY_ANALYTICS 1,222 -> 1,237. Residual older entries: KNOWN_ISSUES C148.
-- C146: `prev_name` "Hind Rectifiers Ltd." on Hirect Ltd. and "HEG Ltd." on HEG Advanced Materials Ltd.: saved and shared proposals and allocation sheets with the old names load the records.
+- C146: `prev_name` "Hind Rectifiers Ltd." on Hirect Ltd.: saved and shared proposals and allocation sheets with the old name load Hirect. "HEG Ltd." is now the graphite company's own record, so a saved proposal holding "HEG Ltd." opens that company, not HEG Advanced Materials (the owner's choice).
 - C118: the 1Y pill in the picker and the switch list says "before fees" (Neo Yield Enhancer) or "not confirmed as after fees" (Sundaram F.I.R.S.T. Debt PMS, Inquant Debt Plus Fund); with the user's own 1Y/3Y/5Y the row label reads "(Before fees; as on 31-Oct-2026, except 1Y)" and the fees note leaves the fund out once every 1Y/3Y/5Y it prints is the user's.
 - C117: the Hybrid SIF category text (page and SIF file fallback) ends "previously restricted to AIFs. How often units can be redeemed depends on the scheme."
 
-### Not done
-- C145 (the new HEG record, owner's name "HEG Graphite Ltd."): stopped under condition C4, no universe or dated listing source for sector, SEBI class and market cap; the vendor spells the company "HEG Ltd." (C149).
+### Scope
+- Nothing of the contract left out (C115 was out of scope).
 
 Record: `docs/update-log/2026-11_Nov-2026.md`, Run 2. Not merged: Gate B and the release record by the Moderator (D128).
 
