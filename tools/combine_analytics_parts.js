@@ -32,13 +32,13 @@ const HTML = flag('--html') || path.join(__dirname, '..', 'site', 'index.html');
 const PARTS = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1]));
 if (!OUT || PARTS.length < 2) { console.error(USAGE); process.exit(2); }
 const KIND = (/^(Equity|Hybrid|Debt) Analytics_.+\.xlsx$/i.exec(path.basename(OUT)) || [])[1];
-if (!KIND) { console.error(`*** the output name must start "Equity Analytics_", "Hybrid Analytics_" or "Debt Analytics_" and end .xlsx (the stems the tools pick): ${path.basename(OUT)}`); process.exit(2); }
+if (!KIND) { console.error(`*** the output name must start "Equity Analytics_", "Hybrid Analytics_" or "Debt Analytics_" and end .xlsx (the stems the tools pick): ${path.basename(OUT)}` + '\n' + USAGE); process.exit(2); }
 const kind = KIND.toLowerCase();
-if (fs.existsSync(OUT)) { console.error(`*** the output exists already; nothing is overwritten: ${OUT}`); process.exit(2); }
-if (!fs.existsSync(path.dirname(OUT))) { console.error(`*** no such folder for the output: ${path.dirname(OUT)}`); process.exit(2); }
-for (const p of PARTS) if (!fs.existsSync(p)) { console.error(`*** missing part: ${p}`); process.exit(2); }
-if (new Set(PARTS.map(p => path.resolve(p).toLowerCase())).size !== PARTS.length) { console.error('*** a part is named twice'); process.exit(2); }
-if (!fs.existsSync(HTML)) { console.error(`*** page not found: ${HTML}`); process.exit(2); }
+if (fs.existsSync(OUT)) { console.error(`*** the output exists already; nothing is overwritten: ${OUT}` + '\n' + USAGE); process.exit(2); }
+if (!fs.existsSync(path.dirname(OUT))) { console.error(`*** no such folder for the output: ${path.dirname(OUT)}` + '\n' + USAGE); process.exit(2); }
+for (const p of PARTS) if (!fs.existsSync(p)) { console.error(`*** missing part: ${p}` + '\n' + USAGE); process.exit(2); }
+if (new Set(PARTS.map(p => path.resolve(p).toLowerCase())).size !== PARTS.length) { console.error('*** a part is named twice' + '\n' + USAGE); process.exit(2); }
+if (!fs.existsSync(HTML)) { console.error(`*** page not found: ${HTML}` + '\n' + USAGE); process.exit(2); }
 
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const blank = v => v == null || String(v).trim() === '';
