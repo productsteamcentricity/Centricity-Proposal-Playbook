@@ -201,6 +201,17 @@ their mandatory followers, e.g. steps 3–4 after a bake).
    May-2026 soft hyphen) and record the original name in the log. If the month folder already holds a
    file for the same role (a re-issue), keep only the final one in place, move the superseded copy to
    `<M>/_superseded/`, and log both SHA-256s.
+   **An analytics workbook sent in parts** (November 2026: `equity1/2/3_30nov26.xlsx`, one sheet each, the same
+   24 columns): the tools read exactly one file per class, so first combine the parts with
+   `node tools/combine_analytics_parts.js --out "<M>/Analytics/Equity Analytics_<date>.xlsx" <part1> <part2> ...`
+   (dry run, read every GATE line, then `--apply`; it refuses a scheme in two parts, a header or title row that
+   differs, a part without the "Accord Fintech" disclaimer, and any scheme whose holdings total is outside 30-130%,
+   and proves that the page's parser gives the union of the parts). Name a single debt or hybrid file with its stem
+   (`Debt Analytics_<date>.xlsx`, `Hybrid Analytics_<date>.xlsx`), then move every original to
+   `<M>/_superseded/analytics_parts/` (never delete) so `Analytics/` holds one file per stem. Log the SHA-256 of
+   every part and every output. A look-through refresh on its own (a second run, B0) takes the route of the
+   October 2026 Run 1: `merge_analytics.js --as-on`, `fill_variant_analytics.js --dir`, `rekey_sif_analytics.js`,
+   no bake (the November 2026 Run 2).
 2. Copy the six deploy files from your worktree's `site/` to `<MAIN>/backups/<YYYY-MM-DD>_pre-<YYYY-MM>-refresh/`.
 3. The branch exists from B1 (named per B0).
 4. `node tools/verify_page.js site > "<M>/_review/00_verify_before.txt"`.
