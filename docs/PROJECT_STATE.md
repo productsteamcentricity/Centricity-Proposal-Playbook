@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 10-Dec-2026 (release record) - TASK-099 is live: PR #105 (merge `2b45d3f`, push run 48515147652 success), live 7 of 7 equal `site/`, site S29 (Centricity_ExtraSlides.js 30d187b7..., the other six files unchanged). Gate B GO, export check PASS. Next free: TASK-100, D128, C147, EX-04, OPS-07, MOD-06._
+_Last updated: 14-Dec-2026 (claim) - TASK-100 (the November MF look-through, the owner's analytics files of 14-Dec) and TASK-101 (the owner's three changes of 7-Dec: C146, C145, the TASK-095 wordings) are claimed for OPS-07 on branch `data/2026-11-2` from `863fd35`, one release, risk High (contract and Guardian pre-check). The owner chose to start now although usage is 81% (reset 16-Dec). Next free: TASK-102, D128, C147, EX-04, OPS-08, MOD-06._
+
+_Previous update: 10-Dec-2026 (release record) - TASK-099 is live: PR #105 (merge `2b45d3f`, push run 48515147652 success), live 7 of 7 equal `site/`, site S29 (Centricity_ExtraSlides.js 30d187b7..., the other six files unchanged). Gate B GO, export check PASS. Next free: TASK-100, D128, C147, EX-04, OPS-07, MOD-06._
 
 _Previous update: 10-Dec-2026 (TASK-099, branch `data/2026-12-market-slides`) - the Market Update slides of the desk's December deck (November 2026 data, 6 slides) replace the 8 of November (D107 one-off) in `site/Centricity_ExtraSlides.js`, on the owner's instruction of 10-Dec-2026; MOD-05 did step B5 itself. `verify_page` unchanged (MASTER 7,737, 0 duplicates, 0 script errors); `npm test` 17 files. Record: `docs/update-log/2026-12-10_task-099-market-slides.md`. Next free: TASK-100, D128, C147._
 
