@@ -92,7 +92,7 @@ Portfolio Review Portal"), and a re-issue sometimes reaches only one of them: ch
 | 5 | `Debt Analytics_<Month>.xlsx` | Monthly | desk/vendor | as #3 (`--debt`) | `Analytics/` | Same header as #3. About 470–490 schemes and 21–23k rows. `Asset` is about 90% `Debt`. |
 | 6 | `Listed Direct Equity_<Month>.xlsx` (universe: the company list with sector and market-cap bucket; no returns, no ISIN) | Monthly | desk/vendor | `merge_de_universe.js` | `Analytics/` | 7 columns: `Sr.No.`, `Accord Code`, `Company Name`, `CD_Sector`, `CD_Industry1`, `SC_Latest Market Cap`, `Mcap Allocation`. About 5,300 rows. No ISIN, no returns. |
 | 7 | `Listed Direct Equity_<date>.xlsx` (returns: the 3M…5Y returns file, with ISINs) | Monthly | desk/vendor | `merge_direct_equity_returns.js` | Top | 34 columns: `BRetSimplebse_<ddMonyyyy>_3M` … `_5Y_CAGR`, `CD_ISIN No`, and close/prev date and price per tenor. About 8,400–8,650 rows. |
-| 8 | `Expense Ratio_<Month>.xlsx` | Monthly | desk/vendor | `merge_expense_exitload.js --expense` | Top | `Scheme Name`, `Ratio`, `Direct Plan Ratio`, `Base Expratio`, `Direct Plan Base Expratio`. |
+| 8 | `Expense Ratio_<Month>.xlsx`; since Nov-2026 also `Updated Expense Ratio Sheet.xlsx` (month-end layout) | Monthly | desk/vendor | `merge_expense_exitload.js --expense` (month-end layout: `--ratio base --month-end <date>`) | Top | `Scheme Name`, `Ratio`, `Direct Plan Ratio`, `Base Expratio`, `Direct Plan Base Expratio`; or `Scheme Name`, `EXR_Expense Ratio Month End Date`, `EXR_Base Expense Ratio (%)`, `EXR_Dir Plan Base Expense Ratio (%)` and the two totals. |
 | 9 | `Exit Load_<Month>.xlsx` | Monthly | desk/vendor | `merge_expense_exitload.js --exitload` | Top | `Scheme Name` and `Remark` (prose). Since Sep-2026 also a numeric `Exit Load` column. |
 | 10 | `SIF Monitor_<date>.xlsx` (the Regular file) | Monthly | desk/vendor | `merge_sif_monitor.js` | Top | One sheet with about 30 scheme rows. Returns columns plus `Category`, `Asset Type` (`Equity`/`Hybrid`), `Class Name`, `Sub Category`, `Remark`. |
 | 11 | `Fund Manager Data_<date>.xlsx` | Monthly | desk/vendor | `merge_fund_managers.js` (after the bake) | Top | `Scheme Name`, `Inception Date`, `Fund Manager`, `From Date`, `To Date`, with interleaved `Scheme Name: …` group rows. About 13,600 rows. |
@@ -289,11 +289,23 @@ exceptions are noted under their files:
     Direct Plan Ratio | Ratio`.
   - Sep: A1 ` >>CTB Output`, B3 `Expense Ratio`, then the header on row 4 with the columns
     reordered (`Ratio` first).
-- **Use:** `Ratio` is the total TER of the Regular plan and goes to `MASTER.expense`.
+- **Use (old layout without `--ratio`):** `Ratio` is the total TER of the Regular plan and goes to `MASTER.expense`.
   `Direct Plan Ratio` on the same row goes to the Direct overlay (`:77`, `:88-93`). The join is by exact
   scheme name only.
-- **Units:** percent, divided by 100. Values from 0% to 8% are accepted.
-- **As-on:** none in the file.
+- **Month-end layout (Nov-2026, `Updated Expense Ratio Sheet.xlsx`, TASK-103):** one sheet named after its first fund; A1
+  `Query Output: Expense Ratios All Funds`, two empty rows, then the header on row 4: `Scheme Code | Scheme Name |
+  EXR_Expense Ratio Month End Date | EXR_Expense Ratio(%) | EXR_Base Expense Ratio (%) | EXR_Dir Plan Expense Ratio(%) |
+  EXR_Dir Plan Base Expense Ratio (%) | SLD_Remarks`. The date is an Excel serial (46356 = 30-Nov-2026); a row of an older
+  month-end carries that AMC's last figure. 2,197 rows: 2,171 of 30-Nov-2026, 25 older; 14 blank Regular BER, 426 blank
+  Direct BER (ETFs have no Direct plan). `SLD_Remarks` holds the exit load (not used by this task).
+- **BER rule (the owner, 15-Dec-2026):** the page shows the **base expense ratio** for both plans:
+  `MASTER.expense` <- Regular BER / 100, `DIRECT_PERF[<Regular name>].expense` <- Direct BER / 100, only rows of the
+  data month-end (`--ratio base --month-end <YYYY-MM-DD>`). A blank BER, an older date or no MASTER name leaves the page
+  value alone (never the total instead); a BER above 3% is listed and written only with the owner's yes
+  (`--accept-high`). Records rebuilt by a sibling (GIFT City, Offshore, SIF) are skipped. What is left on the old basis:
+  KNOWN_ISSUES C151; BER against returns net of the full TER: C152.
+- **Units:** percent, divided by 100. Values from 0% to 8% are accepted (with `--ratio base`, 0% to 3%).
+- **As-on:** none in the old layout; the month-end column in the new one.
 - **Size:** varies widely: 3,626 (Jun), 17,336 (Jul, including Direct and IDCW rows), 1,912 (Aug) and
   2,161 (Sep).
 - **Trap:** the June file names its columns `Regular Plan Expense Ratio` and

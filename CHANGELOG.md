@@ -18,6 +18,16 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-15 - Data: expense ratios as on 30-Nov-2026, base expense ratio for both plans (TASK-103; data/2026-11-3)
+
+### Added
+- `tools/merge_expense_exitload.js`: reads the month-end ("EXR_") expense workbook (title rows, `EXR_Expense Ratio Month End Date`, total and base ratio for both plans). New flags `--ratio base|total` (required for that layout, no silent default), `--month-end <YYYY-MM-DD>` (only rows of that month-end; required for that layout), `--accept-high "<Scheme Name>"` (a BER above 3% is written only with the owner's yes) and `--report <tsv>`. With `--ratio`, rows are skipped and listed, never written, for: another month-end, a blank ratio (never a fallback to the other ratio), no MASTER name, conflicting duplicates, records a sibling rebuilds on load (GIFT City, Offshore, SIF classes, and records a sibling removes, found by running the page and its siblings in a vm), a Direct figure with no DIRECT_PERF key. It counts the records left on another basis (`mixed basis`). New gates: the columns present, `rows dated <month-end>` (exit 1 at 0), unknown `--accept-high` names, a sibling missing or failing in the sandbox. The old layout without `--ratio` behaves exactly as before (old and new tool byte-identical on the Sep and Aug 2026 files, dry run and `--apply`).
+- `tools/test/expense_ber.test.js` (40 checks): both layouts, the usage exits, the date filter (serial, Date, text), blank BER, duplicates, sibling-owned records, the 0-3% rule and `--accept-high`, no row of the month-end, `--exitload` alone.
+
+### Changed
+- Data: `MASTER.expense` <- the Regular base expense ratio (BER) / 100 and `DIRECT_PERF[].expense` <- the Direct BER / 100 from `Updated Expense Ratio Sheet.xlsx`, rows of 30-Nov-2026 only (the owner's instruction of 15-Dec-2026; the label stays "Expense"): 2,053 Regular and 1,648 Direct figures change (5 and 5 already equal; 21 and 20 had no figure before), on average 0.35 and 0.28 points lower where a figure existed; written range 0.01% to 2.10%. Nothing else in `index.html` changes; the siblings are untouched. Shown in the Section 6 Expense column and its weighted total, the data editor and the Master Data download (the deck and the proposal Excel carry no expense).
+- Docs: MONTHLY_UPDATE_PROCESS step 7 (`--ratio base --month-end`; after every bake), INPUT_FILES 8 (the new layout, the BER rule), tools/README, OPERATING_MANUAL, KNOWN_ISSUES C151 (66 Regular and 69 Direct MF/Index/ETF figures keep an earlier total: the workbook has no BER row for them) and C152 (BER against returns net of the full TER).
+
 ## 2026-12-14 - Data: November look-through; old share names, fee words, Hybrid SIF text (TASK-100, TASK-101; data/2026-11-2)
 
 ### Added
