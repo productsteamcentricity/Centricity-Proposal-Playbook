@@ -398,6 +398,7 @@ The current production site is **GitHub Pages**, served from branch `main`, root
 | `HYBRID_ANALYTICS` | 264 | `{eq_mcap, eq_sector, eq_stocks, eq_total, db_sector, db_holdings:[{issuer,rating,pct}], db_rating, db_total}` |
 | `DEBT_ANALYTICS` | 511 | `{sector:{}, holdings:[{issuer,rating,pct}] (top 20), rating:{}}` |
 | `DIRECT_PERF` | 1,689 | keyed by the **Regular** name: `{mtd…si, expense, mcap_*, aum, ytm, avg_maturity, mod_duration, si_abs?, inception?}` (`si_abs: true` = the since-inception figure is absolute, shown with "#", D116; `inception` only where the Direct launch date differs) |
+| `SIF_DIRECT` (in `Centricity_SIF_Refresh.js`, D130) | 31 | keyed by the page SIF name: `{r1m, r3m, r6m, si, si_abs?}`; an explicit null = no figure (a dash in Direct mode). Copied into `DIRECT_PERF` by the sibling on every load; never part of the inline block. Written by `merge_sif_direct.js` (step 8b) |
 | `CENTRICITY_SELECT` | 178 (mf 123, pms 23, aif 24, unlisted 4, gift 4) | `{reckonerName, category, sheet, kind, rationale, alpha?, beta?, sharpe?, sortino?, stdDev?, benchmark?, details?:[{label,value}]}` |
 | `MF_BENCHMARK_PERF` | 47 sheets | `{sheet: [{name, mtd, r1m … r10y}]}` |
 | `PMS_PERFORMANCE` | pms 692, aif 12, benchmarks 4 | per-scheme returns and risk stats |
@@ -741,6 +742,7 @@ Three cards. The changes they make are **session-only**.
 
 **Plan switch** (`H.toDirect`)
 - Overrides the returns, AUM, expense, m-cap split and debt stats from `DIRECT_PERF[regularName]`.
+- An explicit null for a return shows a dash (Direct SIFs with no figure, D130); `si_abs` true or false comes with a Direct figure. SIFs: the Direct figures come from the SIF sibling's `SIF_DIRECT`; the Regular AUM shows in both views. The Direct button's tooltip: "sourced from the Direct MF and SIF Monitors".
 - IRR, exit load and taxonomy are untouched.
 - `planSelected = H.applyOverrides(H.applyPlanSelected(selected, planMode))`. **Overrides must run after the plan switch.**
 
@@ -1102,6 +1104,7 @@ The sibling traps: a change made only in `index.html` gets overwritten at load.
 |---|---|
 | GIFT City funds | `Centricity_June_Refresh.js` (`NEW_GIFT`) **and** the embedded block |
 | Expected-IRR bands | `Centricity_IRR_Offshore.js` `IRR` map (exact MASTER names; re-key it on any rename) |
+| Direct SIF figures | `Centricity_SIF_Refresh.js` `SIF_DIRECT` (via `merge_sif_direct.js`), never the inline `DIRECT_PERF` (D130) |
 | SIF universe and performance | `Centricity_SIF_Refresh.js` `var SIF` (`merge_sif_monitor.js` writes it) |
 | 12 PMS/AIF look-throughs | `Centricity_June_Refresh.js` `EQ` (`merge_pms_aif_analytics.js` writes both) |
 | Slides | `Centricity_ExtraSlides.js` |

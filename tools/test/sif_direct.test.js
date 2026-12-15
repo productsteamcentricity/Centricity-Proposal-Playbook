@@ -146,7 +146,7 @@ function book(rows, bench, file) {
   check('tool --clear: all-null entries for every page SIF, dated DATA_DATES.sif', r.status === 0 && Object.values(cl).every(e => e.r1m === null && e.si === null) && Object.keys(cl).length === 2);
   const far = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 4.5, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'far.xlsx'));
   r = tool(...args(far));
-  check('tool: a pair outside the band stops the run; a larger --k admits it', r.status === 1 && /GATE pair test, k = 2\.5: \*\*\* FAIL ZZ Alpha/.test(r.stdout) && tool(...args(far), '--k', '3').status === 0);
+  check('tool: a pair outside the band stops the run; a larger --k admits it', r.status === 1 && /GATE pair test, k = 2\.65: \*\*\* FAIL ZZ Alpha/.test(r.stdout) && tool(...args(far), '--k', '3').status === 0);
   const below = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 0.9, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'below.xlsx'));
   check('tool: Direct below Regular stops the run', tool(...args(below)).status === 1);
   const otherBench = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], [['NIFTY 50 - TRI', -3.6, 2.5, 3.5]], path.join(TMP, 'bench.xlsx'));

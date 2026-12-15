@@ -96,6 +96,11 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   real page: the rounding, every setting, each check A to S stopping and passing, the one-month answer (check N), the overrides, every refusal by its own
   reason, a failed write at each file restored, a second run without a change. On the real page it checks only that every debt sub-category has a category.
   40 one-line breaks were tried on a copy; all are caught.
+- `sif_direct.test.js` (35 checks, added 15-Dec-2026 with TASK-102, D130; about 1 minute). `H.toDirect` against its code before D130
+  on every MASTER record (inline `DIRECT_PERF` and an upload-shaped `{si: null}` entry: identical), the dash for an explicit null and
+  `si_abs: false`, the sibling's copy (only SIF row names, clones, idempotent), `tools/lib/sif_direct.js` (join, settle, pair band, store),
+  `merge_sif_direct.js` on synthetic workbooks (dry run, `--apply`, `--clear`, the gates, strict CLI) and the page upload still refusing a
+  Direct SIF file.
 - `tool_inputs.test.js` (55 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates; 2 on 14-Dec-2026 for `combine_analytics_parts.js`). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case

@@ -224,6 +224,11 @@ Equity — Equity Long-Short, Equity Ex-Top 100, Sector Rotation) and `Hybrid SI
 Hybrid — Hybrid Long-Short, Active Asset Allocator). The strategy exists only in the scheme name,
 so `split_sif_add_mld.js` reads it from there and refuses to guess.
 
+**Direct SIF figures live in the SIF sibling (`SIF_DIRECT`), never in the inline `DIRECT_PERF` block (D130).** The MF bake
+rebuilds the inline block from the Direct MF Monitor without siblings, so a SIF key put there would vanish next month. Change
+them only with `merge_sif_direct.js` (step 8b); a month without a Direct SIF file: `--clear`, so a dash shows instead of last
+month's figure under the new Regular date (`verify_page` fails when `DATA_DATES.sifDirect` differs from `DATA_DATES.sif`).
+
 **The split lives in `Centricity_SIF_Refresh.js`, not the embedded block.** The sibling deletes
 every SIF row and concatenates its own hard-coded array of 28 on each load, so that array is the
 one that matters. The 12 legacy `product_class: SIF` rows still in `index.html` are deliberately

@@ -22,7 +22,7 @@ const FL = require('./lib/fund_life');
 const SB = require('./lib/si_basis');
 const SD = require('./lib/sif_direct');
 
-const K_D130 = 2.5;   // pp a year, the contract's proposal: the final value is set from the TER gap and recorded in D130; --k overrides it, with a warning
+const K_D130 = 2.65;  // pp a year (D130): the widest steady Direct-Regular fee gap on the page, WSIF Equity Ex-Top 100, about 2.44-2.51; --k overrides it, with a warning
 const USAGE = 'Usage: node tools/merge_sif_direct.js "<SIF Direct.xlsx>" --regular "<SIF Regular.xlsx>" --as-on "30th November 2026" --nav-date YYYY-MM-DD [--k ' + K_D130 + '] [--sibling <file>] [--apply]\n'
   + '       node tools/merge_sif_direct.js --clear [--sibling <file>] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };

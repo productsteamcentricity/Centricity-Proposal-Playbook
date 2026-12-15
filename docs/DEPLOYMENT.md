@@ -41,6 +41,9 @@ confirm: SHA-256 of the 7 published files on the live URL == site/
   (`verify_page`: "MF/ETF" absent from the "since inception absolute" line, "Direct plans 0", "SIFs with a yearly rate 0"). If they do, first restore the data:
   the whole SIF sibling and the MASTER and DIRECT_PERF blocks as they were before the bake. Otherwise the old page shows absolute figures without "#"
   and nobody can tell its yearly SIF rates from absolute ones. Reverting only a monthly data run needs none of this: the code reads the older data correctly.
+  **Direct SIF figures (TASK-102, D130).** Reverting the TASK-102 merge removes the store with the code. To revert the code after a later
+  Direct SIF bake, first run `node tools/merge_sif_direct.js --clear --apply` (or restore the SIF sibling of before TASK-102): the old
+  `H.toDirect` turns a null into the Regular figure and drops `si_abs: false` (a yearly Direct rate would show as absolute).
   For a mid-refresh mistake before committing, restore the six files from `backups/<snapshot>/`.
 
 ## Commit and PR conventions
