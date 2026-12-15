@@ -1,0 +1,165 @@
+// Direct plans of SIFs (D130, TASK-102): the store in the SIF sibling, H.toDirect's two rules, the tool and its gates.
+// Synthetic workbooks and funds only; no figure of a month is pinned.
+//   node tools/test/sif_direct.test.js [site folder]
+const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), cp = require('child_process');
+const XLSX = require('xlsx');
+const SB = require('../lib/si_basis'), SD = require('../lib/sif_direct'), PG = require('../lib/page_guard'), blocklib = require('../lib/blocklib');
+
+const ROOT = path.join(__dirname, '..', '..');
+const DIR = path.resolve(process.argv[2] || path.join(ROOT, 'site'));
+const SIB = path.join(DIR, 'Centricity_SIF_Refresh.js'), TOOL = path.join(ROOT, 'tools', 'merge_sif_direct.js');
+let passed = 0, failed = 0;
+const check = (name, ok, detail) => { if (ok) passed++; else { failed++; console.log(`  FAIL ${name}${detail === undefined ? '' : ' - ' + detail}`); } };
+const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-12;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'sif-direct-'));
+process.on('exit', () => fs.rmSync(TMP, { recursive: true, force: true }));
+const noop = () => {};
+const NAV = '2026-11-30';
+
+// ---- 1. the page: H.toDirect, base against head ----
+const html = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
+const W = PG.evalPage(html), H = W.H;
+// H.toDirect as on origin/main cd234e9 (before D130), verbatim.
+const BASE_SRC = `function(fund) {
+    var d = (window.DIRECT_PERF || {})[fund.name];
+    if (!d) return fund;
+    var o = Object.assign({}, fund);
+    var keys = ['mtd','r1m','r3m','r6m','r1y','r2y','r3y','r5y','r10y','si','aum','expense',
+                'mcap_large','mcap_mid','mcap_small','mcap_other','ytm','avg_maturity','mod_duration'];
+    for (var i=0;i<keys.length;i++){ var k=keys[i]; if (d[k]!=null) o[k]=d[k]; }
+    if (d.si != null) { if (d.si_abs === true) o.si_abs = true; else delete o.si_abs; if (d.inception) o.inception = d.inception; }
+    else if (d.si === null) { o.si = null; delete o.si_abs; }
+    o.__plan = 'Direct';
+    return o;
+  }`;
+const baseToDirect = new Function('window', 'return ' + BASE_SRC)(W);
+const sibSrc = fs.readFileSync(SIB, 'utf8'), sifRows = blocklib.locate(sibSrc, 'var SIF = ').value;
+const inline = blocklib.locate(html, 'window.DIRECT_PERF = ').value;
+{
+  const all = (W.MASTER || []).concat(sifRows), keep = W.DIRECT_PERF;
+  const diff = dp => { W.DIRECT_PERF = dp; return all.filter(f => JSON.stringify(baseToDirect(f)) !== JSON.stringify(H.toDirect(f))).map(f => f.name); };
+  const mf = all.find(f => inline[f.name] && inline[f.name].si != null), other = all.find(f => !inline[f.name] && f.product_class === 'Mutual Fund');
+  const upload = Object.assign({}, inline, { [mf.name]: Object.assign({}, inline[mf.name], { si: null }), [other.name]: { si: null } });
+  const d1 = diff(inline), d2 = diff(upload);
+  W.DIRECT_PERF = keep;
+  check(`parity: H.toDirect equals the base on all ${all.length} records with the inline DIRECT_PERF (${Object.keys(inline).length} entries)`, all.length > 7000 && d1.length === 0, d1.slice(0, 3).join(' | '));
+  check('parity: ... and with an upload-shaped {si: null} entry', d2.length === 0, d2.slice(0, 3).join(' | '));
+  check('the inline DIRECT_PERF holds no SIF name, no si_abs false and no null', sifRows.every(f => !(f.name in inline)) && Object.values(inline).every(e => e.si_abs !== false && Object.values(e).every(v => v !== null)));
+}
+{ // the two rules of D130
+  const keep = W.DIRECT_PERF, sif = { name: 'ZZ SIF', product_class: 'Hybrid SIF', aum: 100, inception: '2025-10-20', r1m: 0.01, r3m: 0.02, r6m: 0.03, si: 0.09, si_abs: false };
+  const go = d => { W.DIRECT_PERF = { 'ZZ SIF': d }; return H.toDirect(sif); };
+  let o = go({ r1m: 0.011, r3m: 0.022, r6m: 0.033, si: 0.1, si_abs: false });
+  check('Direct SIF one year old: yearly rate kept (si_abs false), no "#"', o.si === 0.1 && o.si_abs === false && !H.isAbsoluteSi(o));
+  o = go({ r1m: 0.011, r3m: null, r6m: null, si: 0.02, si_abs: true });
+  check('Direct SIF under a year: "#"', H.isAbsoluteSi(o) && o.si === 0.02);
+  check('an explicit null return is a dash, never the Regular figure; the Regular AUM and launch date stay', o.r3m === null && o.r6m === null && o.aum === 100 && o.inception === '2025-10-20' && o.__plan === 'Direct');
+  o = go({ r1m: null, r3m: null, r6m: null, si: null });
+  check('an all-null entry: every return a dash, no mark', ['r1m', 'r3m', 'r6m', 'si'].every(k => o[k] === null) && !('si_abs' in o) && !H.isAbsoluteSi(o));
+  check('Regular mode untouched', sif.r3m === 0.02 && sif.si === 0.09 && sif.si_abs === false);
+  o = go({ r1m: 0.011, aum: null, expense: null });
+  check('a null non-return key (aum, expense) keeps the Regular value', o.aum === 100 && o.r1m === 0.011);
+  W.DIRECT_PERF = keep;
+}
+
+// ---- 2. the sibling: the copy ----
+const runSib = (src, dp) => {
+  const errs = [], sb = { console: { log: noop, warn: noop, error: (...a) => errs.push(a.join(' ')) }, XLSX, window: { MASTER: [], DATA_DATES: {}, RATIONALE: {}, BENCHMARKS: {}, LIQUIDITY_MAP: {}, DIRECT_PERF: dp } };
+  sb.window.window = sb.window; vm.createContext(sb); vm.runInContext(src, sb); return { W: sb.window, errs, again: () => vm.runInContext(src, sb) };
+};
+{
+  const a = sifRows[0].name, b = sifRows[1].name;
+  const store = { [a]: { r1m: 0.01, r3m: null, r6m: null, si: 0.02, si_abs: true }, [b]: { r1m: null, r3m: null, r6m: null, si: null }, 'ZZ Not A SIF': { r1m: 0.5, r3m: null, r6m: null, si: null } };
+  const src = blocklib.spliceBlocks(sibSrc, [{ prefix: 'var SIF_DIRECT = ', value: store }]);
+  const mfEntry = { r1m: 0.07 }, r = runSib(src, { 'ZZ MF-Reg(G)': mfEntry });
+  const dp = r.W.DIRECT_PERF, ap = r.W.__SIF_DIRECT_APPLIED;
+  check('sibling: copies only SIF row names, reports the refused key, keeps the MF entries', !r.errs.length && ap.copied === 2 && ap.refused.join() === 'ZZ Not A SIF' && !('ZZ Not A SIF' in dp) && dp['ZZ MF-Reg(G)'] === mfEntry && dp[a].r1m === 0.01 && dp[b].si === null, JSON.stringify(ap));
+  dp[a].r1m = 9; r.again();
+  check('sibling: each entry is a clone, and a second run gives the same result', r.W.DIRECT_PERF[a].r1m === 0.01 && r.W.__SIF_DIRECT_APPLIED.copied === 2 && r.W.MASTER.length === sifRows.length);
+  const none = runSib(sibSrc, undefined);
+  check('sibling as shipped: no error without a DIRECT_PERF (the tool sandboxes), the store and the date line are there', !none.errs.length && typeof none.W.DIRECT_PERF === 'object' && none.W.__SIF_DIRECT_APPLIED && /window\.DATA_DATES\.sifDirect = "/.test(sibSrc) && none.W.DATA_DATES.sifDirect != null);
+  check('sibling as shipped: every SIF_DIRECT key is a SIF row name', none.W.__SIF_DIRECT_APPLIED.refused.length === 0);
+}
+
+// ---- 3. the library ----
+check('names: the plan suffix is removed; a name without it is no match', SD.baseOf('Abc Long-Short Fund(G)-Direct Plan', 'Direct') === 'abc long-short fund' && SD.baseOf('Abc Long-Short Fund-Reg(G)', 'Regular') === 'abc long-short fund' && SD.baseOf('Abc Long-Short Fund-Reg(G)', 'Direct') === null);
+{
+  const s1 = SD.settle(0.10, '2025-10-20', NAV), s2 = SD.settle(0.05, '2026-06-01', NAV), s3 = SD.settle(null, '2025-10-20', NAV);
+  check('settle: from one year on a yearly rate (si_abs false), the inverse of siAbsolute; younger absolute (si_abs true); none = null', s1.si_abs === false && near(SB.siAbsolute(s1.si, '2025-10-20', NAV), 0.10) && s2.si_abs === true && s2.si === 0.05 && s3.si === null && !('si_abs' in s3));
+  const old = sifRows.filter(f => f.si_abs === false);
+  check('settle: reproduces the page\'s own yearly rate of every older SIF', old.length > 0 && old.every(f => near(SD.settle(SB.siAbsolute(f.si, f.inception, NAV), f.inception, NAV).si, f.si)));
+}
+{
+  const page = [{ name: 'P One', sif_raw: 'One Fund-Reg(G)', inception: '2026-05-01', r1m: 0.01, r3m: 0.02, r6m: 0.03, si: 0.04 },
+    { name: 'P Two', sif_raw: 'Two Fund-Reg(G)', inception: '2026-10-01', r1m: 0.01, r3m: null, r6m: null, si: 0.02 }];
+  const reg = [{ name: 'One Fund-Reg(G)', r1m: 0.01, r3m: 0.02, r6m: 0.03, si: 0.04 }, { name: 'Two Fund-Reg(G)', r1m: 0.01, r3m: null, r6m: null, si: 0.02 }];
+  const dir = (d6) => [{ name: 'One Fund(G)-Direct Plan', r1m: 0.0101, r3m: 0.0204, r6m: d6, si: 0.0410 }, { name: 'Two Fund(G)-Direct Plan', r1m: null, r3m: null, r6m: null, si: 0.0201 }, { name: 'Three Fund(G)-Direct Plan', r1m: 0.01, r3m: null, r6m: null, si: 0.01 }];
+  let J = SD.join(page, dir(0.0310), reg);
+  check('join: one pair per page SIF, the Direct-only SIF listed, nothing guessed', J.pairs.length === 2 && !J.problems.length && J.directOnly.join() === 'Three Fund(G)-Direct Plan' && J.pairs.every(x => x.d && x.r));
+  const t = SD.pairTable(J.pairs, NAV, 2.5), st = Object.fromEntries(t.map(l => [l.name + ' ' + l.period, l.state]));
+  check('pair test: every SIF and period has a line; within the band passes; a blank Direct figure is a dash', t.length === 8 && st['P One 6M'] === 'pass' && st['P Two 1M'] === 'no Direct' && st['P Two 3M'] === 'none');
+  check('pair test: band hi = 0.05 + k x years', near(t.find(l => l.name === 'P One' && l.period === '6M').hi, 0.05 + 2.5 * 0.5));
+  J = SD.join(page, dir(0.0300 - 0.0006), reg);
+  check('pair test: below -0.05 pp fails', SD.pairTable(J.pairs, NAV, 2.5).find(l => l.period === '6M' && l.name === 'P One').state === 'FAIL');
+  J = SD.join(page, dir(0.0300 + 0.0131), reg);
+  check('pair test: above the band fails, and a larger k admits it', SD.pairTable(J.pairs, NAV, 2.5).some(l => l.state === 'FAIL') && !SD.pairTable(J.pairs, NAV, 2.6).some(l => l.state === 'FAIL'));
+  const store = SD.buildStore(SD.join(page, dir(0.0310), reg).pairs, NAV);
+  check('store: one entry per page SIF, a blank Direct figure is null, fields r1m/r3m/r6m/si/si_abs only', Object.keys(store).join() === 'P One,P Two' && store['P Two'].r1m === null && store['P Two'].si_abs === true && SD.checkStore(store, page).length === 0);
+  const held = SD.buildStore(SD.join([Object.assign({}, page[1], { si: null })], dir(0.0310), reg).pairs, NAV);
+  check('store: a Direct figure is held (null) where the page has no Regular figure', held['P Two'].si === null && SD.regularBasis(SD.join([Object.assign({}, page[1], { si: null })], dir(0.0310), reg).pairs, NAV).pageBlank.length === 1);
+  check('store: a key that is no SIF row, a missing entry or a stray field is refused', SD.checkStore({ 'P One': store['P One'], 'ZZ': store['P One'] }, page).length === 2 && SD.checkStore({ 'P One': Object.assign({ aum: 5 }, store['P One']), 'P Two': store['P Two'] }, page).length === 1);
+  check('--clear store: all null for every page SIF', JSON.stringify(SD.clearStore(page)) === JSON.stringify({ 'P One': { r1m: null, r3m: null, r6m: null, si: null }, 'P Two': { r1m: null, r3m: null, r6m: null, si: null } }));
+}
+
+// ---- 4. workbooks, the source gate and the tool ----
+const serial = iso => { const [y, m, d] = iso.split('-').map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; };
+// rows: [name, inception, r1m, r3m, r6m, si] in percent; bench: [name, r1m, r3m, r6m].
+function book(rows, bench, file) {
+  const aoa = [[], [null, null, null, null, 'Absolute'], ['Scheme Name', 'AUM (Cr.)', 'Inception Date', '1 Month', '3 Months', '6 Months', 'SINCE INCEPTION'], ['Category :  Scheme ']];
+  rows.forEach(r => aoa.push([r[0], 100, null, r[2], r[3], r[4], r[5]]));
+  aoa.push(['Category : BenchMark ']); bench.forEach(b => aoa.push([b[0], null, null, b[1], b[2], b[3], null]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  rows.forEach((r, i) => { ws[XLSX.utils.encode_cell({ r: 4 + i, c: 2 })] = { t: 'n', v: serial(r[1]), z: 'dd-mmm-yyyy' }; });
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1'); XLSX.writeFile(wb, file); return file;
+}
+{
+  // a sibling of two synthetic SIFs, dated 30th November 2026
+  const page = [Object.assign({}, sifRows[0], { name: 'ZZ Alpha Long-Short Fund', sif_raw: 'ZZ Alpha Long-Short Fund-Reg(G)', inception: '2026-05-01', r1m: 0.01, r3m: 0.02, r6m: 0.03, si: 0.04 }),
+    Object.assign({}, sifRows[0], { name: 'ZZ Beta Long-Short Fund', sif_raw: 'ZZ Beta Long-Short Fund-Reg(G)', inception: '2026-10-01', r1m: 0.01, r3m: null, r6m: null, si: 0.015 })];
+  page.forEach(p => delete p.si_abs);
+  let sib = blocklib.spliceBlocks(sibSrc, [{ prefix: 'var SIF = ', value: page }]);
+  sib = blocklib.replaceOnce(sib, /if \(window\.DATA_DATES\) window\.DATA_DATES\.sif = "[^"]*";/, 'if (window.DATA_DATES) window.DATA_DATES.sif = "30th November 2026";', 'date');
+  const sibFile = path.join(TMP, 'sib.js'); fs.writeFileSync(sibFile, sib);
+  const bench = [['NIFTY 50 - TRI', 1.5, 2.5, 3.5]];
+  const reg = book([['ZZ Alpha Long-Short Fund-Reg(G)', '2026-05-01', 1, 2, 3, 4], ['ZZ Beta Long-Short Fund-Reg(G)', '2026-10-01', 1, null, null, 1.5]], bench, path.join(TMP, 'reg.xlsx'));
+  const good = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'dir.xlsx'));
+  const tool = (...a) => cp.spawnSync(process.execPath, [TOOL, ...a, '--sibling', sibFile], { encoding: 'utf8' });
+  const args = f => [f, '--regular', reg, '--as-on', '30th November 2026', '--nav-date', NAV];
+  check('source gate: the Regular check is unchanged by default; plan Direct refuses a Regular row', SB.checkSifMonitor(SB.readSifMonitor(good), NAV).fails.some(x => /2 Direct plan row/.test(x)) && SB.checkSifMonitor(SB.readSifMonitor(good), NAV, 'Direct').ok && SB.checkSifMonitor(SB.readSifMonitor(reg), NAV, 'Direct').fails.some(x => /not Direct plans/.test(x)));
+  let r = tool(...args(good));
+  check('tool: a good pair of files passes the dry run and writes nothing', r.status === 0 && /\[dry run\]/.test(r.stdout) && fs.readFileSync(sibFile, 'utf8') === sib, r.stdout.split('\n').filter(l => /FAIL/.test(l)).join(' | ') + r.stderr);
+  r = tool(...args(good), '--apply');
+  const after = fs.readFileSync(sibFile, 'utf8'), st = blocklib.locate(after, 'var SIF_DIRECT = ').value;
+  check('tool --apply: the store and the date line land together', r.status === 0 && Object.keys(st).length === 2 && near(st['ZZ Alpha Long-Short Fund'].r6m, 0.0308) && st['ZZ Alpha Long-Short Fund'].si_abs === true && /DATA_DATES\.sifDirect = "30th November 2026";/.test(after), r.stderr);
+  r = tool('--clear', '--apply');
+  const cl = blocklib.locate(fs.readFileSync(sibFile, 'utf8'), 'var SIF_DIRECT = ').value;
+  check('tool --clear: all-null entries for every page SIF, dated DATA_DATES.sif', r.status === 0 && Object.values(cl).every(e => e.r1m === null && e.si === null) && Object.keys(cl).length === 2);
+  const far = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 4.5, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'far.xlsx'));
+  r = tool(...args(far));
+  check('tool: a pair outside the band stops the run; a larger --k admits it', r.status === 1 && /GATE pair test, k = 2\.5: \*\*\* FAIL ZZ Alpha/.test(r.stdout) && tool(...args(far), '--k', '3').status === 0);
+  const below = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 0.9, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'below.xlsx'));
+  check('tool: Direct below Regular stops the run', tool(...args(below)).status === 1);
+  const otherBench = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], [['NIFTY 50 - TRI', -3.6, 2.5, 3.5]], path.join(TMP, 'bench.xlsx'));
+  r = tool(...args(otherBench));
+  check('tool: benchmark rows of another day stop the run', r.status === 1 && /benchmark rows equal in both files: \*\*\* FAIL/.test(r.stdout));
+  r = tool(good, '--regular', reg, '--as-on', '31st October 2026', '--nav-date', '2026-10-31');
+  check('tool: an as-on other than DATA_DATES.sif stops the run', r.status === 1 && /as-on equals DATA_DATES\.sif.*FAIL/.test(r.stdout));
+  check('tool: strict CLI (unknown flag, --clear with a workbook, bad --k)', tool(...args(good), '--html', 'x').status === 2 && tool('--clear', good).status === 2 && tool(...args(good), '--k', 'x').status === 2);
+  // the page upload keeps refusing a Direct SIF file (C128)
+  const w = runSib(sib, {}).W, buf = fs.readFileSync(good);
+  w.REFRESH.parseSif({ name: 'd.xlsx', arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }, { asOn: '30th November 2026' }).then(res => {
+    check('page upload: a Direct SIF file is still refused (C128)', res && res.ok === false && /Direct plans/.test(res.error || ''), JSON.stringify(res));
+    console.log(`${passed} passed, ${failed} failed`);
+    process.exit(failed ? 1 : 0);
+  });
+}

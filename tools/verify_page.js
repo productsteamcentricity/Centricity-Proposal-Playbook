@@ -2,7 +2,9 @@
 // counts below are the real in-browser state including all five sibling mutations.
 //   node tools/verify_page.js [site]     (default: the site/ folder next to tools/)
 // Exits 1 when a hard check fails: a missing sibling, duplicate MASTER names, an index.html that
-// does not end with </html>, a script error, or a Centricity Select key missing from MASTER.
+// does not end with </html>, a script error, a Centricity Select key missing from MASTER, or the SIF Direct store
+// out of line (a key that is no SIF row; while in force a SIF row without an entry or a date other than DATA_DATES.sif;
+// a SIF name in the inline DIRECT_PERF block; D130).
 // Exits 2 when the folder has no index.html.
 const fs = require('fs');
 const path = require('path');
@@ -93,6 +95,27 @@ if (typeof H.isAbsoluteSi === 'function') {
   console.log('  PMS/AIF, basis unknown  ' + unknown.length + (unknown.length ? '   (a figure, no 1Y and no launch date: ' + unknown.map(f => f.name).join(' | ') + ')' : ''));
 }
 
+// Direct plans of SIFs (D130): the SIF sibling copies its SIF_DIRECT store into DIRECT_PERF. While the store is in force
+// every SIF row has an entry, its date is DATA_DATES.sif, no key is refused, and index.html's inline block holds no SIF.
+const sifRows = master.filter(f => /SIF$/.test(f.product_class || '')), dp = W.DIRECT_PERF || {}, sda = W.__SIF_DIRECT_APPLIED || null;
+const sifDirectIssues = [];
+let inlineSif = null;
+try { const blocklib = require('./lib/blocklib.js'), inl = blocklib.locate(html, 'window.DIRECT_PERF = ').value; inlineSif = sifRows.filter(f => f.name in inl).length; }
+catch (e) { sifDirectIssues.push('inline DIRECT_PERF not readable: ' + e.message); }
+if (!sda) sifDirectIssues.push('the SIF sibling did not report its Direct copy');
+else {
+  if (sda.refused.length) sifDirectIssues.push('keys that are not SIF rows: ' + sda.refused.join(' | '));
+  if (sda.keys > 0) {
+    const missing = sifRows.filter(f => !dp[f.name]);
+    if (missing.length) sifDirectIssues.push(missing.length + ' SIF row(s) without an entry: ' + missing.slice(0, 3).map(f => f.name).join(' | '));
+    if ((W.DATA_DATES || {}).sifDirect !== (W.DATA_DATES || {}).sif) sifDirectIssues.push('DATA_DATES.sifDirect ' + JSON.stringify((W.DATA_DATES || {}).sifDirect) + ' is not DATA_DATES.sif');
+  }
+}
+if (inlineSif) sifDirectIssues.push(inlineSif + ' SIF name(s) in the inline DIRECT_PERF block');
+const sifWithFig = sifRows.filter(f => dp[f.name] && ['r1m', 'r3m', 'r6m', 'si'].some(k => dp[f.name][k] != null)).length;
+console.log('SIF Direct                ' + sifWithFig + ' of ' + sifRows.length + ' with a figure (' + (sda ? sda.copied : 0) + ' entries), as on ' + ((W.DATA_DATES || {}).sifDirect || '-')
+  + (sifDirectIssues.length ? '   *** ' + sifDirectIssues.join('; ') : ''));
+
 // Only the five CDN libraries are absent in the vm; hide exactly their "X is not defined" errors and
 // nothing else, so a real ReferenceError from a typo still counts (KNOWN_ISSUES A23).
 const CDN_GLOBAL = /: (React|ReactDOM|Chart|XLSX|PptxGenJS) is not defined$/;
@@ -106,4 +129,5 @@ if (dupes.length) failed.push('duplicate MASTER names');
 if (!html.trimEnd().endsWith('</html>')) failed.push('index.html does not end with </html>');
 if (real.length) failed.push('script errors');
 if (inMaster !== cnt(select)) failed.push('Centricity Select keys missing from MASTER');
+if (sifDirectIssues.length) failed.push('SIF Direct store');
 if (failed.length) { console.log('\n*** VERIFY FAILED: ' + failed.join('; ')); process.exit(1); }
