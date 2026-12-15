@@ -162,6 +162,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D126 | 6-Dec-2026 | The owner's answers of 6-Dec-2026: publish the share returns as on 30-Nov with dashes allowed (widens D125 for this release); remove two old Quantum gold records; add Zerodha CASE BSE Top 10 Banks ETF; wait and retry in the publish step (owner, MOD-04) | Data / Process | Active |
 | D127 | 7-Dec-2026 | The owner's answer of 7-Dec-2026, "Use the three choices": keep Hirect Ltd. and HEG Advanced Materials Ltd. with the ISINs and the 30-Nov returns; remove Hind Rectifiers Ltd., HEG Ltd. and JB Chemicals & Pharmaceuticals Ltd.; no `prev_name`; the new HEG Limited is a separate question | Data | Active |
 | D128 | 14-Dec-2026 | The owner's answers of 7-Dec and 14-Dec-2026: "Hind Rectifiers Ltd." carried to Hirect Ltd.; the demerged graphite company added as "HEG Ltd." (ISIN INE0Y9J01020; old proposals holding "HEG Ltd." now open it); the three TASK-095 wordings; the November look-through published with the HDFC 70:30 G-Sec index fund kept out of the equity look-through; the benchmark NAV file not used; Direct SIF plans to be added (TASK-102) | Data model & UI | Active |
+| D129 | 15-Dec-2026 | Expense ratios: the base expense ratio (BER) for Regular and Direct plans, from the owner's expense sheet as on 30-Nov-2026; no label change; HSBC Conservative Hybrid Direct 0.96% as the owner typed; Direct-only funds show their BER in both views; the funds without a 30-Nov BER keep their figure | Data model & UI | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1533,6 +1534,14 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** the name "HEG Graphite Ltd." (October vendor spelling) and adding HEG next month were offered and not chosen. Closes C145, C146 (C149 kept as a watch).
 - **Consequences:** TASK-100 and TASK-101 (OPS-07), PR #108; MASTER effective 7,737 -> 7,738; EQUITY_ANALYTICS 1,222 -> 1,236; `DATA_DATES.analytics` 30th November 2026. TASK-102 opened.
 - **Source:** the owner's choice cards of 7-Dec and 14-Dec-2026 (MOD-05).
+
+#### D129 - Expense ratios: the base expense ratio (BER) for Regular and Direct plans
+`Active` - 15-Dec-2026 (the Moderator's dialog with the owner, MOD-05) - **owner decision**
+- **Context:** the owner sent "Updated Expense Ratio Sheet" (as on 30-Nov-2026; total and base ratios for Regular and Direct plans). Until now `MASTER.expense` and `DIRECT_PERF.expense` held the total expense ratio (TER).
+- **Decision:** "Update the expense ratio according to attached file; take Base expense ratio or BER in case of both regular and direct plans". Choice cards: label "No label change"; timing "Start now"; the 13 funds held only as Direct plans "Copy BER to Direct view (Recommended)"; HSBC Conservative Hybrid, typed: "BER: 0.96% for Direct Plan and 1.81% for Regular Plan"; the funds without a 30-Nov BER (C151) and the BER-versus-net-returns point (C152) "Keep them as is".
+- **Rationale:** the owner's rule. Only rows dated 30-Nov-2026 are written; a blank or missing BER is never filled with the total.
+- **Consequences:** TASK-103 (OPS-08), PR #111: `tools/merge_expense_exitload.js --ratio base --month-end <date>` (step 7, after every bake, which writes the total back); MASTER 2,053 and DIRECT_PERF 1,661 expense figures; C151, C152 open.
+- **Source:** the owner's message and choice cards of 15-Dec-2026 (MOD-05).
 
 ### Analytics & credit
 
