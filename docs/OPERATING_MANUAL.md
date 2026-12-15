@@ -747,9 +747,12 @@ weren't). `MASTER.expense` and `MASTER.exit_load` both exist and are ~99% popula
 node tools/merge_expense_exitload.js --expense "<Expense ratio_<Month>.xlsx>" --exitload "<Exit Load_MF_<Month>.xlsx>"
 ```
 
-The expense workbook's **`Ratio`** column is the total TER that `expense` holds (verified against
-the embedded value). The **Regular row also carries `Direct Plan Ratio`**, so one row feeds both
-plans — `MASTER.expense` and `DIRECT_PERF[].expense`. Sanity bound is 8%, not the usual 2.25% MF
+Until Nov-2026 the expense workbook's **`Ratio`** column, the total TER, was what `expense` held. **Since TASK-103
+(15-Dec-2026, the owner's rule) `expense` holds the base expense ratio (BER) of both plans**: `--ratio base --month-end
+<YYYY-MM-DD>` (MONTHLY_UPDATE_PROCESS step 7; the month-end workbook needs both flags, an old-layout workbook without
+`--ratio` still writes the total). The bake writes the Monitor's total back, so step 7 follows every bake. The
+**Regular row also carries the Direct figure**, so one row feeds both plans — `MASTER.expense` and
+`DIRECT_PERF[].expense`. Records on the old basis: KNOWN_ISSUES C151. Sanity bound is 8%, not the usual 2.25% MF
 cap: SIF / long-short schemes in this universe genuinely run 4–6%+.
 
 **Fund managers ARE wired** (Aug-2026). The Monitor's `[Fund Manager 1]` column only ever gave one
