@@ -5674,14 +5674,18 @@ window.mfBenchmarkPerfFor = function(sub) {
         place(s, "table", PR.x, top + 0.42, PR.w, sp.pages[0].height, bottom);
         yIss = top + 0.42 + sp.pages[0].height + DS.GAP;
       }
-      sectionTitle(s, "Top Issuers", PR.x, yIss, PR.w);
-      const iss = db.issuers.slice(0,18);
+      const issAll = db.issuers.slice(0,18);
+      let iss = issAll;
       const rowsAt = pt => [[hd("Issuer"), hd("Rating", "center"), hd("%", "center")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
         ...iss.map(([n, o]) => [
           { text: n, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
           { text: o.rating, options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } },
           { text: o.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }])];
-      const tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - yIss - 0.42, [9.5, 9, 8.5, 8]);
+      // Only page 0 is drawn: with the statistics table and a second note the room can fall short, so drop the last issuers until one page holds
+      // them, and say how many are shown (never a silent cut).
+      let tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - yIss - 0.42, [9.5, 9, 8.5, 8]);
+      while (tp.pages.length > 1 && iss.length > 1) { iss = iss.slice(0, -1); tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - yIss - 0.42, [9.5, 9, 8.5, 8]); }
+      sectionTitle(s, iss.length < issAll.length ? "Top " + iss.length + " Issuers" : "Top Issuers", PR.x, yIss, PR.w);
       drawTable(s, tp.pages[0], tp.colW, PR.x, yIss + 0.42);
       place(s, "table", PR.x, yIss + 0.42, PR.w, tp.pages[0].height, bottom);
     }

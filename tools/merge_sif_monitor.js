@@ -6,7 +6,9 @@
 // trick bake_month.js uses — so what is baked in is byte-for-byte what the Section 7 "SIF
 // Monitor" card would produce from the same file. There is no second parser to drift.
 //
-//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--apply]
+//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]
+//
+// --skip-new: do not add schemes the page does not have (they are listed as SKIPPED); existing rows are updated as usual.
 //
 // --as-on is required and must be a plain long label ("31st August 2026"), so new SIF numbers can
 // never sit under last month's date (KNOWN_ISSUES A16). Unknown flags are refused (exit 2).
@@ -28,12 +30,12 @@ const blocklib = require('./lib/blocklib.js');
 const FL = require('./lib/fund_life');
 const SB = require('./lib/si_basis');
 
-const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--apply]';
+const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 
 // Strict CLI: one positional source, the value flags below, and --apply. Anything else (for
 // example a stray `--html site/index.html`) is refused instead of being mistaken for the source.
-const VALUE_FLAGS = ['--as-on', '--nav-date', '--sibling'], BOOL_FLAGS = ['--apply'];
+const VALUE_FLAGS = ['--as-on', '--nav-date', '--sibling'], BOOL_FLAGS = ['--apply', '--skip-new'];
 const opts = {}, positional = [];
 {
   const argv = process.argv.slice(2);
@@ -101,7 +103,9 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   if (!res || !res.ok) { console.error('*** parseSif failed: ' + (res && res.error)); process.exit(1); }
   console.log(`parseSif: ${res.message}\n`);
 
-  const after = sandbox.window.MASTER.filter(f => /SIF$/.test(f.product_class || ''));
+  const known = new Set(before.map(r => r.name));
+  // --skip-new (D133): update the rows the page has, leave out the schemes it does not have yet (they wait for their IRR bands).
+  const after = sandbox.window.MASTER.filter(f => /SIF$/.test(f.product_class || '') && (!opts['--skip-new'] || known.has(f.name)));
   const asOn = sandbox.window.DATA_DATES.sif;
 
   // ---------- what changed ----------
@@ -139,7 +143,8 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   }
   const keptSi = after.filter(r => r.si != null && !given.has(r.name));
   if (keptSi.length) console.log(`   WARN kept from an earlier file (this one has no figure): ${keptSi.map(r => `${r.name} ${pct(r.si)}${r.si_abs === false ? ' a year' : ' absolute'}`).join(' | ')}`);
-  if (fresh.length) {
+  if (opts['--skip-new']) console.log(`\nSKIPPED (--skip-new), in the file but not on the page: ${sandbox.window.MASTER.filter(f => /SIF$/.test(f.product_class || '') && !known.has(f.name)).map(r => r.name).join(' | ') || 'none'}`);
+  else if (fresh.length) {
     console.log(`\nNEW schemes added (no AMC prefix or IRR band — the workbook carries neither):`);
     for (const r of fresh) console.log(`   + ${r.name}   [${r.product_class} | AUM ${r.aum} | inc ${r.inception}]`);
   }
