@@ -18,6 +18,19 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Feature: hybrid fund YTM / Avg M / Mod D in the tables and the debt analytics (TASK-107, D134; feat/hybrid-ytm)
+
+### Added
+- `site/index.html`: the Hybrid MF table (Section 4 / Live Output, the deck, the Excel "Hybrid MF" sheet) has YTM, Avg M and Mod D columns after the market-cap split (a dash when missing; Hybrid SIFs have none).
+- `H.aggDebtScoped` returns `stats` (portfolio YTM, Avg Maturity, Mod Duration weighted by debt exposure: a debt fund by its amount, a hybrid fund by its amount x its debt part, renormalised over the funds with a figure; the Debt tab's exclusion set applies; direct bonds and MLDs carry none). Shown on the Debt tab, on the Debt Analytics slide (a small table above Top Issuers, laid out by the design system) and on the Excel "Debt Analytics" sheet, each with one footnote naming what the figures cover. `H.debtStatsText` and `H.debtStatsNote` format them.
+- `tools/test/hybrid_ytm.test.js` (17 checks).
+- Debt Analytics slide: the Top Issuers table is kept to one page; if the statistics table and a long skipped-funds note leave too little room, the last issuers are dropped and the heading says "Top N Issuers" (worst case rendered: 45 funds, 13 skipped, 16 issuers shown, one slide, no bounds problem).
+
+### Notes
+- No data changed: `verify_page` counts identical. Scale: MASTER ytm is a decimal (shown x100); Avg Maturity and Mod Duration are years.
+
+---
+
 ## 2026-12-16 - Data: Tata SIF figures, Month End is the AUM date, 30-Nov SIF AUM (TASK-106, D133; data/2026-11-sif-tata)
 
 - **Changed:** `tools/merge_sif_direct.js` and `tools/lib/sif_direct.js` no longer give a Direct SIF row an all-null entry for its Month End (the column is the AUM date); a NOTE is printed. `tools/merge_sif_monitor.js` gets `--skip-new` (existing SIFs updated, schemes not on the page listed as SKIPPED, not added). `tools/test/sif_direct.test.js` updated.

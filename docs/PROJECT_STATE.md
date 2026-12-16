@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 16-Dec-2026 (TASK-106 as built) - OPS-11, branch `data/2026-11-sif-tata`, not merged. Tata SIF figures (D133): Month End in the SIF files is the AUM date, so Titanium Equity and Hybrid show their Direct figures; Tata Titanium Active Asset Allocator has Regular and Direct figures and launch 12-Oct-2026; the 30-Nov AUM of 28 SIFs refreshed; the 8 new SIFs wait for IRR bands (C107). `merge_sif_monitor.js --skip-new`. `verify_page`: SIF Direct 31 of 31; `npm test` 21 files._
+_Last updated: 16-Dec-2026 (TASK-107 built) - OPS-12, branch `feat/hybrid-ytm` from `origin/main` `bf67962`, not merged (Gate B and the merge by MOD-06). Hybrid fund YTM / Avg M / Mod D columns in the Hybrid tables (page, deck, Excel) and a weighted portfolio YTM / Avg Maturity / Mod Duration in the debt analytics (tab, slide, Excel), D134; no data changed, `verify_page` counts identical; `tools/test/hybrid_ytm.test.js`._
+
+_Previous update: 16-Dec-2026 (TASK-106 as built) - OPS-11, branch `data/2026-11-sif-tata`, not merged. Tata SIF figures (D133): Month End in the SIF files is the AUM date, so Titanium Equity and Hybrid show their Direct figures; Tata Titanium Active Asset Allocator has Regular and Direct figures and launch 12-Oct-2026; the 30-Nov AUM of 28 SIFs refreshed; the 8 new SIFs wait for IRR bands (C107). `merge_sif_monitor.js --skip-new`. `verify_page`: SIF Direct 31 of 31; `npm test` 21 files._
 
 _Previous update: 16-Dec-2026 (TASK-109 built) - OPS-13, branch `data/2026-12-market-slides-2`, not merged (Gate B and the merge by MOD-06): the six Market Update pictures re-rendered from the desk's 15-Dec pager (step B5); only the Debt slide differs from the 9-Dec pager (CPI 6.17% in Nov-26 vs 6.09%). `Centricity_ExtraSlides.js` only (2,741,256 -> 2,740,740 bytes); counts unchanged; `npm test` 21 of 21. Record `docs/update-log/2026-12-16_task-109-market-slides.md`._
 
