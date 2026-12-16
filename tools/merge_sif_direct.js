@@ -11,7 +11,7 @@
 // The Regular file is the one of the same day (all SIFs). It must give the page's own Regular figures: the pair test runs on
 // one Regular basis. The pair test (the owner's test, a hard gate): Direct minus Regular, absolute, per SIF and period, within
 // [-0.05 pp, +0.05 pp + k pp x years x (1 + the Regular return of the period)] (SI: over the page's launch date). k: D130.
-// A Direct row whose Month End is not the NAV date gets an all-null entry (a dash in Direct mode only) and a WARN (owner, 16-Dec-2026).
+// Month End is the AUM date, not the return date (D133): a Direct row whose Month End is not the NAV date is only listed (NOTE), its figures are used.
 //
 // --clear (a month without a Direct file): an all-null entry for every page SIF, dated with the current DATA_DATES.sif, so
 // Direct mode shows a dash and never last month's figure under the new Regular date.
@@ -101,7 +101,7 @@ else {
   for (const l of table) console.log(`${l.state.padEnd(11)} ${l.period.padEnd(6)} ${l.years.toFixed(3).padStart(6)} ${pc(l.reg).padStart(10)} ${pc(l.dir).padStart(10)} ${(l.diff == null ? '-' : l.diff.toFixed(4)).padStart(9)} ${l.hi.toFixed(3).padStart(9)}  ${l.name}`);
   const tested = table.filter(l => l.state === 'pass' || l.state === 'FAIL'), fails = table.filter(l => l.state === 'FAIL');
   const minD = tested.length ? Math.min(...tested.map(l => l.diff)) : null, maxR = tested.length ? Math.max(...tested.map(l => l.diff / Math.max(l.years, 1e-9))) : null;
-  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither, ${table.filter(l => l.state === 'month end').length} held (Direct Month End not the NAV date)`);
+  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither`);
   console.log(`lowest D-R ${minD == null ? '-' : minD.toFixed(4)} pp; highest D-R per year ${maxR == null ? '-' : maxR.toFixed(3)} pp`);
 
   const incDiff = J.pairs.filter(x => x.d && x.d.inception && x.d.inception !== x.page.inception).map(x => `${x.page.name}: page ${x.page.inception}, Direct file ${x.d.inception} (page date kept)`);
@@ -110,7 +110,7 @@ else {
   console.log(`WARN launch date differs from the page: ${incDiff.length ? incDiff.join(' | ') : 'none'}`);
   console.log(`WARN held (the page has no Regular figure, so the Direct figure is not shown): ${basis.pageBlank.length ? basis.pageBlank.join(' | ') : 'none'}`);
   const stale = J.pairs.filter(x => SD.staleDirect(x, NAV)).map(x => `${x.page.name} (Month End ${x.d.monthEnd || 'blank'})`);
-  console.log(`WARN Direct row not of the NAV date: all-null entry, a dash in Direct mode only: ${stale.length ? stale.join(' | ') : 'none'}`);
+  console.log(`NOTE Direct row Month End (the AUM date) is not the NAV date, figures used (D133): ${stale.length ? stale.join(' | ') : 'none'}`);
   const margin = tested => tested.length ? Math.min(...tested.map(l => l.hi - l.diff)) : null;
   const tm = table.filter(l => l.state === 'pass' || l.state === 'FAIL'), mg = margin(tm), at = tm.find(l => l.hi - l.diff === mg);
   console.log(`smallest margin to the band: ${mg == null ? '-' : mg.toFixed(4) + ' pp (' + at.name + ' ' + at.period + ')'}`);

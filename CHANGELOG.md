@@ -18,6 +18,12 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Data: Tata SIF figures, Month End is the AUM date, 30-Nov SIF AUM (TASK-106, D133; data/2026-11-sif-tata)
+
+- **Changed:** `tools/merge_sif_direct.js` and `tools/lib/sif_direct.js` no longer give a Direct SIF row an all-null entry for its Month End (the column is the AUM date); a NOTE is printed. `tools/merge_sif_monitor.js` gets `--skip-new` (existing SIFs updated, schemes not on the page listed as SKIPPED, not added). `tools/test/sif_direct.test.js` updated.
+- **Data:** `site/Centricity_SIF_Refresh.js` only: Tata Titanium Active Asset Allocator gets Regular 1M and SI and launch 12-Oct-2026; the 30-Nov AUM of 28 SIFs; `SIF_DIRECT` re-baked (31 of 31 entries with a figure; Titanium Equity, Hybrid and Active Asset Allocator now show Direct). No other return changed. The 8 new SIFs wait for their IRR bands (C107).
+- **Checks:** `verify_page`: SIF Direct 31 of 31, MASTER 7,738, 0 duplicates, 0 script errors; `npm test` 21 of 21.
+
 ## 2026-12-16 - Data: Market Update slides from the desk's updated December pager (TASK-109; data/2026-12-market-slides-2)
 
 ### Changed

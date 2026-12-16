@@ -108,13 +108,13 @@ function regularBasis(pairs, nav) {
   return { differ, pageBlank };
 }
 
-// A Direct row whose Month End is not the NAV date holds figures of another day: its entry is all null (a dash in Direct mode
-// only; the Regular figures are untouched). Owner, 16-Dec-2026 (Titanium Equity and Hybrid, Month End 30-Sep-2026).
+// Month End in the desk's SIF files is the AUM (Corpus) date, not the return date (D133): a Direct row whose Month End is not
+// the NAV date is only reported (informational), never held or nulled.
 const staleDirect = (x, nav) => !!x.d && x.d.monthEnd !== nav;
 
 // The pair test (the owner's own test): Direct minus Regular, absolute, before settle, SI over the page's launch date.
 // Band (D130): [-0.05 pp, +0.05 pp + k x years x (1 + the Regular return of the period)]: the fee gap compounds on the fund's value.
-// Every page SIF and period gets a line. state: pass | FAIL | no Direct | no Regular | none | month end (held, not tested).
+// Every page SIF and period gets a line. state: pass | FAIL | no Direct | no Regular | none.
 function pairTable(pairs, nav, k) {
   const out = [];
   for (const x of pairs) for (const [key, months, label] of PERIODS) {
@@ -124,18 +124,17 @@ function pairTable(pairs, nav, k) {
     if (reg == null && dir == null) line.state = 'none';
     else if (reg == null) line.state = 'no Regular';
     else if (dir == null) line.state = 'no Direct';
-    else { line.diff = (dir - reg) * 100; line.state = staleDirect(x, nav) ? 'month end' : line.diff >= LOW_PP - 1e-9 && line.diff <= hi + 1e-9 ? 'pass' : 'FAIL'; }
+    else { line.diff = (dir - reg) * 100; line.state = line.diff >= LOW_PP - 1e-9 && line.diff <= hi + 1e-9 ? 'pass' : 'FAIL'; }
     out.push(line);
   }
   return out;
 }
 
 // The store: every page SIF has an entry. A figure only where the page has the Regular figure and the Direct file has one, and
-// the Direct row's Month End is the NAV date.
+// (D133: the Direct row's Month End is not tested.)
 function buildStore(pairs, nav) {
   const store = {};
   for (const x of pairs) {
-    if (staleDirect(x, nav)) { store[x.page.name] = { r1m: null, r3m: null, r6m: null, si: null }; continue; }
     const e = {};
     for (const k of ['r1m', 'r3m', 'r6m']) e[k] = x.d && x.d[k] != null && pageAbs(x.page, k, nav) != null ? x.d[k] : null;
     Object.assign(e, settle(x.d && x.d.si != null && pageAbs(x.page, 'si', nav) != null ? x.d.si : null, x.page.inception, nav));
