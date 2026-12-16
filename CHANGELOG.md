@@ -18,6 +18,13 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Fix: header subtitle kept whole at 1180 px (TASK-105; fix/header-subtitle)
+
+### Fixed
+- `site/index.html`, portal header: below 1280 px the title is 18 px (22 px above), so "Products Team · HNI / UHNI / Family Office" is no longer cut with "..." at 1180-1279 px (Guardian finding 2 of TASK-104). Measured at 1180/1280/1366/1920 px: header 72 px, subtitle and data-dates line whole, no overlap, nav tops unchanged, 0 console errors. No data change.
+
+---
+
 ## 2026-12-16 - Feature: deck design (one logo place, table frame, centred figures), Excel analytics centred, portal data-dates line (TASK-104, D131; feat/output-design-dates)
 
 ### Added
