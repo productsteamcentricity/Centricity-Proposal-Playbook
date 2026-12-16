@@ -143,6 +143,7 @@ GitHub Pages: https://productsteamcentricity.github.io/Centricity-Proposal-Playb
    |  desktop Chrome / Edge
    v
 CDN libs -> logo + DIRECT_PERF -> siblings 1-2 -> config -> MASTER / analytics / Select -> MF_BENCHMARK_PERF
+(D130: sibling 5 copies `SIF_DIRECT` into `DIRECT_PERF` after its SIF rows, in a try of its own.)
  -> DATA_DATES + linkIdcwToGrowth() -> window.H -> config + applyPmsPerformance() -> window.REFRESH
  -> window.EXPORTS -> #root -> sibling 3 (June) -> sibling 4 (IRR/Offshore) -> sibling 5 (SIF)
  -> RISK_MATRIX + DATA_DATES.riskMatrix -> React UI (createRoot)
@@ -166,6 +167,7 @@ sibling: that data cannot be changed in `index.html` (section 3).
 | 7 | Listed Direct Equity (returns) | `merge_direct_equity_returns.js` | own | MASTER Direct Equity returns |
 | 8-9 | Expense Ratio, Exit Load | `merge_expense_exitload.js` | own | MASTER expense / exit_load, DIRECT_PERF expense |
 | 10 | SIF Monitor | `merge_sif_monitor.js` | sibling `REFRESH.parseSif` | **SIF `var SIF` + the `DATA_DATES.sif` line** |
+| 10b | SIF Direct + SIF Regular (same day) | `merge_sif_direct.js` (D130) | `tools/lib/sif_direct.js` | **SIF `var SIF_DIRECT` + the `DATA_DATES.sifDirect` line** |
 | 11 | Fund Manager Data | `merge_fund_managers.js` | own | MASTER fund_mgr |
 | 12 | Fund Risk Ratios & 3Y Rolling (made in-house; no producer today, B8) | `merge_risk_matrix.js` | own | RISK_MATRIX + the `DATA_DATES.riskMatrix` line |
 | 13 | Market Update deck | PowerPoint COM render, then `update_market_slides.js` | - | **ExtraSlides `EXTRA_SLIDES.market`** |

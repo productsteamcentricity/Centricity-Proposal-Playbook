@@ -2920,7 +2920,8 @@ window.linkIdcwToGrowth();
   // ===== Regular / Direct plan switch =====
   // Returns a plan-adjusted clone of the fund. In Direct mode, numeric performance
   // fields (returns, AUM, expense, m-cap, debt stats) are overridden from the Direct
-  // MF Monitor (window.DIRECT_PERF, keyed by the fund's Regular name). irr_low/irr_high,
+  // MF Monitor (window.DIRECT_PERF, keyed by the fund's Regular name; the SIF entries are copied in by
+  // Centricity_SIF_Refresh.js from its SIF_DIRECT store, D130). irr_low/irr_high,
   // exit_load and taxonomy are plan-agnostic and left untouched. Funds with no Direct
   // data (Direct Equity, Bonds, FDs, some PMS/AIF) fall back to their Regular values.
   H.toDirect = function(fund) {
@@ -2929,10 +2930,13 @@ window.linkIdcwToGrowth();
     var o = Object.assign({}, fund);
     var keys = ['mtd','r1m','r3m','r6m','r1y','r2y','r3y','r5y','r10y','si','aum','expense',
                 'mcap_large','mcap_mid','mcap_small','mcap_other','ytm','avg_maturity','mod_duration'];
-    for (var i=0;i<keys.length;i++){ var k=keys[i]; if (d[k]!=null) o[k]=d[k]; }
+    // An explicit null for a return (a Direct SIF with no figure, D130) shows a dash, never the Regular figure.
+    var ret = {mtd:1,r1m:1,r3m:1,r6m:1,r1y:1,r2y:1,r3y:1,r5y:1,r10y:1,si:1};
+    for (var i=0;i<keys.length;i++){ var k=keys[i]; if (d[k]!=null) o[k]=d[k]; else if (d[k]===null && ret[k]) o[k]=null; }
     // The mark and the launch date belong to the figure: a Direct figure brings its own and never keeps a Regular mark (D116).
+    // A Direct SIF one year old or more carries si_abs false (a yearly rate, D123, D130).
     // An explicit null (a Direct upload in this session) means "no figure"; without a Direct figure all three stay Regular.
-    if (d.si != null) { if (d.si_abs === true) o.si_abs = true; else delete o.si_abs; if (d.inception) o.inception = d.inception; }
+    if (d.si != null) { if (d.si_abs === true || d.si_abs === false) o.si_abs = d.si_abs; else delete o.si_abs; if (d.inception) o.inception = d.inception; }
     else if (d.si === null) { o.si = null; delete o.si_abs; }
     o.__plan = 'Direct';
     return o;
@@ -9328,7 +9332,7 @@ function PlanToggle({ planMode, setPlanMode }) {
   const mk = (val, label) => /*#__PURE__*/React.createElement("button", {
     onClick: () => setPlanMode(val),
     title: val === 'Direct'
-      ? "Show Direct-plan performance (sourced from the Direct MF Monitor)"
+      ? "Show Direct-plan performance (sourced from the Direct MF and SIF Monitors)"
       : "Show Regular-plan performance",
     style: {
       fontFamily: "Cambria, Georgia, serif", fontSize: 12, cursor: "pointer",

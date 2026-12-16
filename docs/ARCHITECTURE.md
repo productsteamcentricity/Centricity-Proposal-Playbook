@@ -44,6 +44,7 @@ page. There is no server, database, build step, login or persistence.
 | 3 | after `#root`, L5525 | `Centricity_June_Refresh.js` | Replaces the GIFT City bucket; re-assigns 12 PMS/AIF look-throughs |
 | 4 | L5526 | `Centricity_IRR_Offshore.js` | IRR bands for ~2,065 funds by exact name; 4 funds -> Offshore Funds; RATIONALE/BENCHMARKS/LIQUIDITY entries. **After #3.** |
 | 5 | L5527 | `Centricity_SIF_Refresh.js` | Replaces SIF rows with 30 (Equity SIF 16, Hybrid SIF 14); sets `DATA_DATES.sif`; registers `REFRESH.parseSif`. **After #4.** |
+|   |  | (D130) | Also copies its `SIF_DIRECT` store (Direct SIF figures) into `window.DIRECT_PERF`, after the rows, in a try of its own; sets `DATA_DATES.sifDirect`; reports `window.__SIF_DIRECT_APPLIED` (read by `verify_page`). |
 
 Each sibling sets a marker (`window.__JUNE_REFRESH_APPLIED`, `window.__IRR_OFFSHORE_APPLIED`,
 `window.__SIF_REFRESH_APPLIED`) that no page code reads (the only reader is `tools/merge_sif_monitor.js:76`,

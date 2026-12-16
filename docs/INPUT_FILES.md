@@ -348,7 +348,10 @@ exceptions are noted under their files:
   fails a gate unless the date the parser stamps equals it. `Inception Date` is read as the true
   calendar day (`isoDayLite`; KNOWN_ISSUES A6).
 - **Regular and Direct (Nov-2026):** the desk sends two files, `SIF Monitor_(30-November-26) - Regular.xlsx` and `SIF_Direct_30 Nov 2026.xlsx`.
-  **Only the Regular file is used.** The Direct file names the same schemes with "Direct Plan"; `merge_sif_monitor.js` stops on it (exit 1, nothing written).
+  `merge_sif_monitor.js` takes **only the Regular file** (it stops on a Direct file, exit 1). Since TASK-102 (D130) the Direct file
+  feeds `merge_sif_direct.js` (step 8b) together with the Regular file of the same day listing all SIFs (`--regular`); both need the
+  same benchmark rows and month-end figures. 30-Nov-2026: `SIF 30 Nov Direct.xlsx` and `All SIF Reg_30 Nov 2026.xlsx` (re-issued
+  15-Dec-2026); the 14-Dec `SIF Monitor Direct 30 Nov.xlsx` was of another date and is not used.
 - **Since inception** is the absolute return since launch for every scheme (heading "Absolute"). From one year after launch the parser turns it into a
   yearly rate on the NAV date (D123); `--nav-date YYYY-MM-DD` is required. When a sheet shows two dates, take the NAV date: November 2026 has
   30-Nov-2026 as the NAV date and 1-Dec-2026 as the day of the file. October 2026: NAV date 2-Nov-2026 under the label "31st October 2026" (D99).

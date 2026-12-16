@@ -8,7 +8,8 @@
 // No stored figure is ever an input to the formula: both directions start from the monitor's own cell, so a second run
 // changes nothing. Values are MASTER decimals (0.12 = 12%).
 //
-// Used by bake_month.js, direct_perf.js (so also rebuild_directperf.js), merge_sif_monitor.js and absolute_si.test.js.
+// Used by bake_month.js, direct_perf.js (so also rebuild_directperf.js), merge_sif_monitor.js, merge_sif_direct.js (through
+// sif_direct.js) and the tests.
 const XLSX = require('xlsx');
 const FL = require('./fund_life');
 const { isoDay } = require('./dates');
@@ -189,23 +190,24 @@ function report(plan, basis, si, say) {
   return !basis.ok || si.stop.length > 0 || si.bad.length > 0;
 }
 
-// ---------- SIF Monitor: is this the Regular file of this NAV date, with absolute figures? ----------
+// ---------- SIF Monitor: is this the file of this plan and NAV date, with absolute figures? ----------
 function readSifMonitor(file) {
-  const wb = XLSX.readFile(file, { cellDates: true }), out = { heads: [], dates: [], rows: [] };
+  const wb = XLSX.readFile(file, { cellDates: true }), out = { heads: [], dates: [], rows: [], monthEndColumn: false };
   for (const sn of wb.SheetNames) {
     const ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) continue;
     const a = gridOf(ws), h = a.findIndex((r, i) => i <= 30 && r && r.some(v => /^scheme name$/i.test(String(v == null ? '' : v).trim())));
     if (h < 0) continue;
     const H = a[h].map(v => v == null ? '' : String(v).trim()), at = re => H.findIndex(x => re.test(x));
-    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i) };
+    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i), me: at(/^month end$/i) };
     if (c.si < 0) continue;
+    if (c.me >= 0) out.monthEndColumn = true;
     out.heads.push(groupHeading(a, h, c.si));
     for (let i = 0; i < h; i++) for (const v of a[i] || []) if (v instanceof Date && !isNaN(v)) out.dates.push(isoDay(v));
     for (let i = h + 1; i < a.length; i++) {
       const r = a[i] || [], nm = r[c.name] == null ? '' : String(r[c.name]).trim();
       const inc = c.inc >= 0 && r[c.inc] instanceof Date ? isoDay(r[c.inc]) : null;
       if (!nm || nm.length > 120 || (inc == null && (c.aum < 0 || num(r[c.aum]) == null))) continue;   // headings, index rows, prose
-      const rec = { name: nm, inception: inc }; for (const k of ['r1m', 'r3m', 'r6m', 'si']) { const v = c[k] < 0 ? null : num(r[c[k]]); rec[k] = v == null ? null : v / 100; }
+      const rec = { name: nm, inception: inc, monthEnd: c.me >= 0 && r[c.me] instanceof Date ? isoDay(r[c.me]) : null }; for (const k of ['r1m', 'r3m', 'r6m', 'si']) { const v = c[k] < 0 ? null : num(r[c[k]]); rec[k] = v == null ? null : v / 100; }
       out.rows.push(rec);
     }
   }
@@ -213,8 +215,10 @@ function readSifMonitor(file) {
 }
 const SIF_PERIODS = [['r1m', 1, '1 Month'], ['r3m', 3, '3 Months'], ['r6m', 6, '6 Months']];
 // Every problem stops the run. Nothing here sees a NAV date that is wrong by a few days.
-function checkSifMonitor(m, nav) {
-  const direct = m.rows.filter(r => /\bdirect\b/i.test(r.name)), cells = [], votes = { absolute: 0, yearly: 0 };
+// plan: 'Regular' (the default: merge_sif_monitor.js) or 'Direct' (merge_sif_direct.js, D130): every row must be of that plan.
+function checkSifMonitor(m, nav, plan) {
+  plan = plan || 'Regular';
+  const isDirect = r => /\bdirect\b/i.test(r.name), direct = m.rows.filter(isDirect), notDirect = m.rows.filter(r => !isDirect(r)), cells = [], votes = { absolute: 0, yearly: 0 };
   for (const r of m.rows) {
     if (!r.inception) continue;
     for (const [k, n, label] of SIF_PERIODS) {
@@ -229,7 +233,8 @@ function checkSifMonitor(m, nav) {
   if (!m.heads.length || !m.rows.length) fails.push('no sheet with scheme rows and a SINCE INCEPTION column');
   if (named.some(g => !/^absolute/i.test(g))) fails.push(`the group heading above SINCE INCEPTION is "${named.find(g => !/^absolute/i.test(g))}", not "Absolute"`);
   else if (!named.length && (votes.yearly || !votes.absolute)) fails.push(`no group heading, and the vote does not say absolute (${votes.absolute} absolute, ${votes.yearly} yearly)`);
-  if (direct.length) fails.push(`${direct.length} Direct plan row(s): this is not the Regular file (${direct.slice(0, 2).map(r => r.name).join(' | ')})`);
+  if (plan === 'Direct') { if (notDirect.length) fails.push(`${notDirect.length} row(s) that are not Direct plans: this is not the Direct file (${notDirect.slice(0, 2).map(r => r.name).join(' | ')})`); }
+  else if (direct.length) fails.push(`${direct.length} Direct plan row(s): this is not the Regular file (${direct.slice(0, 2).map(r => r.name).join(' | ')})`);
   if (m.dates.length && !m.dates.includes(nav)) fails.push(`the workbook is dated ${[...new Set(m.dates)].join(' and ')}, not ${nav}`);
   if (cells.length) fails.push(`${cells.length} return cell(s) do not fit the launch date on ${nav}: ${cells.slice(0, 6).join(' | ')}`);
   return { ok: !fails.length, fails, cells, votes, heading: named[0] || null };

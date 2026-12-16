@@ -58,8 +58,9 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    error (unknown flag, bad `--as-on`, missing value, duplicate input, a missing source or `--html` path
    in every tool). Exit 0 still needs a full read.
    `bake_month.js` requires `--nav-date` and `--nav-date-direct`, and `merge_sif_monitor.js` requires `--as-on` and `--nav-date`
-   (the real NAV date of each file: they set the since-inception figures, D116 and D123). The SIF step takes **the Regular file
-   only**: `node tools/merge_sif_monitor.js "<M>/<SIF monitor, Regular plans>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30`.
+   (the real NAV date of each file: they set the since-inception figures, D116 and D123). Step 8 takes **the Regular file
+   only**, then step 8b (D130) the Direct file with the Regular one: `node tools/merge_sif_direct.js "<M>/<SIF Direct>.xlsx" --regular "<M>/<SIF Regular, all SIFs>.xlsx" --as-on "<as step 8>" --nav-date <as step 8>`
+   (no Direct file: `node tools/merge_sif_direct.js --clear`). Step 8: `node tools/merge_sif_monitor.js "<M>/<SIF monitor, Regular plans>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30`.
    When the sheet shows two dates, take the NAV date (November 2026: 30-Nov, not 1-Dec). A since-inception figure that the bake
    refuses is never guessed: ask, record the answer in `tools/data/si_checks.json`; any change to that file makes the refresh High risk.
    PMS-alias, Reckoner and AIF pins live only in
