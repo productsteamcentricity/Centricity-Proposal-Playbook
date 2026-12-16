@@ -4,6 +4,9 @@ Approved by the owner on 3-Dec-2026 (D120). This is the short version every Mode
 asks for more ceremony (more chats, more review rounds, more records), this file wins. The safety rules of `CLAUDE.md` and the
 owner's approvals (`FILE_OWNERSHIP_AND_CHANGE_CONTROL.md` section 7) are not relaxed.
 
+Amended on 16-Dec-2026 (D132, the owner's directive on token efficiency, lean code and faster delivery): among equally reliable ways,
+the one that uses the least usage wins; quality, correctness, security and the owner's approvals are not relaxed.
+
 **Goal:** reliable work for the least usage. The largest cost is a long chat: its whole history is processed again at every step.
 So: short chats, small context packages, few reviewers, facts in files.
 
@@ -27,6 +30,10 @@ So: short chats, small context packages, few reviewers, facts in files.
 | A build that needs its own branch, or lasts longer than a turn | one child session in its own worktree, with one task |
 | Work on different files that really can run at once | at most two child sessions |
 
+- **Direct execution first.** When the place to change is known and the change is small (one or two files, no data block), the Moderator
+  does it itself; a worker only when that costs less than doing it here.
+- **One worker does the whole task**: it investigates, plans, builds, tests, writes the docs and opens the PR in one pass. Separate
+  planning agents (`repo-archaeologist`, `principal-architect`) only for an architectural change or a cause nobody knows yet.
 - Every worker gets a ticket and nothing else: task ID, objective, exact files, essential facts, required change, constraints, acceptance,
   tests, report form (at most 30 lines; long evidence goes to a file). Never a chat history.
 - **One task per child session.** When its work is merged or rejected, its report is filed and its branch is on GitHub, it is archived.
@@ -41,8 +48,8 @@ Take the cheapest model that does the work reliably; the agent files carry the d
 
 | Work | Model |
 |---|---|
-| Records, document drafts, git mechanics, searches, the pre-push scan, scripted checks, browser and Office checks | Sonnet (Haiku for pure lookups) |
-| Page code, tools, financial logic, data reconciliation, the Guardian's and the financial review | the main model (Opus) |
+| Records, document drafts, git mechanics, searches, the pre-push scan, scripted checks, browser and Office checks; routine page code (labels, styling, layout, alignment, export formatting) | Sonnet (Haiku for pure lookups) |
+| Financial logic, data tools and their gates, data reconciliation, hard multi-module code, the Guardian's and the financial review | the main model (Opus) |
 | A problem that a first attempt did not solve | one step up, with a changed approach, never the same try again |
 
 Note in the task's record when a model was clearly too weak or stronger than needed, and change the default.
@@ -51,13 +58,13 @@ Note in the task's record when a model was clearly too weak or stronger than nee
 
 | Risk (section 7 of the change-control file) | Before the build | Before the merge |
 |---|---|---|
-| Low: records, typos | nothing | the Moderator's own read, the CI check, a scripted scan for names and secrets |
-| Material | a short plan in the ticket | one Guardian review of the diff; the security scan |
-| High: data, siblings, exports, calculations, gates | a one-page contract and **one** Guardian pre-check | one Guardian review of the diff; `financial-data-reviewer` if figures change; `qa-verifier` if a client output changes; the Moderator repeats the decisive check with a script; the owner's yes where the rules ask for it |
+| Low: records, typos, labels, styling without logic | nothing | the Moderator's read of the diff, the CI check, a scripted scan for names and secrets; no AI reviewer |
+| Material: page or export code, a tool without data gates; no figure changes | a short plan in the ticket | the worker's own tests and output checks (render, Excel, browser); one Guardian review of the diff; no separate `qa-verifier` unless the worker could not run the output checks |
+| High: data or figures, siblings, calculations, data gates, a new data flow or architecture | a short plan in the ticket; a Guardian pre-check **only** for a new data flow or architecture | one Guardian review of the diff; `financial-data-reviewer` only if figures change; the Moderator repeats the decisive check with a script; the owner's yes where the rules ask for it |
 
-- **One round.** Conditions of a pre-check are met in the build and checked at the diff review. There is a second full round only after a STOP. A review is valid only
-  for the head SHA it read: after any later commit or merge, CI runs again and the Guardian checks only the difference from the reviewed SHA (one short
-  check). Only the commit that records the verdict in the update log needs no new check.
+- **One round.** Conditions of a pre-check are met in the build and checked at the diff review. There is a second full round only after a STOP. After a fix round the Moderator reads
+  the difference from the reviewed SHA and repeats the decisive check; CI runs again. A second Guardian look only when the fix changes logic
+  the review did not ask for.
 - No parallel reviewers on the same question, unless a wrong answer would reach clients and could not be seen afterwards.
 - Reviewers get the diff, the contract and the question; they do not rebuild the project.
 - **Gate C (change-control section 8) is not relaxed:** every change to `site/` or `tools/` gets its checks for that kind of change. A routine monthly refresh
@@ -68,7 +75,9 @@ Note in the task's record when a model was clearly too weak or stronger than nee
 - **Claim.** With one writer at a time, the claim is in force when the Moderator says so to the worker; its row is written into
   `ACTIVE_CHANGE_REGISTER.md` with the next record. Before a second writer starts, and before a Moderator
   succession, the rows of all running writers are on `origin/main`. A monthly refresh always needs its row there first: it owns all six files and publishes by itself.
-- **One record per release**, in one docs PR: release row, task status, baseline, decision, changelog line. It also carries the next claim.
+- **Records ride with the work.** With one writer there is no separate claim PR: the claim is in force on the Moderator's word and the
+  worker writes the register rows, the changelog line, the state entry and the decision in its own PR. After the merge, the live check is
+  reported to the owner and its line (merge SHA, live 7 of 7) goes into the next docs change, batched, not a PR of its own.
   Nothing is written twice; a register gets a row, not a story.
 - Live working files (contracts, evidence, samples) stay in `monthly-updates/<month>/_review/`, local only.
 
@@ -87,6 +96,9 @@ worker. All workers, and the owner's other projects in the same account, draw on
 | Critical | over 80% used | finish or park safely, commit and push, keep the state files true; only urgent fixes until the reset |
 
 Large multi-agent workflows are used only when the owner asks for one, or when the work cannot be done safely in another way.
+
+- Before each task, a short internal check (no agent): what context is needed, direct or one worker, the cheapest capable model, what can
+  be combined. Never start work that the remaining weekly allowance cannot finish; park it safely instead.
 
 ## 7. Project memory
 
@@ -139,3 +151,12 @@ scan finds no secret, and no client name in the git part. The owner is told whic
 - Not possible from a chat: changing its own model, seeing the cost of one worker, opening a chat for the owner without a click. Archiving can
   be refused by the app.
 - For work while the owner is away the Moderator sets a fallback wake-up; on 3-Dec-2026 a finished worker did not wake the Moderator while the computer was in standby.
+
+## 11. Lean code (D132)
+
+- Reuse what the page and `tools/lib/` already have (functions, styles, helpers, the pinned libraries); extend before adding.
+- The smallest change that meets the request: a targeted patch, no rewrite, no reformatting, no unrelated improvement (log those in
+  `docs/KNOWN_ISSUES.md`).
+- No new abstraction, wrapper, configuration, dependency or fallback without a present need; handle realistic inputs, not imagined ones.
+- Comments only for non-obvious rules; code a person can read, not compressed.
+- Tests in proportion: the smallest relevant set while building, the full `npm test` and `verify_page` once before the PR.
