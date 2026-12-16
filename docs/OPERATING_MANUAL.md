@@ -468,6 +468,28 @@ adds "Indicative ranges for debt mutual funds are based on the category average 
 - **Stale YTMs:** a fund house can be missing from a month's update while its returns are fresh (November 2026: Canara Robeco, Shriram). Check S
   finds it; the answer for one month goes into `oneMonth` of `tools/data/debt_ytm_map.json` and changes the averages only, never a fund's stored YTM.
 
+**The deck's logo lives in the slide masters; four accepted risks** (16-Dec-2026, TASK-104, D131; see *The deck logo goes on
+EVERY slide*):
+- **The divider mask depends on the art.** `CTY_DIVIDER` paints a white strip (x 12.27-12.44, y 0-0.76) over the top of the
+  divider images' black vertical line (x 12.31-12.40) so the line starts below the logo. A new divider image that is not white
+  at the top right, or moves its line, shows a white patch or a line through the logo: look at the three dividers in every
+  render after replacing one (`tools/dev/render_pptx.ps1`).
+- **The logo lives in the slide layouts**, not on the slides: a script or a test that looks for it among a slide's shapes
+  finds nothing (read `CustomLayout.Shapes`, or the recorder's `defineSlideMaster` objects). A desk user changes it under
+  View > Slide Master. An image slide must carry its picture as the slide background; an `addImage` would cover the logo.
+- **The Thank You is outside the masters**: its picture and its large closing mark stay on the slide (`closingSlide`), so
+  `check_pptx_bounds.js` excepts a slide with a full-bleed picture and no layout logo.
+- **The 1.5 pt frame reaches about 0.01 in past each table edge** (PowerPoint centres a border on the cell edge). The layout
+  log and `check_pptx_bounds.js` measure the cells, not the line; nothing is planned that close to the footer.
+
+**Excel styling goes only through `centreXlsx`** (TASK-104, D131). SheetJS 0.18.5 community writes no alignment, borders or
+fills; `saveXlsx` writes the workbook, centres the named sheets with SheetJS's own zip engine (`XLSX.CFB`) and downloads it,
+or falls back to `XLSX.writeFile` with the same workbook. Do not add a styling library or upgrade xlsx (pinned); to centre
+another sheet, add its name to the `saveXlsx` call. `xlsx_centre.test.js` checks every value against a plain export.
+
+**The portal's data-dates line reads six DATA_DATES keys** (`window.dataDatesLine`: performance, analytics, stocks, sif, pms,
+riskMatrix; debtYtm and sifDirect are not shown). A new date key appears there only when it is added to that list.
+
 ### Data-hygiene traps on every refresh
 
 - **Issuer names carry the instrument, not just the issuer**, and the layout changed with the
@@ -560,16 +582,36 @@ the console is clean. Needs internet for the five CDN libraries.
 ## The deck logo goes on EVERY slide
 
 Whatever the user picks in the header switcher (Centricity / OneDigital / an uploaded
-file) reaches the export as `window.__SELECTED_LOGO`, and `stampLogo` puts it on every slide —
-native *and* full-bleed image ones. Three boxes, defined once:
+file) reaches the export as `window.__SELECTED_LOGO`, and every slide shows it — native *and*
+full-bleed image ones. Since 16-Dec-2026 (TASK-104, D131) the logo lives in **slide masters**, in one
+place: `buildDeck` defines four masters on every export, single-tab ones included, each holding the
+logo once (`logoParts`: the plate, if any, then the picture), in the ink its ground needs:
+
+| Master | Objects | Used by |
+|---|---|---|
+| `CTY_BAND` | black header band, gold strip, logo (dark ground) | every native content slide (`contentSlide`) |
+| `CTY_DARK` | logo (dark ground) | an image slide measured or known as dark (Market Update, Disclaimer) |
+| `CTY_LIGHT` | logo (light ground) | the cover, the native dividers, a light non-divider image slide |
+| `CTY_DIVIDER` | a white mask `x 12.27, y 0, 0.17 x 0.76`, then the logo (light ground) | the three divider images |
+
+Two boxes, defined once:
 
 | | |
 |---|---|
-| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the house position, used by `applyMaster` and by every image slide with a black header band |
-| `LOGO_DIVIDER` | `x 10.10, y 0.22, w 2.02, h 0.44`: the header box moved left of the vertical line of the cover and the dividers (x 12.31-12.40), used by the cover, the three divider images and the native dividers (TASK-092, D119) |
+| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the one place, used by all four masters |
 | `LOGO_CLOSING` | `x 8.47, y 4.33, w 4.06, h 0.89` — the larger slot the Thank You slide's own design uses; same 4.6:1 aspect, so one image serves both |
 
-**No slide image may carry a baked-in logo any more**, or the deck double-stamps. The Disclaimer
+`LINE_TOP` (0.76 = the header box's bottom + 0.10) is where the vertical line of the cover and the
+dividers starts; it runs down to the black bar (6.60). `LOGO_DIVIDER` (x 10.10, TASK-092) is gone.
+
+**Master objects lie behind the slide's own objects.** So an image slide carries its picture as the
+slide background (`slide.background = { data, path: 'bg.png' | 'bg.jpg' }`, by the data's type), never as
+an `addImage`, or the picture would hide the logo; and nothing a slide draws may cover the header box
+(`check_pptx_bounds.js` reports a slide shape over the logo). The Thank You is the one slide outside
+the masters: its picture and its large closing mark are drawn on the slide (`closingSlide`, `stampLogo`
+at `LOGO_CLOSING`). A desk user moves or deletes the logo under View > Slide Master.
+
+**No slide image may carry a baked-in logo any more**, or the deck shows two. The Disclaimer
 and Thank You renders have their logo picture shape deleted before export (see below); the
 dividers and Market Update slides never had one — their top-right is empty by design.
 
@@ -577,18 +619,18 @@ dividers and Market Update slides never had one — their top-right is empty by 
 `LogoSwitcher`) trims its fully transparent margins once on a canvas and records the mark's aspect
 (`window.__SELECTED_LOGO_ASPECT`). An SVG and an image above about 25 megapixels are not trimmed: their aspect is the
 picture's own width / height, and their ink is measured on a copy whose longer side is 1600 px; they keep their own source where
-their own ink is used, and reach the deck as a PNG where they are redrawn in the other ink (corrected 3-Dec-2026, Gate B of PR #81). The trimmed view is keyed by its source, so a previous logo never shows. `stampLogo` then
+their own ink is used, and reach the deck as a PNG where they are redrawn in the other ink (corrected 3-Dec-2026, Gate B of PR #81). The trimmed view is keyed by its source, so a previous logo never shows. `logoParts` then
 places the mark "contain" in its box: the full width or the full height, whichever the aspect allows; right-aligned in
-`LOGO_HEADER` and `LOGO_DIVIDER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
+`LOGO_HEADER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
 (a vm, no canvas) the box is used as before. Why: a logo file can carry wide transparent margins, and the whole-image
 stretch made such a mark look half the size of the Centricity one.
 
 **The surface decides the ink** (2-Dec-2026, TASK-092, D119; closes C68). The same logo is drawn in white on a dark ground and in
 black on a light one; only one picture is stored, and the other ink is made from it at run time.
-- **What lies behind the box.** Native slides know it: `applyMaster` draws its own black band ('dark'); the cover and the
-  native dividers are white ('light'). Image slides are measured: `imageGround` takes the median tone under the logo's own box in
-  each image of the deck, because the artwork is replaced month by month. If an image cannot be measured, the ground given
-  in the `imgSlide` call is used. The page header runs from black to gold, and white shows on all of it.
+- **What lies behind the box.** Native slides know it: `CTY_BAND` draws its own black band ('dark'); the cover and the
+  native dividers are white ('light'). Image slides are measured: `imageGround` takes the median tone under `LOGO_HEADER`
+  (`LOGO_CLOSING` for the Thank You) in each image of the deck, because the artwork is replaced month by month, and the
+  ground picks the master. If an image cannot be measured, its known ground is used (a divider 'light', any other 'dark'). The page header runs from black to gold, and white shows on all of it.
 - **What the logo is made of** (`logoInk`, a pure function). A mark is redrawn only if every solid pixel has the same neutral
   tone, near white or near black, on a transparent ground. One letter or dot of another tone or colour is enough to leave
   it alone; only faint edge pixels may stray, up to 2%.
@@ -606,12 +648,11 @@ black on a light one; only one picture is stored, and the other ink is made from
   (C100: a larger original from the desk).
 
 **`forEach(imgSlide)` is a trap.** `forEach` passes *(value, index, array)*, and `imgSlide`'s
-second parameter is the logo box (the third is the ground), so the index lands there as a bogus box and the logo silently
-vanishes. Only `market[0]` survived, because index 0 is falsy and fell back to the default. Always
-wrap: `(ES.market || []).forEach(img => imgSlide(img))`.
+second parameter is the divider flag, so the index would turn every market slide after the first into a divider
+(the white mask on its art). Always wrap: `(ES.market || []).forEach(img => imgSlide(img))`.
 
 Verify by geometry, not by data: PptxGenJS rewrites `obj.image` to `"preencoded.png"`, so compare
-each image object's `options` box against the three constants. Intercept `PptxGenJS.prototype.writeFile`
+each master's image object (`defineSlideMaster` objects) and the closing slide's image against the two boxes. Intercept `PptxGenJS.prototype.writeFile`
 to capture the built deck — do **not** wait on `write('base64')`, which stalls forever on a hidden
 page. `window.EXPORTS.exportPpt(selected, corpus, unit)` drives a build directly, which avoids
 needing 100% allocated to enable the toolbar button.
@@ -629,9 +670,16 @@ proposal lost its GRAND TOTAL off the bottom of the slide. Traps when you touch 
   them to `planTable`; place content between `DS.TOP` and the `bottom` that `contentSlide` returns.
 - **pptxgenjs gives a cell without `margin` its own 0.1" / 0.05" margins**, and the engine measures
   with `DS.CELL_M`; `drawTable` writes the margin into every cell, so draw tables only with it.
+- **Every table is framed** (TASK-104, D131): `drawTable` passes its rows through `frameRows`, which gives each cell its own
+  `[top, right, bottom, left]` border, `DS.FRAME` (1.5 pt black) on the table's outside edges, `DS.BORDER` inside. A table
+  drawn with a direct `addTable` must call `frameRows` too (the allocation grid and the Net Asset Allocation breakdown do).
+  pptxgenjs writes into the options it is given and the header rows are shared by the pages of a split table, so
+  `frameRows` always returns new cells and new border objects; never set a border on a shared cell.
+- **Figures are centred** in the Fund Performance, Portfolio Matrix, analytics and liquidity tables (names and group rows
+  left; `pptx_layout.test.js` checks it). The Net Asset Allocation amounts stay right-aligned.
 - **Table width is the sum of `colW`**, whatever `w` says. Cell `margin` is in inches
   `[top, right, bottom, left]`; a text box's `margin` is in **points**.
-- **Never `autoPage`** (its added slides skip `applyMaster`, so no header and no logo) and never rely
+- **Never `autoPage`** (its added slides skip `applyMaster` and the `CTY_BAND` master, so no header and no logo) and never rely
   on `fit: 'shrink'` (PowerPoint applies it only when the text is edited).
 - **New characters in slide text:** the width table covers ASCII and — – ₹ † • ’ “ ”; anything else
   is measured at 0.55 em, which errs wide (taller rows), never clipped.
@@ -698,7 +746,7 @@ September 2026 export: 1,768 KB raw → 1,308 KB at quality 82, 5 slides, all 20
 - **Slides 1-5 shipped with a baked-in Centricity logo** (a ~123x27pt picture at top-right) and
   slides 1-3 + 6 with a slide-number placeholder. Delete both before exporting, exactly as for the
   closing slides: every type-13 picture narrower than 400pt, and every placeholder of type 13.
-  Otherwise `stampLogo` double-stamps. (The 5-slide set live before this had a stray "5" baked in.)
+  Otherwise the deck shows two logos (the master's and the baked one). (The 5-slide set live before this had a stray "5" baked in.)
 - PowerPoint's `Slide.Export` fails on the long scratchpad path; export to a short temp dir.
 - The first copy (11:28) carried September's "OVERALL MARKET UPDATE" slide over word for word,
   titled "– August 2026". The desk re-issued the deck at 17:14 with a rewritten "– September 2026"

@@ -159,7 +159,7 @@ check('the note about left-out records: every such record is in US dollars or of
 // ---- 10. Excel, the upload of a SIF, the deck ----
 class Slide { constructor() { this.items = []; } addText(t, o) { this.items.push({ t, o }); } addTable(r, o) { this.items.push({ r, o }); } addShape() {} addImage() {} addChart() {} }
 class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
-  defineLayout() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
+  defineLayout() {} defineSlideMaster() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
 const words = s => s.items.filter(i => i.t).map(i => Array.isArray(i.t) ? i.t.map(x => x.text).join('') : String(i.t)).join('\n');
 (async () => {
   try {

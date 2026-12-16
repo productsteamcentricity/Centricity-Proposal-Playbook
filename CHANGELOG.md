@@ -18,6 +18,26 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Feature: deck design (one logo place, table frame, centred figures), Excel analytics centred, portal data-dates line (TASK-104, D131; feat/output-design-dates)
+
+### Added
+- `site/index.html`, deck: four slide masters defined on every export (`pptx.defineSlideMaster`, single-tab exports included): `CTY_BAND` (black header band, gold strip, logo), `CTY_DARK` and `CTY_LIGHT` (logo only), `CTY_DIVIDER` (a white mask over the top of the divider art's vertical line, then the logo). The logo is drawn once per master in `LOGO_HEADER` (x 11.21, y 0.22, 2.02 x 0.44), in the ink its ground needs, plate included (`logoParts`). Image slides (Market Update, dividers, Disclaimer) carry their picture as the slide background (`slide.background = { data }`) so the master's logo shows above it.
+- `site/index.html`, deck: `DS.FRAME` (1.5 pt black) and `frameRows(rows, nCols)`: every deck table gets a 1.5 pt black outside frame, inside lines unchanged (0.5 pt grey); spans honoured, new cell and options objects per draw. Used by `drawTable` and the two direct `addTable` calls (allocation grid, Net Asset Allocation breakdown).
+- `site/index.html`, Excel: `centreXlsx(bytes, sheets)` and `saveXlsx(wb, name, sheets)`: the proposal workbook is written with `XLSX.write`, then the Equity Analytics and Debt Analytics sheets are centred from column B onward with SheetJS's own zip engine (`XLSX.CFB`, part of xlsx 0.18.5; no new library, no upgrade) and downloaded under the same file name. Without the zip engine, a Blob download or a text codec, or on any error, it saves through `XLSX.writeFile` exactly as before. `window.EXPORTS._xl.centreXlsx` (read-only, for tests); `window.EXPORTS._ds.frameRows`.
+- `site/index.html`, portal: `window.dataDatesLine()` and a small italic line under the header title: every DATA_DATES date the dashboard shows, equal dates grouped ("Performance, analytics, shares and SIF as on 30th November 2026 · PMS/AIF as on 31st October 2026 · risk ratios as on 30th September 2026"); read at render, so a Section 7 upload updates it. The footer line is unchanged.
+- `tools/test/xlsx_centre.test.js` (27 checks; 21 test files): the whole Excel main path with a stubbed download, values cell by cell equal to a plain export, B onward of the two sheets centred, column A and other sheets as written, the fallbacks.
+
+### Changed
+- Deck cover and native dividers (`applyDividerMaster`): the vertical line is black and runs from just below the logo (y 0.76) to the black bar (6.60), as on the image dividers; the beige circles are kept. The cover and native dividers use `CTY_LIGHT`; the image dividers `CTY_DIVIDER`. `LOGO_DIVIDER` (x 10.10) is gone: one logo place on every slide but the Thank You, which keeps its large closing mark (`LOGO_CLOSING`, picture + logo on the slide, no master).
+- Deck alignment: Fund Performance figures (returns, Inc., AUM, market-cap split, YTM, Avg M, Mod D; benchmark and weighted rows), Portfolio Matrix figures (both tables), the Equity Analytics "% Eq" and Debt Analytics "%" columns and the Portfolio Liquidity "%" column are centred (names, group and benchmark label rows stay left). Net Asset Allocation amounts stay right-aligned.
+- `applyMaster` draws the title, footer rule and page number only (band, strip and logo come from `CTY_BAND`). The ground of an image slide is measured under `LOGO_HEADER`.
+- Portal header: the title and subtitle stay on one line (`.title-block`, `.title-row`); on a narrow screen the subtitle, then the date line, is cut with an ellipsis; the header stays 72 px.
+- `tools/dev/render_pptx.ps1` writes a record per slide (layout name, background fill) and the layout's own shapes; `tools/dev/check_pptx_bounds.js` treats a picture background as full-bleed and checks one layout logo per slide inside the header box (a closing slide excepted) with no slide shape over it.
+- Tests: the 8 recording PptxGenJS stubs get `defineSlideMaster` (and `addSlide(opts)` where masters are read); `pptx_layout.test.js` checks the frame of every table (pages of split tables and repeated exports included), the centred figures and the masters; `logo_ink.test.js` reads the logo from the slide's master and checks the divider line starts below it; `labels_notes.test.js` reads the logo box from the masters and has the date-line cases.
+- Docs: OPERATING_MANUAL (deck section, traps), PRD, ARCHITECTURE, TESTING, INTERFACE_CONTRACTS, ARCHITECTURE_AND_DEPENDENCY_MAP, KNOWN_ISSUES_AND_REGRESSION_RISKS, DECISIONS D131, KNOWN_ISSUES C156, update log `docs/update-log/2026-12-16_task-104-output-design-dates.md`.
+
+No data block and no sibling changed: `verify_page` output identical to the base (MASTER 7,738, Centricity Select 184, RISK_MATRIX 1,088, EQUITY_ANALYTICS 1,236, SIF Direct 28 of 31, 0 duplicates, 0 script errors).
+
 ## 2026-12-15 - Feature and data: Direct plans of SIFs in the Regular/Direct switch, as on 30-Nov-2026 (TASK-102; feat/sif-direct-plans)
 
 ### Added

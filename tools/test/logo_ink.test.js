@@ -1,5 +1,5 @@
 // Regression test for TASK-092: the logo presets, the ink a logo takes on each surface, the plate behind a mark that
-// may not be recoloured, and the logo's place on the divider slides. Runs site/index.html in a vm (as
+// may not be recoloured, and the logo's one place on every slide, held in slide masters (TASK-104). Runs site/index.html in a vm (as
 // tools/verify_page.js does) with a recording PptxGenJS and a small canvas made of pixel arrays. Nothing is written.
 //   node tools/test/logo_ink.test.js [site folder]
 const fs = require('fs');
@@ -155,13 +155,30 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
     check('imageGround: an unreadable image is null', await W.imageGround('data:image/png;test,none', box, 13.333, 7.5) === null);
   }
 
-  // ---- 3. the deck: one logo per slide, in the ink its ground needs ----
+  // ---- 3. the deck: one logo per slide, in the ink its ground needs, in one place (TASK-104) ----
+  // Every slide but the Thank You takes its logo from a slide master (CTY_BAND, CTY_DARK, CTY_LIGHT, CTY_DIVIDER) in the
+  // header box; an image slide carries its picture as the slide background. drawnOf lists what a slide shows in drawing
+  // order: its master's objects first, then its own.
   class Slide { constructor() { this.items = []; } addText(t, o) { this.items.push({ type: 'text', t, o }); } addTable(r, o) { this.items.push({ type: 'table', r, o }); }
     addShape(k, o) { this.items.push({ type: 'shape', k, o }); } addImage(o) { this.items.push({ type: 'image', o }); } addChart(k, d, o) { this.items.push({ type: 'chart', o }); } }
-  class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
-    defineLayout() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
+  class Pptx { constructor() { this.slides = []; this.masters = {}; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
+    defineLayout() {} defineSlideMaster(m) { this.masters[m.title] = m; }
+    addSlide(o) { const s = new Slide(); s.master = o && o.masterName; s.pptx = this; this.slides.push(s); return s; }
+    writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
   W.PptxGenJS = Pptx;
   H.buildOverlapPng = () => null;
+  const HB = { x: 11.21, y: 0.22, w: 2.02, h: 0.44 }, CB = { x: 8.47, y: 4.33, w: 4.06, h: 0.89 };
+  const inBox = (o, b) => o.x >= b.x - 1e-6 && o.y >= b.y - 1e-6 && o.x + o.w <= b.x + b.w + 1e-6 && o.y + o.h <= b.y + b.h + 1e-6;
+  const drawnOf = s => [...(((s.master && s.pptx.masters[s.master]) || {}).objects || [])
+    .map(x => x.image ? { type: 'image', o: x.image, from: 'master' } : { type: 'shape', k: x.rect ? 'rect' : '?', o: x.rect || {}, from: 'master' }), ...s.items];
+  const pictureOf = s => (s.background && s.background.data) || ((s.items.find(i => i.type === 'image' && i.o.w > 13) || {}).o || {}).data || null;
+  function kindOf(s) {
+    const bg = s.background && s.background.data;
+    if (bg) return [ES.marketDivider, ES.portfolioDivider, ES.annexureDivider].includes(bg) ? 'divider' : 'band';
+    const full = s.items.find(i => i.type === 'image' && i.o.w > 13);
+    if (full) return full.o.data === ES.thankyou ? 'closing' : 'band';
+    return s.items.some(i => i.type === 'shape' && i.k === 'ellipse') ? 'divider' : 'band';
+  }
   const fund = W.MASTER.find(f => f.product_class === 'Mutual Fund' && f.asset_class === 'Equity' && f.r1y != null);
   const DARK = 'data:image/png;base64,DARKGROUND', LIGHT = 'data:image/png;base64,LIGHTGROUND';
   const deck = async (viewOf, only) => {
@@ -177,7 +194,7 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
       await EX.exportPpt([{ fund, pct: 100 }], 100, 'Cr');
       const bad = [];
       Pptx.last.slides.forEach((s, i) => {
-        const l = s.items.filter(it => it.type === 'image' && PIC.has(it.o.data)), k = kindOf(s);
+        const l = drawnOf(s).filter(it => it.type === 'image' && PIC.has(it.o.data)), k = kindOf(s);
         if (l.length !== 1 || tones(l[0].o.data) !== (k === 'band' ? '255,255,255' : '0,0,0') || Math.abs(l[0].o.w / l[0].o.h - 118 / 24) > 0.1) bad.push(`slide ${i + 1} (${k}) ${l.length} ${l[0] && tones(l[0].o.data)}`);
       });
       check('export ' + what, bad.length === 0 && Pptx.last.slides.length > 15, bad.slice(0, 3).join(' | '));
@@ -188,29 +205,45 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
   }
   W.document.createElement = createElement; W.Image = undefined;
   const plain = { src: DARK, aspect: 4.87, onDark: { src: DARK, plate: false }, onLight: { src: LIGHT, plate: false } };
-  const logos = s => s.items.filter(i => i.type === 'image' && [DARK, LIGHT].includes(i.o.data));
-  function kindOf(s) {
-    const full = s.items.find(i => i.type === 'image' && i.o.w > 13);
-    if (full) return full.o.data === ES.thankyou ? 'closing' : [ES.marketDivider, ES.portfolioDivider, ES.annexureDivider].includes(full.o.data) ? 'divider' : 'band';
-    return s.items.some(i => i.type === 'shape' && i.k === 'ellipse') ? 'divider' : 'band';
-  }
+  const logos = s => drawnOf(s).filter(i => i.type === 'image' && [DARK, LIGHT].includes(i.o.data));
+  // a divider's vertical line starts below the logo: the native one is drawn from there, an image divider's is masked
+  // white from the top down to there by CTY_DIVIDER, under the logo
+  const lineBelow = (s, l) => {
+    const bottom = l.y + l.h;
+    if (!s.background) {
+      const line = s.items.find(i => i.type === 'shape' && i.k === 'rect' && i.o.x > 12.3 && i.o.x < 12.41 && i.o.w < 0.1);
+      return !!line && line.o.y >= bottom && line.o.fill.color === '000000' && Math.abs(line.o.y + line.o.h - 6.60) < 1e-6;
+    }
+    const d = drawnOf(s), at = d.findIndex(i => i.type === 'image' && i.o === l);
+    const mask = d.findIndex(i => i.type === 'shape' && i.k === 'rect' && i.from === 'master' && i.o.fill.color === 'FFFFFF' && i.o.x <= 12.31 && i.o.x + i.o.w >= 12.40 && i.o.y <= 0 && i.o.y + i.o.h >= bottom);
+    return s.master === 'CTY_DIVIDER' && mask >= 0 && mask < at;
+  };
   const audit = (slides, label) => {
     const bad = [], count = { band: 0, divider: 0, closing: 0 };
     slides.forEach((s, i) => {
       const k = kindOf(s), l = logos(s); count[k]++;
       if (l.length !== 1) bad.push(`slide ${i + 1} (${k}): ${l.length} logos`);
       else if (l[0].o.data !== (k === 'band' ? DARK : LIGHT)) bad.push(`slide ${i + 1} (${k}): the wrong ink`);
-      else if (k === 'divider' && l[0].o.x < 12.41 && l[0].o.x + l[0].o.w > 12.30) bad.push(`slide ${i + 1}: the divider's vertical line runs through the logo`);
+      else if (k !== 'closing' && !(l[0].from === 'master' && inBox(l[0].o, HB) && Math.abs(l[0].o.x + l[0].o.w - HB.x - HB.w) < 1e-6)) bad.push(`slide ${i + 1} (${k}): not right-aligned in the header box of a master`);
+      else if (k === 'closing' && (l[0].from === 'master' || !inBox(l[0].o, CB))) bad.push(`slide ${i + 1}: the closing logo left its own slot`);
+      else if (k === 'divider' && !lineBelow(s, l[0].o)) bad.push(`slide ${i + 1}: the divider's vertical line runs through the logo`);
       else if (Math.abs(l[0].o.w / l[0].o.h - 4.87) > 0.01) bad.push(`slide ${i + 1}: stretched`);
+      const pic0 = s.background && s.background.data;
+      if (pic0 && !(/\.(png|jpg)$/.test(s.background.path) && (/^data:image\/jpe?g/.test(pic0) ? /\.jpg$/ : /\.png$/).test(s.background.path))) bad.push(`slide ${i + 1}: background named ${s.background.path}`);
+      if (pic0 && s.items.some(it => it.type === 'image')) bad.push(`slide ${i + 1}: a picture on an image slide besides its background`);
     });
     check(label, bad.length === 0, bad.slice(0, 4).join(' | '));
     return count;
   };
-  const c = audit(await deck(plain), 'deck: one logo on every slide, white on black bands, black on white slides');
+  const c = audit(await deck(plain), 'deck: one logo on every slide, in the header box of a master but on the closing slide, white on black, black on white');
   check('deck: the cover, the three dividers and the closing slide were seen', c.divider === 4 && c.closing === 1 && c.band >= 10, JSON.stringify(c));
-  audit(await deck(plain, 'perf'), 'a single-tab export: white on the black band');
+  check('deck: the image slides carry their picture as the background', Pptx.last.slides.filter(s => s.background).length === 3 + (ES.market || []).length + (ES.disclaimer ? 1 : 0));
+  check('deck: the four masters, the logo drawn once in each', ['CTY_BAND', 'CTY_DARK', 'CTY_LIGHT', 'CTY_DIVIDER'].every(n => Pptx.last.masters[n] &&
+    Pptx.last.masters[n].objects.filter(x => x.image).length === 1));
+  audit(await deck(plain, 'perf'), 'a single-tab export: white on the black band of CTY_BAND');
+  check('a single-tab export defines the masters too', ['CTY_BAND', 'CTY_DARK', 'CTY_LIGHT', 'CTY_DIVIDER'].every(n => Pptx.last.masters[n]));
   const keep = {}; for (const k of Object.keys(ES)) { keep[k] = ES[k]; delete ES[k]; }
-  const c2 = audit(await deck(plain), 'deck without the image slides: the native dividers take the same ink');
+  const c2 = audit(await deck(plain), 'deck without the image slides: the native dividers take the same ink and place');
   check('native dividers were seen', c2.divider === 4 && c2.closing === 0, JSON.stringify(c2));
   Object.assign(ES, keep);
 
@@ -218,14 +251,15 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
   if (typeof W.imageGround === 'function') {
     const own = W.imageGround;
     const asked = new Map();
-    W.imageGround = async (d, box) => { asked.set(d, box); return d === ES.market[0] ? 'light' : d === ES.thankyou ? 'dark' : null; };
-    const s = await deck(plain), of = d => logos(s.find(x => x.items.some(i => i.type === 'image' && i.o.data === d)))[0].o.data;
+    W.imageGround = async (d, box) => { asked.set(d, box); return d === ES.market[0] ? 'light' : d === ES.thankyou ? 'dark' : d === ES.portfolioDivider ? 'dark' : null; };
+    const s = await deck(plain), slideOf = d => s.find(x => pictureOf(x) === d), of = d => logos(slideOf(d))[0].o.data;
     check('a market slide measured as white takes black ink, the others keep white', of(ES.market[0]) === LIGHT && of(ES.market[1]) === DARK);
     check('a closing slide measured as black takes white ink', of(ES.thankyou) === DARK);
+    check('a divider measured as black takes white ink, without the mask', of(ES.portfolioDivider) === DARK && slideOf(ES.portfolioDivider).master === 'CTY_DARK');
     const off = [];
     for (const x of s) {
-      const full = x.items.find(i => i.type === 'image' && i.o.w > 13), l = logos(x)[0]; if (!full) continue;
-      const b = asked.get(full.o.data);
+      const full = pictureOf(x), l = logos(x)[0]; if (!full) continue;
+      const b = asked.get(full);
       if (!b || l.o.x < b.x - 1e-6 || l.o.x + l.o.w > b.x + b.w + 1e-6 || l.o.y < b.y - 1e-6 || l.o.y + l.o.h > b.y + b.h + 1e-6) off.push(s.indexOf(x) + 1);
     }
     check('every slide image is measured under the box its logo is put in', asked.size >= 6 && off.length === 0, asked.size + ' measured; slides ' + off.join());
@@ -236,12 +270,12 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
     const s = await deck({ src: DARK, aspect: 4.87, onDark: { src: DARK, plate: false }, onLight: { src: LIGHT, plate: true } });
     const bad = [];
     s.forEach((x, i) => {
-      const at = x.items.findIndex(it => it.type === 'image' && it.o.data === LIGHT);
+      const d = drawnOf(x), at = d.findIndex(it => it.type === 'image' && it.o.data === LIGHT);
       if (at < 0) return;
-      const p = x.items[at - 1], l = x.items[at].o;
+      const p = d[at - 1], l = d[at].o;
       if (!(p && p.type === 'shape' && p.k === 'rect' && p.o.fill.color === '000000' && p.o.x < l.x && p.o.y < l.y && p.o.x + p.o.w > l.x + l.w && p.o.y + p.o.h > l.y + l.h)) bad.push(i + 1);
     });
-    check('a plate is drawn behind the mark on every white slide', s.some(x => x.items.some(it => it.type === 'image' && it.o.data === LIGHT)) && bad.length === 0, 'slides ' + bad.join());
+    check('a plate is drawn behind the mark on every white slide', s.some(x => logos(x).some(it => it.o.data === LIGHT)) && bad.length === 0, 'slides ' + bad.join());
   }
   W.__SELECTED_LOGO = null; W.__SELECTED_LOGO_ASPECT = null; W.__SELECTED_LOGO_VIEW = null;
   console.log(`  ${passed} passed, ${failed} failed`);
