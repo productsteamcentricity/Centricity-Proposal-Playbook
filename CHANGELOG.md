@@ -18,6 +18,13 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Data: Market Update slides from the desk's updated December pager (TASK-109; data/2026-12-market-slides-2)
+
+### Changed
+- `site/Centricity_ExtraSlides.js`, `EXTRA_SLIDES.market` only: the six Market Update pictures re-rendered from the desk's 15-Dec-2026 pager (step B5, as TASK-099). Only the Debt slide differs from the 9-Dec pager: CPI inflation 6.17% in Nov-26 vs 6.09% in Oct-26 (was the October reading). File 2,741,256 -> 2,740,740 bytes; all gates PASS; `verify_page` counts unchanged, 0 script errors; `npm test` 21 of 21. Record: `docs/update-log/2026-12-16_task-109-market-slides.md`.
+
+---
+
 ## 2026-12-16 - Fix: header subtitle kept whole at 1180 px (TASK-105; fix/header-subtitle)
 
 ### Fixed
