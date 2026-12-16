@@ -61,12 +61,12 @@ Three tools have no default target and need `--html site/index.html`: `merge_pms
 
 ## How every change is made
 
-1. Understand the request; investigate the code (use `repo-archaeologist`); for anything material,
-   plan it (`principal-architect`; `financial-data-reviewer` if financial logic or data is touched).
+1. Understand the request; read only the files it needs. Small change: the Moderator does it; otherwise one worker investigates,
+   builds, tests and documents in one pass (OPERATING_SYSTEM sections 2, 4 and 11, D132: least usage first, lean code).
 2. Branch from `main`: `data/<YYYY-MM>`, `feat/…`, `fix/…`, `docs/…`, `chore/…`; chat handovers use
    `handover/<from>-to-<to>-<YYYYMMDD>` and `continuation/<chat-id>-task-<id>-<YYYYMMDD>`.
 3. Smallest coherent change; no unrelated refactors (log them in `docs/KNOWN_ISSUES.md`).
-4. Verify: `node tools/verify_page.js site` + the `verify-dashboard` skill (`qa-verifier`).
+4. Verify in proportion: `node tools/verify_page.js site`, `npm test`, and the output checks the change needs.
 5. Update docs in the same branch: `CHANGELOG.md`, `docs/PROJECT_STATE.md`, and whatever the change
    made stale (`docs/DECISIONS.md` for decisions, `docs/KNOWN_ISSUES.md`).
 6. Stage files explicitly, `security-reviewer` check (for a Low-risk records PR: the Moderator's read of the
