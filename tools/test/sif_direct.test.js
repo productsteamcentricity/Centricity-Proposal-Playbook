@@ -105,7 +105,7 @@ check('names: the plan suffix is removed; a name without it is no match', SD.bas
   check('pair test: above the band fails, and a larger k admits it', SD.pairTable(J.pairs, NAV, 2.5).some(l => l.state === 'FAIL') && !SD.pairTable(J.pairs, NAV, 2.6).some(l => l.state === 'FAIL'));
   J = SD.join(page, dir(0.0310, '2026-09-30'), reg);
   const stale = SD.buildStore(J.pairs, NAV);
-  check('Month End not the NAV date: all-null entry, the pairs held, not tested (owner, 16-Dec-2026)', JSON.stringify(stale['P One']) === JSON.stringify({ r1m: null, r3m: null, r6m: null, si: null }) && SD.pairTable(J.pairs, NAV, 2.5).filter(l => l.name === 'P One').every(l => l.state === 'month end') && stale['P Two'].si != null);
+  check('Month End not the NAV date (the AUM date, D133): the figures are used and tested', stale['P One'].r6m != null && SD.pairTable(J.pairs, NAV, 2.5).filter(l => l.name === 'P One').every(l => l.state === 'pass' || l.state === 'FAIL') && stale['P Two'].si != null);
   const store = SD.buildStore(SD.join(page, dir(0.0310), reg).pairs, NAV);
   check('store: one entry per page SIF, a blank Direct figure is null, fields r1m/r3m/r6m/si/si_abs only', Object.keys(store).join() === 'P One,P Two' && store['P Two'].r1m === null && store['P Two'].si_abs === true && SD.checkStore(store, page).length === 0);
   const held = SD.buildStore(SD.join([Object.assign({}, page[1], { si: null })], dir(0.0310), reg).pairs, NAV);
@@ -152,9 +152,9 @@ function book(rows, bench, file) {
   check('tool: a pair outside the band stops the run; a larger --k admits it', r.status === 1 && /GATE pair test, k = 2\.5: \*\*\* FAIL ZZ Alpha/.test(r.stdout) && tool(...args(far), '--k', '3').status === 0);
   const below = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 0.9, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'below.xlsx'));
   check('tool: Direct below Regular stops the run', tool(...args(below)).status === 1);
-  const old = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 9, 4.1, '2026-09-30'], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'old.xlsx'));
+  const old = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1, '2026-09-30'], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'old.xlsx'));
   r = tool(...args(old));
-  check('tool: a Direct row of another Month End is held (all null, WARN), not a stop', r.status === 0 && /WARN Direct row not of the NAV date: .*ZZ Alpha Long-Short Fund \(Month End 2026-09-30\)/.test(r.stdout), r.stdout.split('\n').filter(l => /FAIL/.test(l)).join(' | '));
+  check('tool: a Direct row of another Month End (the AUM date) is listed (NOTE), figures used, not a stop', r.status === 0 && /NOTE Direct row Month End .*ZZ Alpha Long-Short Fund \(Month End 2026-09-30\)/.test(r.stdout), r.stdout.split('\n').filter(l => /FAIL/.test(l)).join(' | '));
   const otherBench = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], [['NIFTY 50 - TRI', -3.6, 2.5, 3.5]], path.join(TMP, 'bench.xlsx'));
   r = tool(...args(otherBench));
   check('tool: benchmark rows of another day stop the run', r.status === 1 && /benchmark rows equal in both files: \*\*\* FAIL/.test(r.stdout));
