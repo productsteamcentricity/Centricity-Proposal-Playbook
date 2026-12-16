@@ -165,6 +165,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D129 | 15-Dec-2026 | Expense ratios: the base expense ratio (BER) for Regular and Direct plans, from the owner's expense sheet as on 30-Nov-2026; no label change; HSBC Conservative Hybrid Direct 0.96% as the owner typed; Direct-only funds show their BER in both views; the funds without a 30-Nov BER keep their figure | Data model & UI | Active |
 | D130 | 15-Dec-2026 | Direct plans of SIFs in the Regular/Direct switch: a store in the SIF sibling (`SIF_DIRECT`) copied into `DIRECT_PERF`; a blank Direct figure is a dash; Regular AUM in both views; the pair test scaled by return, k = 2.5; a Direct row of another Month End shows a dash | Data model & UI | Active |
 | D131 | 16-Dec-2026 | Output design and data dates: one logo place held in slide masters (CTY_BAND / CTY_DARK / CTY_LIGHT / CTY_DIVIDER; image slides as backgrounds; a white mask over the divider line; the Thank You keeps its closing mark); a 1.5 pt black outside frame on every deck table; performance and risk figures centred; Excel Equity and Debt Analytics centred through SheetJS's own zip engine; a data-dates line in the portal header | Exports & UI | Active |
+| D132 | 16-Dec-2026 | Operating rules: least usage first among equally reliable ways; the Moderator does small changes itself, otherwise one worker per task; one review in proportion to risk, no delta review after a fix round; records ride with the work; lean code (OPERATING_SYSTEM.md, amended) | Process | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1564,6 +1565,14 @@ and the entry says so. "—" means no date is recorded.
 - **Alternatives / supersedes:** a logo stamped on each slide at LOGO_HEADER without a master (Option A, kept as the fallback had masters failed); xlsx-js-style, ExcelJS or SheetJS Pro (a new or upgraded library); JSZip from the pptxgenjs bundle (works, but CFB is the writer SheetJS itself uses and runs in the Node tests). Supersedes `LOGO_DIVIDER` (TASK-092: the logo moved left of the divider line).
 - **Consequences:** a desk user moves or deletes the logo under View > Slide Master only; the divider mask relies on white divider art with the line at x 12.31-12.40 (OPERATING_MANUAL trap); the 1.5 pt frame reaches about 0.01 in past each table edge; the logo is stored once per layout (smaller files). No data change.
 - **Source:** `monthly-updates/2026-11_Nov-2026/_review/TASK-104/` (OWNER_DECISIONS, PLAN_TASK-104, TICKET_OPS-10, evidence; local).
+- **Follow-up (TASK-105, 16-Dec-2026):** below 1280 px the title is 18 px, so the subtitle stays whole beside it down to 1180 px (Guardian finding 2).
+
+#### D132 - Operating rules: least usage first, lean code
+`Active` - 16-Dec-2026 (the owner's directive of 16-Dec-2026, "Maximum token efficiency, faster development and lean code engineering"; MOD-06) - **owner decision**
+- **Context:** small tasks used more usage and time than needed: repeated context reading, several workers and review rounds per change, separate record PRs.
+- **Decision:** among equally reliable ways, the one that uses the least usage; the Moderator does a small change itself, otherwise one worker investigates, builds, tests and documents in one pass; the cheapest capable model (Sonnet for routine page code); one review in proportion to risk (a pre-check only for a new data flow or architecture, no separate qa-verifier when the worker ran the output checks, no delta review after a fix round); records ride with the work, no separate claim or release PR; lean code (reuse, targeted patches, no extra layers).
+- **Kept:** the Moderator architecture, three-compaction succession, the twice-monthly history, the account-transfer package, the git and publishing rules.
+- **Source:** `docs/project-control/OPERATING_SYSTEM.md` (amendment header, sections 2 to 6 and 11; PR #118), `CLAUDE.md` steps 1 and 4, DECISION_LOG 16-Dec-2026.
 
 ### Analytics & credit
 
