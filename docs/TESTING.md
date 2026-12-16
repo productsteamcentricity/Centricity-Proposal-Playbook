@@ -101,11 +101,19 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   `si_abs: false`, the sibling's copy (only SIF row names, clones, idempotent), `tools/lib/sif_direct.js` (join, settle, pair band, store),
   `merge_sif_direct.js` on synthetic workbooks (dry run, `--apply`, `--clear`, the gates, strict CLI) and the page upload still refusing a
   Direct SIF file.
+- `xlsx_centre.test.js` (27 checks, added 16-Dec-2026 with TASK-104, D131). It loads the page in a vm with the real xlsx 0.18.5
+  and a stubbed download (Blob, `URL.createObjectURL`, an `<a>` that records its click) and runs the whole Excel main path:
+  `exportXlsx` -> `centreXlsx` -> one download under the same file name, no `XLSX.writeFile`, the object URL revoked after a
+  delay. Every value of every sheet equals a plain `XLSX.writeFile` export of the same selection, cell by cell; columns B onward
+  of Equity Analytics and Debt Analytics centred, column A and every other sheet as written; `centreXlsx` alone (a cloned style
+  keeps its number format, a sheet name with "&", a missing sheet); the fallbacks (no zip engine, an unreadable workbook).
 - `tool_inputs.test.js` (55 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates; 2 on 14-Dec-2026 for `combine_analytics_parts.js`). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case
   fails the test.
-- `pptx_layout.test.js` (about 800 checks, added 22-Oct-2026 with the PowerPoint design system,
+- `pptx_layout.test.js` (about 960 checks, added 22-Oct-2026 with the PowerPoint design system; since TASK-104 (D131) also the
+  1.5 pt outside frame of every table, pages of split tables and repeated exports included (the recorder writes into the
+  options it is given, as pptxgenjs does, so a shared border would show), the centred figures, the masters and `frameRows`;
   D82). It loads `site/index.html` and the siblings in a vm (as `verify_page.js` does), replaces
   `PptxGenJS` with a recorder and exports portfolios picked **by rule** from MASTER (a debt mix, 3
   instruments, 45 long-named instruments across ten classes, 30 equity funds with risk data incl.
@@ -126,18 +134,20 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   Excel "Investment Proposal" sheet holds `H.effectiveReturn` in each 1Y/3Y/5Y cell, starred (`General"*"`) exactly when
   `H.isExpectedReturn`, empty when there is no figure and no band, an override unstarred, a note row only when something
   is starred; the Equity Analytics market-cap label.
-- `labels_notes.test.js` (71 checks, added 27-Nov-2026 with TASK-089, D118; the dates of PMS, AIF and shares, also under "Other", since TASK-094). It loads the page in a vm with a recording
+- `labels_notes.test.js` (80 checks since TASK-104, 71 before; added 27-Nov-2026 with TASK-089, D118; the dates of PMS, AIF and shares, also under "Other", since TASK-094). It loads the page in a vm with a recording
   PptxGenJS. No user-facing "Expected Pre-Tax" / "Pre-tax IRR" / "IRR Range" string remains (code lines scanned, comments
   skipped). The return-basis note; `H.isDebtMutualFund` on synthetic records (Debt Mutual Fund / ETF in; bonds, FDs, AIFs,
   hybrids out), its 11 exclusions (each still a MASTER record, else it fails with the remedy), and the matched set = the
   class set minus them. `H.debtYtmNote` with and without a debt fund and with an empty date. The Excel and deck notes on
-  synthetic proposals; `stampLogo`'s "contain" placement for no aspect, a wide and a tall mark; the pure `logoAlphaBox`.
-- `logo_ink.test.js` (50 checks, added 2-Dec-2026 with TASK-092, D119). It loads the page in a vm with a recording PptxGenJS
+  synthetic proposals; the "contain" placement for no aspect, a wide and a tall mark (read from the slide masters since TASK-104);
+  the pure `logoAlphaBox`; `window.dataDatesLine` (grouping, the dash, both date forms, a changed SIF date, another form).
+- `logo_ink.test.js` (54 checks since TASK-104, 50 before; added 2-Dec-2026 with TASK-092, D119). It loads the page in a vm with a recording PptxGenJS
   and a small canvas made of pixel arrays. The presets (OneDigital only, trimmed, sharp enough for the Thank You box). Each kind
   of logo on both grounds: white, black, gold, several tones, badges with lettering and with cut-out letters, a soft shadow, an
   opaque card, an SVG, an unreadable file. The plate. `imageGround`. The header after a switch. The whole deck, a single-tab file
-  and a deck without the image sibling: one logo per slide in the right ink, clear of the divider line; every image measured
-  under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
+  and a deck without the image sibling: one logo per slide in the right ink, read from the slide's master (TASK-104), in the header box
+  on every slide but the Thank You, the divider line starting below it (native: drawn from 0.76; image: the CTY_DIVIDER mask);
+  image slides carry their picture as the background; every image measured under the box its logo is put in; an export with no view or a leftover one. It does not run the App itself: the few lines that pass
   `pickedLogo` on to the page need the browser check (section 3, row 12).
 - `fund_terms.test.js` (210 checks since TASK-093 group B, 154 before; added 3-Dec-2026 with TASK-093; C41, C98, D114). It loads the page in a vm, renders the real
   Performance Sheet and proposal tab, and runs the real Excel and deck exports. Every name in `LIQ_OVERRIDE` and
@@ -247,7 +257,7 @@ Run with the `/verify-dashboard` skill (or the `qa-verifier` agent) against `nod
 | 4 | Allocate 100% | Status "✓ 100.00% allocated — downloads ready"; Section 4 "✓ Ready to export" |
 | 5 | Regular/Direct | Returns change, IRR band does not; switching back restores |
 | 6 | Excel | `Centricity_Investment_Proposal.xlsx`, 13 sheets: Investment Proposal, Rationale, Equity MF, Hybrid MF, Debt MF, PMS, AIF, Listed Direct Equity, Other, Equity Analytics, Debt Analytics, AMC & Liquidity, Overlap Matrix; corpus in B2 |
-| 7 | PowerPoint | 23 slides for the 4-fund selection above (25 before PR #26: the Fund Performance buckets now share slides, D82); logo on every slide; a page number on every native slide; `window.__PPTX_LAYOUT.warnings` empty after the export; switching the logo to OneDigital stamps it on every slide; the logo is white on the black bands and black on the cover, the dividers and Thank You, where no line runs through it (TASK-092) |
+| 7 | PowerPoint | 23 slides for the 4-fund selection above (25 before PR #26: the Fund Performance buckets now share slides, D82); logo on every slide, in the header box from the slide master (the Thank You keeps its closing mark, TASK-104); every table framed 1.5 pt black, figures centred; a page number on every native slide; `window.__PPTX_LAYOUT.warnings` empty after the export; switching the logo to OneDigital stamps it on every slide; the logo is white on the black bands and black on the cover, the dividers and Thank You, where no line runs through it (TASK-092) |
 | 8 | Allocation Sheet | Download → Clear All → upload restores the same funds and % ("Loaded 4 instrument(s) — 100.00% allocated") |
 | 9 | Live Output tabs | All 9 render; "⬇ Download slide" works per tab (Performance Sheet = 2 slides since PR #26, 4 before; others 1) |
 | 10 | Credit rating | Debt Analytics doughnut sums to 100%, colours fixed per bucket (`H.CREDIT_COLORS`), same colours in the PPT |
@@ -256,10 +266,12 @@ Run with the `/verify-dashboard` skill (or the `qa-verifier` agent) against `nod
 
 ### How to drive exports without downloading files (in-page JavaScript)
 
-- **Excel:** temporarily replace `XLSX.writeFile` with a function that records `wb.SheetNames`, click
-  "⬇ Excel Proposal", restore.
+- **Excel:** the proposal workbook is saved through `saveXlsx` (TASK-104): in a browser it is a Blob download, not
+  `XLSX.writeFile`. To record `wb.SheetNames`, replace `XLSX.write` (or hide `XLSX.CFB` for the click, which makes it fall back
+  to `XLSX.writeFile`) and restore; a real download lands under the same file name.
 - **PowerPoint:** subclass `window.PptxGenJS` so `addSlide` counts slides (and wraps
-  `slide.addImage` to detect the logo at x 11.21 / y 0.22, x 10.10 / y 0.22 on the cover and dividers, or 8.47 / 4.33 on the closing slide) and
+  `defineSlideMaster` to read the logo from the masters' objects at x 11.21 / y 0.22 (since TASK-104 every slide but the Thank You,
+  whose `slide.addImage` puts it at 8.47 / 4.33) and
   `writeFile` records instead of saving; click "⬇ PowerPoint"; restore. Do not use
   `write('base64')` — it stalls on a hidden page.
 - **PowerPoint layout (after a change to the export, D82):** after any export,
@@ -270,7 +282,10 @@ Run with the `/verify-dashboard` skill (or the `qa-verifier` agent) against `nod
   `%TEMP%\x\`, then run `powershell -File tools\dev\render_pptx.ps1 -Deck <deck> -OutDir <dir>`
   (PNG per slide + `bounds.jsonl`) and `node tools/dev/check_pptx_bounds.js <dir>\bounds.jsonl`:
   it fails on a table below the footer line or into a note, text past the footer rule or taller
-  than its box, or anything off the slide other than the cover's decoration. On the pre-D82 deck of
+  than its box, or anything off the slide other than the cover's decoration; and (TASK-104) on a slide
+  without exactly one logo picture in its layout inside the header box (a closing slide with its own
+  full-bleed picture excepted) or a slide shape over the logo. `bounds.jsonl` also carries a record per
+  slide (layout name, background fill; a picture background counts as full-bleed) and the layout's own shapes. On the pre-D82 deck of
   22-Oct-2026 it reports the Investment Option table ending at 8.65" and the matrix note on the rule.
 - **Steppers:** set the input value with the native setter + `input` event, then dispatch an
   `Enter` keydown (a background browser pane may not fire `blur`).

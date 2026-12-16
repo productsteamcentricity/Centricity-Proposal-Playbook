@@ -205,11 +205,15 @@ assignment, not from the `__*_APPLIED` markers (section 3.4).
 
 - **Excel** `exportXlsx(selected, corpus, master)` via SheetJS: 13 sheets (Investment Proposal, Rationale,
   seven performance-bucket sheets, Equity Analytics, Debt Analytics, AMC & Liquidity, Overlap Matrix); performance rows include MF
-  benchmark rows (`mfBenchmarkPerfFor`) and PMS benchmark rows (`pmsBenchmarkPerfFor`, ~L4099).
+  benchmark rows (`mfBenchmarkPerfFor`) and PMS benchmark rows (`pmsBenchmarkPerfFor`, ~L4099). Saved by `saveXlsx`: the Equity
+  and Debt Analytics sheets centred from column B by `centreXlsx` through SheetJS's own zip engine (`XLSX.CFB`), fallback
+  `XLSX.writeFile` (TASK-104, D131).
 - **PowerPoint** `exportPpt` (full deck) and `exportTabSlide` (one Section 6 tab) both call
   `buildDeck(selected, corpus, unit, only)`; every native slide goes through the design system (`DS`,
   `TXT`, `applyMaster`, footer block, `planTable` / `drawTable`; D82). Images come from `EXTRA_SLIDES`; the
-  logo from `window.__SELECTED_LOGO` and `__SELECTED_LOGO_VIEW`, in black or white by the ground under it (TASK-092); analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
+  logo from `window.__SELECTED_LOGO` and `__SELECTED_LOGO_VIEW`, in black or white by the ground under it (TASK-092), held in four slide
+  masters defined on every export (`CTY_BAND`, `CTY_DARK`, `CTY_LIGHT`, `CTY_DIVIDER`; image slides carry their picture as the background;
+  the Thank You keeps its closing mark on the slide); every table framed by `frameRows` (TASK-104, D131); analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
   layout bounds are recorded in `window.__PPTX_LAYOUT`.
 - **Master export** `exportMaster(master)`.
 - Inputs and outputs: [`INTERFACE_CONTRACTS.md`](INTERFACE_CONTRACTS.md) sections 4.3 and 7.
@@ -387,8 +391,8 @@ in `docs/ARCHITECTURE.md` (E15).
 | Global | Producer | Consumers |
 |---|---|---|
 | `window.__SELECTED_LOGO`, `__SELECTED_LOGO_ASPECT`, `__SELECTED_LOGO_VIEW`, `__EQ_EXCLUDE`, `__DB_EXCLUDE` | `App` (~L9131-9133) | logo loader, `aggEquityScoped` / `aggDebtScoped` defaults, so slides honour on-screen toggles |
-| `window.__PPTX_LAYOUT`, `EXPORTS._ds` | `buildDeck` / EXPORTS | `pptx_layout.test.js`; manual browser check |
-| `window.DATA_DATES` | block ~L1448 -> SIF sibling -> ~L5535 | footer `dataAsOf`, every export stamp, `verify_page` |
+| `window.__PPTX_LAYOUT`, `EXPORTS._ds`, `EXPORTS._xl` | `buildDeck` / EXPORTS | `pptx_layout.test.js`, `xlsx_centre.test.js`; manual browser check |
+| `window.DATA_DATES` | block ~L1448 -> SIF sibling -> ~L5535 | footer `dataAsOf`, the header line `dataDatesLine` (D131, read at render), every export stamp, `verify_page` |
 | `window.REFRESH` | page ~L3942, extended by the SIF sibling | Section 7 rail, `merge_sif_monitor.js` |
 | `window.BENCHMARKS` (live map ~L2960) | page, extended by siblings 4-5 | `benchmarksFor` -> screen, Excel, deck |
 

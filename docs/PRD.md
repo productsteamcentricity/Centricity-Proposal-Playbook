@@ -462,11 +462,17 @@ The page has a sticky black-to-gold header, then a three-column layout:
 
 - `h1` "Centricity Investment Proposal Dashboard". It is uppercase, 22px, letter-spacing .05em.
 - Sub-title "Products Team · HNI / UHNI / Family Office".
+- **Data-dates line** (16-Dec-2026, TASK-104, D131): a small tan italic line under the title and sub-title, `window.dataDatesLine()`,
+  read at render: every DATA_DATES date shown on the page (performance, analytics, shares, SIF, PMS/AIF, risk ratios), equal
+  dates grouped, groups joined by " · ", e.g. "Performance, analytics, shares and SIF as on 30th November 2026 · PMS/AIF as on
+  31st October 2026 · risk ratios as on 30th September 2026". "30 Sep 2026" is written "30th September 2026"; an empty date or
+  the dash placeholder is left out. A Section 7 upload re-renders it. Title and sub-title stay on one line; on a narrow screen
+  the sub-title and then the date line are cut with an ellipsis; the header stays 72 px.
 - **Logo switcher**:
   - Options: `Centricity` (the default; the mark with "Invictus Private Wealth") | `OneDigital` (the mark with "Together
     Forward") | "Custom (uploaded)" (upload any image). The choice is not stored: every page load starts on Centricity.
   - The logo shows top-right of the header (40px high, at most 200px wide).
-  - It is mirrored to `window.__SELECTED_LOGO`, which **every PPT slide** is stamped with.
+  - It is mirrored to `window.__SELECTED_LOGO`, which **every PPT slide** shows (from the slide masters, §9.2).
 - Footer: "Performance as on {DATA_DATES.performance} & Analytics as on {DATA_DATES.analytics}".
 
 ### 7.2 Section titles (exact)
@@ -860,6 +866,8 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 3. Seven performance sheets: **Equity MF, Hybrid MF, Debt MF, PMS, AIF, Listed Direct Equity, Other**. They are always present; an empty bucket gets a "no holdings" note. Each has benchmark rows.
 4. **Equity Analytics**: Market Cap, Top 10 Sectors, Top 20 Stocks.
 5. **Debt Analytics**: Sectors, Credit Rating, Top 20 Issuers.
+   Sheets 4 and 5 are centred from column B onward (TASK-104, D131: `centreXlsx` through SheetJS's own zip engine; any other
+   sheet as SheetJS writes it; without the zip engine the file is saved as before by `XLSX.writeFile`).
 6. **AMC & Liquidity**
 7. **Overlap Matrix**: N×N, or a "fewer than 2" note.
 
@@ -872,10 +880,15 @@ Other files:
 
 **Format**
 - PptxGenJS `LAYOUT_WIDE` (13.333 × 7.5 in). **Cambria** throughout.
-- Native slide master:
-  - black header bar 0.90 in, gold strip,
-  - title in uppercase, 22pt, white,
-  - a gold footer line.
+- Slide masters (`pptx.defineSlideMaster`, TASK-104, D131), defined on every export:
+  - `CTY_BAND`: black header bar 0.90 in, gold strip, the logo; the slide adds the title in uppercase, 22pt, white, the gold footer line and the page number,
+  - `CTY_DARK` / `CTY_LIGHT`: the logo only (image slides by their ground; the cover and native dividers on `CTY_LIGHT`),
+  - `CTY_DIVIDER`: a white mask over the top of the divider art's vertical line, then the logo (the three divider images).
+- Image slides carry their picture as the slide background; the cover and native dividers keep the beige circles, with a
+  black vertical line from just below the logo (y 0.76) to the black bar (6.60).
+- **Tables:** every deck table has a 1.5 pt black outside frame (`DS.FRAME`, `frameRows`); inner lines 0.5 pt grey. Figures in
+  the Fund Performance, Portfolio Matrix, Equity / Debt Analytics and Portfolio Liquidity tables are centred; names and
+  group rows left; Net Asset Allocation amounts right.
 - Colours: black 000000, gold BD9568, tan DBC8B2, greys BFBFBF / D9D9D9, cream FFF8E1, brown 5C3E17, red 931621.
 - Amounts follow the Cr/Lakhs toggle.
 - **Design system (D82, 22-Oct-2026).** Every native slide is laid out by measurement: content
@@ -910,13 +923,12 @@ Other files:
 | 16 | `disclaimer` image |
 | 17 | `thankyou` image (falls back to a native disclaimer slide) |
 
-**Logo on EVERY slide** (`stampLogo`), native and image slides alike:
-- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}` on the black header band, white ink.
-- `LOGO_DIVIDER {x 10.10, y 0.22, w 2.02, h 0.44}` on the cover and the dividers, left of their vertical line, black ink.
-- `LOGO_CLOSING {x 8.47, y 4.33, w 4.06, h 0.89}` on the Thank-You slide, black ink.
+**Logo on EVERY slide, in one place** (16-Dec-2026, TASK-104, D131), held in the slide masters, native and image slides alike:
+- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}` on every slide but the Thank You: white ink on the black band and dark pictures, black ink on the cover, the dividers and light pictures (`LOGO_DIVIDER` is gone).
+- `LOGO_CLOSING {x 8.47, y 4.33, w 4.06, h 0.89}` on the Thank-You slide, drawn on the slide (no master), black ink.
 - The ink of an image slide follows the ground measured under the box (`imageGround`).
-- Because of this, **slide images must never carry a baked-in logo**, or the deck double-stamps.
-- Never write `forEach(imgSlide)`. The array index lands in the logo-box parameter. Always wrap it: `arr.forEach(img => imgSlide(img))`.
+- Because of this, **slide images must never carry a baked-in logo**, or the deck shows two.
+- Never write `forEach(imgSlide)`. The array index lands in the divider-flag parameter. Always wrap it: `arr.forEach(img => imgSlide(img))`.
 
 **Single-tab export** (`EXPORTS.exportTabSlide`)
 - Exports only that tab's slides.

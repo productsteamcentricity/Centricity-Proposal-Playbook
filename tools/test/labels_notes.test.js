@@ -105,8 +105,9 @@ try {
 // ---- 3. Excel and deck notes (synthetic records, date set) ----
 class Slide { constructor() { this.items = []; } addText(t, o) { this.items.push({ type: 'text', t, o }); } addTable(r, o) { this.items.push({ type: 'table', r, o }); }
   addShape(k, o) { this.items.push({ type: 'shape', o }); } addImage(o) { this.items.push({ type: 'image', o }); } addChart(k, d, o) { this.items.push({ type: 'chart', o }); } }
-class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
-  defineLayout() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
+class Pptx { constructor() { this.slides = []; this.masters = {}; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
+  defineLayout() {} defineSlideMaster(m) { this.masters[m.title] = m; }
+  addSlide(o) { const s = new Slide(); s.master = o && o.masterName; this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
 W.PptxGenJS = Pptx;
 H.buildOverlapPng = () => null;
 W.XLSX = XLSX;
@@ -132,10 +133,10 @@ added.forEach(r => M.push(r));
     check('deck: basis note on every Investment Option slide', d1.io.every(s => s.items.some(i => i.type === 'text' && JSON.stringify(i.t).includes(H.RETURN_BASIS_NOTE))));
     check('deck: debt note only with a debt MF', d1.all.some(t => t.includes('category average YTM as on 31st October 2026')) && !d2.all.some(t => t.includes('category average YTM')));
     check('deck: no layout warning', W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.length === 0, W.__PPTX_LAYOUT && W.__PPTX_LAYOUT.warnings.slice(0, 2).join(' | '));
-    // ---- 4. the logo, contain in its box ----
+    // ---- 4. the logo, contain in its box (the header box is drawn by the slide masters, TASK-104) ----
     const LOGO = 'data:image/png;base64,iVBORw0KGgo=';
     const logoBoxes = async asp => { W.__SELECTED_LOGO = LOGO; W.__SELECTED_LOGO_ASPECT = asp; await EX.exportPpt(noDebt, 100, 'Cr');
-      return Pptx.last.slides.flatMap(s => s.items.filter(i => i.type === 'image' && i.o && i.o.data === LOGO).map(i => i.o)); };
+      return Object.values(Pptx.last.masters).flatMap(m => (m.objects || []).filter(x => x.image && x.image.data === LOGO).map(x => x.image)); };
     const close = (x, y) => Math.abs(x - y) < 1e-6;
     let bx = await logoBoxes(null);
     check('logo without an aspect: the header box as before', bx.length > 0 && bx.some(o => close(o.x, 11.21) && close(o.y, 0.22) && close(o.w, 2.02) && close(o.h, 0.44)));
@@ -186,6 +187,27 @@ added.forEach(r => M.push(r));
   const deck = JSON.stringify(Pptx.last.slides.flatMap(s => s.items.filter(i => i.type === 'table').map(i => i.r)));
   check('deck: the index rows of the unlisted share carry their date', deck.split('NIFTY 50 - TRI (as on B)').length === 2 && !deck.includes('"NIFTY 50 - TRI"'));
   D.pms = 'A'; check('one date: no date in the names', ix(UN.sub_category).every(n => / - TRI$/.test(n)));
+  // the portal header's data-dates line (TASK-104)
+  const line = W.dataDatesLine, DOT = ' ' + String.fromCharCode(183) + ' ', DASH = String.fromCharCode(8212);
+  check('dataDatesLine is defined', typeof line === 'function');
+  if (typeof line === 'function') {
+    const at = o => { sandbox.window.DATA_DATES = o; return line(); };
+    const base = { performance: '30th November 2026', analytics: '30th November 2026', pms: '31st October 2026', stocks: '30th November 2026',
+      debtYtm: '31st October 2026', sif: '30th November 2026', riskMatrix: '30 Sep 2026' };
+    check('equal dates grouped, both forms written one way, debtYtm not shown', at(base) === 'Performance, analytics, shares and SIF as on 30th November 2026' + DOT +
+      'PMS/AIF as on 31st October 2026' + DOT + 'risk ratios as on 30th September 2026', line());
+    check('the SIF dash placeholder is left out', at(Object.assign({}, base, { sif: DASH })) === 'Performance, analytics and shares as on 30th November 2026' + DOT +
+      'PMS/AIF as on 31st October 2026' + DOT + 'risk ratios as on 30th September 2026', line());
+    check('a changed SIF date gets its own group, in key order', at(Object.assign({}, base, { sif: '31 Dec 2026' })) === 'Performance, analytics and shares as on 30th November 2026' + DOT +
+      'SIF as on 31st December 2026' + DOT + 'PMS/AIF as on 31st October 2026' + DOT + 'risk ratios as on 30th September 2026', line());
+    check('"30 Nov 2026" joins "30th November 2026"', at({ performance: '30th November 2026', analytics: '30 Nov 2026' }) === 'Performance and analytics as on 30th November 2026', line());
+    check('ordinals: 1st, 2nd, 3rd, 11th, 22nd', at({ performance: '1 Jan 2027', analytics: '2 Feb 2027', stocks: '3 Mar 2027', sif: '11 Apr 2027', pms: '22 Sept 2027' }) ===
+      ['Performance as on 1st January 2027', 'analytics as on 2nd February 2027', 'shares as on 3rd March 2027', 'SIF as on 11th April 2027', 'PMS/AIF as on 22nd September 2027'].join(DOT), line());
+    check('a date in another form is kept as written', at({ performance: 'Nov-2026', riskMatrix: '30.09.2026' }) === 'Performance as on Nov-2026' + DOT + 'risk ratios as on 30.09.2026', line());
+    check('first group without "Performance" starts with a capital', at({ analytics: '30th November 2026', stocks: '' }) === 'Analytics as on 30th November 2026', line());
+    check('no dates at all: an empty line', at({}) === '' && at({ sif: DASH }) === '');
+    sandbox.window.DATA_DATES = D;
+  }
   sandbox.window.DATA_DATES = keep; check('the page has a date for the shares', /^\d+(st|nd|rd|th) \w+ 20\d\d$/.test(keep.stocks || ''), keep.stocks);
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

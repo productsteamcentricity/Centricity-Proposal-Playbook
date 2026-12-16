@@ -30,7 +30,7 @@ page. There is no server, database, build step, login or persistence.
 | Load-time overrides ("siblings") | `site/Centricity_*.js` (5 files) | Patch the globals on every page load | The data they own must be edited **in them** (PRD §11.5) |
 | Business logic | `window.H` helpers in `index.html` (~L1446-2929) | KPIs, plan switch, look-through, credit buckets, overlap, tenure, liquidity, name resolution | Single predicates - never re-inline `isHybridScheme`, `isEquitySIF`, `isSelfDescribingDebt`, `creditBucket`, `isNonStockName` (TASK-086, D111); FoF pins in `H.FOF_UNDERLYING` are keyed by MASTER name (C88). Hand-kept lists keyed by exact MASTER name (TASK-093 group B, not merged): `BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`, `MIN_BY_NAME`, read through `fundTags`, `rangeWords`, `returnBasisNote`, `statusNote`, `minNeeded`; no tool refreshes them or the 44 corrected Select cards (C110) |
 | In-browser parsers | `window.REFRESH` (~L3177-3944) + `REFRESH.parseSif` (SIF sibling) | Session-only uploads; **also reused by the tools** so a bake equals an upload | The Monitor sheet lists (`SHEET_MAP`, `DEBT_STYLE_SHEETS`, `REFRESH_ONLY_SHEETS`) live here; `bake_month.js` reads what the parser reports, and `rename_schemes.js` keeps only a sub-category mirror of `SHEET_MAP` (`SHEET_SUB`) (D80) |
-| Exports | `window.EXPORTS` (~L3945–5521) | `exportXlsx`, `exportPpt`, `exportTabSlide`, `exportMaster` | Client-side only; every native slide goes through the PowerPoint design system (D82) |
+| Exports | `window.EXPORTS` (~L3945–5521) | `exportXlsx`, `exportPpt`, `exportTabSlide`, `exportMaster` | Client-side only; every native slide goes through the PowerPoint design system (D82); slide masters hold the logo, every table is framed, the Excel analytics sheets are centred through `XLSX.CFB` (D131) |
 | Monthly tools | `tools/*.js`, `tools/lib/*.js`, `tools/build_risk_matrix.py` | Turn source workbooks into new data blocks | Dry-run default; refuse rather than guess |
 | Verification | `tools/verify_page.js`, `.github/workflows/pages.yml` | Run the page's scripts in a vm and print the true in-browser state; gate publishing | — |
 | Preview | `.claude/serve.js` | Serve `site/` on 127.0.0.1:8080 | Never serve the repo root |
@@ -79,7 +79,7 @@ an inference.
 | L1446–2929 | `window.H` helpers (`window.H` exposed L1898; extensions from L1907; `isFallbackReturn` / `isExpectedReturn` ~L1945–1970 (D83); credit helpers ~L2167–2227) |
 | L2930–3176 | Config: risk profiles (L2932), strategies, live `BENCHMARKS` (L2960), `PMS_PERFORMANCE` (L2966), `PMS_PERF_ALIAS` (L2972) |
 | L3177–3944 | `window.REFRESH` parsers: `SHEET_MAP` L3185–3232, `DEBT_STYLE_SHEETS` L3234–3239, `REFRESH_ONLY_SHEETS` L3248–3250, `parseMfMonitor` L3312, `parseMfMonitorDirect` L3517, `parseAnalytics` L3629; exposed L3942 |
-| L3945–5521 | `window.EXPORTS`: Excel export; PowerPoint design system from L4285 (`DS`, `TXT`, `applyMaster`, footer block, table engine, D82); `buildDeck` L4615; exposed L5519 with the read-only `_ds` test hook |
+| L3945–5521 | `window.EXPORTS`: Excel export; PowerPoint design system from L4285 (`DS`, `TXT`, `applyMaster`, footer block, table engine, D82); `buildDeck` L4615; exposed L5519 with the read-only `_ds` and `_xl` test hooks (D131: `frameRows` in `_ds`, `centreXlsx` in `_xl`) |
 | L5524 | `<div id="root">` |
 | L5525–5527 | siblings 3–5 |
 | L5533–5536 | `RISK_MATRIX` (1,088), `DATA_DATES.riskMatrix` (L5535), `RISK_MATRIX_BENCH_SD` |
@@ -112,6 +112,10 @@ ahead of the runtime re-assignments later in the file (MASTER is re-assigned by 
 | Return-basis and debt-YTM footnotes; the debt mutual fund set (D118) | `H.RETURN_BASIS_NOTE`, `H.debtYtmNote`, `H.isDebtMutualFund` (single gate), `DATA_DATES.debtYtm` | §8 |
 | Presentation logo: trim and "contain" (D118) | `trimLogo`, `logoAlphaBox`, `stampLogo`, `window.__SELECTED_LOGO_ASPECT` | - |
 | Presentation logo: black or white ink by the surface, plates (D119) | `logoInk`, `patchGround`, `imageGround`, `pickedLogo`, `loadLogoData`, `stampLogo`, `window.__SELECTED_LOGO_VIEW` | - |
+| Presentation logo: one place, in slide masters (D131) | `logoParts`, `pptx.defineSlideMaster` (`CTY_BAND`, `CTY_DARK`, `CTY_LIGHT`, `CTY_DIVIDER`), `imgSlide` (picture as background), `closingSlide`, `LOGO_HEADER`, `LINE_TOP` | §9.2 |
+| Deck table frame (D131) | `frameRows`, `DS.FRAME`, `drawTable` | §9.2 |
+| Excel styling: analytics sheets centred (D131) | `centreXlsx` (`XLSX.CFB`), `saveXlsx` (fallback `XLSX.writeFile`) | §9.1 |
+| Portal data-dates line (D131) | `window.dataDatesLine` (reads DATA_DATES at render) | §7.1 |
 | Equity / debt look-through | `H.aggEquityScoped`, `H.aggDebtScoped` | §8 |
 | Credit buckets (7 fixed, sums to 100%) | `H.creditBucket`, `H.fundRatingBuckets`, `H.normaliseRatings`, `H.CREDIT_COLORS` | §8 |
 | Overlap matrix (symmetric Σmin) | `computeOverlap` | §8 |

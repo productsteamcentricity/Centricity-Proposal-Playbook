@@ -133,7 +133,7 @@ const FEES = { 'Neo Yield Enhancer': ' before fees', 'Sundaram F.I.R.S.T. Debt P
 // ---- 4. a user's own 1Y: the row label and the note (C118) ----
 class Slide { constructor() { this.items = []; } addText(t, o) { this.items.push({ t, o }); } addTable(r, o) { this.items.push({ r, o }); } addShape() {} addImage() {} addChart() {} }
 class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
-  defineLayout() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
+  defineLayout() {} defineSlideMaster() {} addSlide() { const s = new Slide(); this.slides.push(s); return s; } writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
 W.PptxGenJS = Pptx;
 async function ownFigures() {
   const neo = get('Neo Yield Enhancer'), sun = get('Sundaram F.I.R.S.T. Debt PMS'), mf = M.find(f => f.product_class === 'Mutual Fund' && f.sub_category === 'Large Cap');

@@ -50,6 +50,13 @@ input, select, textarea { font-family: Cambria, Georgia, serif; }
   font-family: Cambria, Georgia, serif;
 }
 .app-header .sub { color: var(--tan); font-style: italic; font-size: 13px; margin-left: 16px; letter-spacing: 0.02em; }
+/* the title, the subtitle and, under them, the data-dates line (TASK-104); the line is cut with an ellipsis before the logo switcher.
+   The title and subtitle stay on one line so the three lines fit the 72 px header; on a narrow screen the subtitle is cut first. */
+.app-header .title-block { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; min-width: 0; }
+.app-header .title-row { display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.app-header .title-row h1 { white-space: nowrap; flex: 0 0 auto; }
+.app-header .title-row .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.app-header .dates { color: var(--tan); font-style: italic; font-size: 11px; letter-spacing: 0.02em; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: Cambria, Georgia, serif; }
 .app-header .logo { position: absolute; right: 24px; top: 16px; height: 40px; max-width: 200px; object-fit: contain; object-position: right center; }   /* the trimmed mark, "contain" in 200 x 40 like the deck box (TASK-089) */
 .app-header .logo.plate { background: #fff; padding: 3px 5px; box-sizing: border-box; }   /* a mark that may not be recoloured and would not show on the dark header (TASK-092) */
 .return-notes { margin-top: 6px; }
@@ -1472,6 +1479,32 @@ window.perfDatesText = function() {
 window.dataAsOf = function() {
   return "Performance as on " + window.DATA_DATES.performance +
          " & Analytics as on " + window.DATA_DATES.analytics;
+};
+// The portal header's data-dates line (TASK-104): every DATA_DATES date the dashboard shows, equal dates grouped and the
+// groups joined by a middle dot, e.g. "Performance, analytics, shares and SIF as on 30th November 2026", then "PMS/AIF as
+// on 31st October 2026", then "risk ratios as on 30th September 2026". Read at render, so the siblings' dates and a
+// Section 7 upload are in it. "30 Sep 2026" and "30th September 2026" are written one way; an empty date or the dash
+// placeholder is left out; a date in another form is kept as written.
+window.dataDatesLine = function() {
+  const D = window.DATA_DATES || {}, dash = String.fromCharCode(8212);
+  const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const norm = v => {
+    const m = /^(\d{1,2})(?:st|nd|rd|th)?[ -]+([A-Za-z]+)[ -]+(\d{4})$/.exec(String(v).trim());
+    const mi = m ? MON.findIndex(x => x.slice(0, 3).toLowerCase() === m[2].slice(0, 3).toLowerCase() && x.toLowerCase().indexOf(m[2].toLowerCase()) === 0) : -1;
+    if (mi < 0) return String(v).trim();
+    const d = Number(m[1]), sfx = d % 100 >= 11 && d % 100 <= 13 ? "th" : ["th","st","nd","rd"][d % 10] || "th";
+    return d + sfx + " " + MON[mi] + " " + m[3];
+  };
+  const groups = [];
+  [["performance", "Performance"], ["analytics", "analytics"], ["stocks", "shares"], ["sif", "SIF"], ["pms", "PMS/AIF"], ["riskMatrix", "risk ratios"]].forEach(([k, label]) => {
+    const v = D[k] == null ? "" : String(D[k]).trim();
+    if (!v || v === dash) return;
+    const date = norm(v), g = groups.find(x => x.date === date);
+    if (g) g.labels.push(label); else groups.push({ date, labels: [label] });
+  });
+  const line = groups.map(g => (g.labels.length > 1 ? g.labels.slice(0, -1).join(", ") + " and " + g.labels[g.labels.length - 1] : g.labels[0]) + " as on " + g.date)
+    .join(" " + String.fromCharCode(183) + " ");
+  return line.charAt(0).toUpperCase() + line.slice(1);
 };
 // ===================================================================
 // Link dividend-plan (IDCW) analytics to the matching growth-plan (G)
@@ -4303,6 +4336,68 @@ window.mfBenchmarkPerfFor = function(sub) {
 
   const fmtRowPct = v => (v == null || isNaN(v)) ? "" : (v*100).toFixed(2);
 
+  // Excel styling with what the page already loads (TASK-104, D131). SheetJS 0.18.5 community writes no alignment, so
+  // the written workbook is post-processed with SheetJS's own zip engine, XLSX.CFB. centreXlsx(bytes, sheets) centres
+  // every cell from column B onward of the named sheets: the cell's style (s, 0 when absent) gets a centred clone in
+  // cellXfs. Column A, the other sheets and every value are left as written. Returns the new file's bytes.
+  function centreXlsx(bytes, sheets) {
+    const CFB = XLSX.CFB, zip = CFB.read(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), { type: 'array' });
+    const entry = p => { const e = CFB.find(zip, '/' + p); if (!e || !e.content) throw new Error('xlsx part missing: ' + p); return e; };
+    const read = p => new TextDecoder().decode(entry(p).content);
+    const write = (p, s) => { const e = entry(p), b = new TextEncoder().encode(s); e.content = b; e.size = b.length; };
+    const attrs = tag => { const o = {}; tag.replace(/([\w:]+)="([^"]*)"/g, (m, k, v) => { o[k] = v; return m; }); return o; };
+    const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const relOf = {};
+    (read('xl/_rels/workbook.xml.rels').match(/<Relationship\b[^>]*>/g) || []).forEach(t => { const a = attrs(t); relOf[a.Id] = a.Target; });
+    const files = [];
+    (read('xl/workbook.xml').match(/<sheet\b[^>]*>/g) || []).forEach(t => {
+      const a = attrs(t), tg = relOf[a['r:id']];
+      if (!sheets.includes(unesc(a.name || ''))) return;
+      if (!tg) throw new Error('no part for sheet ' + a.name);
+      files.push(tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg);
+    });
+    const styles = read('xl/styles.xml'), blk = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(styles);
+    if (!blk) throw new Error('no cellXfs in styles.xml');
+    const xfs = blk[1].match(/<xf\b[^>]*\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g) || [];
+    const clone = new Map();          // style index -> index of its centred clone
+    const centred = k => {
+      if (clone.has(k)) return clone.get(k);
+      const x = xfs[k];
+      if (!x) throw new Error('cell style ' + k + ' missing');
+      const open = /^<xf\b[^>]*?(\/?)>/.exec(x);
+      let body = open[1] ? '' : x.slice(open[0].length, x.length - 5);
+      const al = /<alignment\b([^>]*?)\s*\/?>(?:<\/alignment>)?/.exec(body);
+      body = '<alignment' + (al ? al[1].replace(/\s+horizontal="[^"]*"/, '') : '') + ' horizontal="center"/>' + (al ? body.replace(al[0], '') : body);
+      xfs.push(open[0].replace(/\s*\/?>$/, '').replace(/\s+applyAlignment="[^"]*"/, '') + ' applyAlignment="1">' + body + '</xf>');
+      clone.set(k, xfs.length - 1);
+      return xfs.length - 1;
+    };
+    files.forEach(f => write(f, read(f).replace(/<c\b([^>]*?)(\/?)>/g, (tag, a, sl) => {
+      const at = attrs(tag), col = (/^[A-Z]+/.exec(at.r || '') || [''])[0];
+      if (!col || col === 'A') return tag;
+      return '<c' + a.replace(/\s+s="[^"]*"/, '') + ' s="' + centred(at.s ? Number(at.s) : 0) + '"' + sl + '>';
+    })));
+    const head = /^<cellXfs\b[^>]*>/.exec(blk[0])[0].replace(/\s+count="[^"]*"/, '').replace(/>$/, ' count="' + xfs.length + '">');
+    write('xl/styles.xml', styles.replace(blk[0], () => head + xfs.join('') + '</cellXfs>'));
+    return CFB.write(zip, { fileType: 'zip', type: 'array' });
+  }
+  // Saves the proposal workbook with the sheets named in `sheets` centred. Without the zip engine, a Blob download or a
+  // text codec, or when centreXlsx throws, the workbook is saved exactly as before through XLSX.writeFile.
+  function saveXlsx(wb, name, sheets) {
+    let out = null;
+    if (XLSX.CFB && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL && typeof document !== 'undefined' &&
+        typeof TextDecoder !== 'undefined' && typeof TextEncoder !== 'undefined') {
+      try { out = centreXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), sheets); }
+      catch (e) { console.warn('Excel: saved without centring (' + (e && e.message ? e.message : e) + ')'); out = null; }
+    }
+    if (!out) { XLSX.writeFile(wb, name); return; }
+    const url = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
   // ===== Excel export =====
   function exportXlsx(selected, corpus, master) {
     try {
@@ -4598,7 +4693,8 @@ window.mfBenchmarkPerfFor = function(sub) {
       XLSX.utils.book_append_sheet(wb, ws, "Overlap Matrix");
     }
 
-    XLSX.writeFile(wb, "Centricity_Investment_Proposal.xlsx");
+    // Equity and Debt Analytics: columns B onward centred (TASK-104)
+    saveXlsx(wb, "Centricity_Investment_Proposal.xlsx", ["Equity Analytics", "Debt Analytics"]);
     } catch (err) {
       console.error('Excel export error:', err);
       alert('Excel export failed: ' + (err && err.message ? err.message : err));
@@ -4659,28 +4755,35 @@ window.mfBenchmarkPerfFor = function(sub) {
   // content slide and by the full-bleed image slides, which carry no logo of their own — the
   // Disclaimer and Thank You renders have theirs deleted before export, and the dividers and
   // Market Update slides never had one. LOGO_CLOSING is the larger slot the Thank You slide's
-  // own design puts it in; same 4.6:1 aspect, so one image serves both. LOGO_DIVIDER is the header
-  // box moved left of the vertical line of the cover and the dividers (x 12.31-12.40): the mark is
-  // black there, so the black line would run through it (TASK-092).
+  // own design puts it in; same 4.6:1 aspect, so one image serves both. Every slide but the Thank You
+  // takes the logo from its slide master, in LOGO_HEADER (TASK-104, D131). The vertical line of the cover
+  // and the dividers (x 12.31-12.40) starts at LINE_TOP, just below that box.
   const LOGO_HEADER = { x: 11.21, y: 0.22, w: 2.02, h: 0.44 };
-  const LOGO_DIVIDER = { x: 10.10, y: 0.22, w: 2.02, h: 0.44 };
   const LOGO_CLOSING = { x: 8.47, y: 4.33, w: 4.06, h: 0.89 };
+  const LINE_TOP = LOGO_HEADER.y + LOGO_HEADER.h + 0.10;
   // The logo is placed "contain" in its box: the trimmed mark's own aspect (window.__SELECTED_LOGO_ASPECT, measured
   // when the logo is picked) decides its width and height, so it is never stretched, and a mark that carried
   // transparent padding fills the box like the Centricity mark does (TASK-089). Right-aligned in the header and
   // divider boxes, centred in the closing box. Without a measured aspect (no canvas) the box is used as before.
   // ground is what lies behind the box: 'dark' (the black header band) takes the white ink, 'light' the black one
   // (TASK-092). A mark that may not be recoloured and would not show there stands on a plate of the other colour.
-  function stampLogo(slide, logo, box, ground) {
-    if (!logo) return;
+  // logoParts returns the objects in the form a slide master takes them ([{ rect }?, { image }]); stampLogo draws
+  // the same objects on one slide (the Thank You only, TASK-104).
+  function logoParts(logo, box, ground) {
+    if (!logo) return [];
     const B = box || LOGO_HEADER, asp = logo.aspect, light = ground === 'light', v = light ? logo.onLight : logo.onDark;
-    if (!(asp > 0)) { slide.addImage(Object.assign({ data: v.src }, B)); return; }
+    if (!(asp > 0)) return [{ image: Object.assign({ data: v.src }, B) }];
     const pad = v.plate ? 0.05 : 0, W = B.w - 2 * pad, H = B.h - 2 * pad;
     let w = W, h = H;
     if (asp > W / H) h = W / asp; else w = H * asp;
     const x = B === LOGO_CLOSING ? B.x + (B.w - w) / 2 : B.x + B.w - pad - w, y = B.y + (B.h - h) / 2;
-    if (v.plate) slide.addShape("rect", { x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad, fill: { color: light ? COL.black : COL.white }, line: { color: light ? COL.black : COL.white } });
-    slide.addImage({ data: v.src, x, y, w, h });
+    const out = [];
+    if (v.plate) out.push({ rect: { x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad, fill: { color: light ? COL.black : COL.white }, line: { color: light ? COL.black : COL.white } } });
+    out.push({ image: { data: v.src, x, y, w, h } });
+    return out;
+  }
+  function stampLogo(slide, logo, box, ground) {
+    logoParts(logo, box, ground).forEach(p => { if (p.rect) slide.addShape("rect", p.rect); else slide.addImage(p.image); });
   }
 
   // ===== Presentation design system (D82) =====
@@ -4700,7 +4803,8 @@ window.mfBenchmarkPerfFor = function(sub) {
     TITLE_W: 11.0,                // title box; the logo starts at 11.21
     pt: { title: 22, titleMin: 16, h2: 13, note: 8.5, stamp: 10, pnum: 9 },
     CELL_M: [0.04, 0.07, 0.04, 0.07],   // table cell margins, inches [top, right, bottom, left]
-    BORDER: { type: "solid", pt: 0.5, color: "BFBFBF" }
+    BORDER: { type: "solid", pt: 0.5, color: "BFBFBF" },
+    FRAME: { type: "solid", pt: 1.5, color: "000000" }   // every table's outside edge (TASK-104); inside lines stay BORDER
   };
   DS.CW = DS.R - DS.X;
   const lineH = pt => DS.LINE * pt / 72;
@@ -4766,19 +4870,14 @@ window.mfBenchmarkPerfFor = function(sub) {
     return { width, lines, longestWord, SLACK };
   })();
 
-  // Header band, gold strip, title (sized to fit beside the logo), logo, footer rule and page number.
-  function applyMaster(slide, title, logoData) {
-    // Black header
-    slide.addShape("rect", {x:0, y:0, w:13.333, h:0.90, fill:{color:COL.black}, line:{color:COL.black}});
-    // Gold strip
-    slide.addShape("rect", {x:0, y:0.88, w:13.333, h:0.05, fill:{color:COL.gold}, line:{color:COL.gold}});
+  // The header band, its gold strip and the logo come from the CTY_BAND slide master (TASK-104); on the slide:
+  // the title (sized to fit beside the logo), the footer rule and the page number.
+  function applyMaster(slide, title) {
     // Title — shrinks a point at a time (never below 16pt) when it would run under the logo
     const t = String(title).toUpperCase();
     let tpt = DS.pt.title;
     while (tpt > DS.pt.titleMin && TXT.width(t, tpt, true) / TXT.SLACK > DS.TITLE_W - 0.2) tpt--;
     slide.addText(t, {x:0.15, y:0.15, w:DS.TITLE_W, h:0.69, fontFace:"Cambria", fontSize:tpt, bold:true, color:COL.white});
-    // Logo, on the black band
-    stampLogo(slide, logoData, LOGO_HEADER, 'dark');
     // Footer — gold separator line (no confidentiality text per spec) and the slide number
     slide.addShape("rect", {x:0, y:7.40, w:13.333, h:0.04, fill:{color:COL.gold}, line:{color:COL.gold}});
     slide.slideNumber = { x: DS.R - DS.PNUM_W, y: DS.FOOT - DS.STAMP_H, w: DS.PNUM_W, h: DS.STAMP_H,
@@ -4837,6 +4936,19 @@ window.mfBenchmarkPerfFor = function(sub) {
       });
     });
     return out;
+  }
+  // The 1.5 pt black outside frame of every deck table (TASK-104): each cell gets its own [top, right, bottom, left]
+  // border array, DS.FRAME on the table's outside edges (spans honoured through gridOf), DS.BORDER inside. Returns new
+  // cells with new options objects and never reads a cell's own border: pptxgenjs writes into the options it is given,
+  // and the header rows are shared by every page of a split table.
+  function frameRows(rows, nCols) {
+    const nRows = rows.length;
+    const edge = frame => Object.assign({}, frame ? DS.FRAME : DS.BORDER);
+    return gridOf(rows).map((row, r) => row.map(at => {
+      const o = Object.assign({}, at.cell.options || {});
+      o.border = [edge(r === 0), edge(at.c + at.cs >= nCols), edge(r + at.rs >= nRows), edge(at.c === 0)];
+      return Object.assign({}, at.cell, { options: o });
+    }));
   }
   function cellNeed(cell) {        // single-line width the cell asks for
     const o = cell.options || {}, m = cellMargin(o);
@@ -4991,22 +5103,24 @@ window.mfBenchmarkPerfFor = function(sub) {
     }) };
   }
   // Draws a planned page. Every cell is given the margin the engine measured with — pptxgenjs would
-  // otherwise apply its own default (0.1" / 0.05") and the rows would come out taller than planned.
+  // otherwise apply its own default (0.1" / 0.05") and the rows would come out taller than planned. frameRows adds the
+  // outside frame.
   function drawTable(slide, page, colW, x, y) {
-    const rows = page.rows.map(r => r.map(c => {
+    const rows = frameRows(page.rows.map(r => r.map(c => {
       const o = c.options || {};
       return Array.isArray(o.margin) ? c : { text: c.text, options: Object.assign({}, o, { margin: DS.CELL_M }) };
-    }));
+    })), colW.length);
     slide.addTable(rows, { x, y, w: colW.reduce((a, b) => a + b, 0), colW, rowH: page.heights, border: DS.BORDER, autoPage: false });
   }
 
   function applyDividerMaster(slide) {
-    // Off-canvas oval + donut + vertical gold line + bottom black bar (no text inside). The shapes that
+    // Off-canvas oval + donut + vertical black line + bottom black bar (no text inside). The shapes that
     // run past the slide edge are the divider's intended full-bleed decoration, as on the image dividers.
+    // The line runs from just below the logo (LINE_TOP) down to the black bar, as on the image dividers (TASK-104).
     slide.addShape("ellipse", {x:-1.35, y:0.45, w:6.31, h:6.31, fill:{color:COL.gold}, line:{color:COL.gold}});
     slide.addShape("ellipse", {x:-1.63, y:-1.56, w:4.46, h:4.46, fill:{color:COL.tan}, line:{color:COL.tan}});
     slide.addShape("ellipse", {x:-0.63, y:-0.56, w:2.46, h:2.46, fill:{color:COL.white}, line:{color:COL.white}});
-    slide.addShape("rect", {x:12.34, y:-0.45, w:0.06, h:7.21, fill:{color:COL.gold}, line:{color:COL.gold}});
+    slide.addShape("rect", {x:12.34, y:LINE_TOP, w:0.06, h:6.60 - LINE_TOP, fill:{color:COL.black}, line:{color:COL.black}});
     slide.addShape("rect", {x:0, y:6.60, w:13.333, h:0.90, fill:{color:COL.black}, line:{color:COL.black}});
   }
 
@@ -5051,27 +5165,46 @@ window.mfBenchmarkPerfFor = function(sub) {
     // full-bleed images in Centricity_ExtraSlides.js. imgSlide adds one as a full slide;
     // titledDivider is the native fallback if the sibling file isn't loaded.
     const ES = window.EXTRA_SLIDES || {};
-    // Every image slide gets the selected logo stamped on top, so one choice in the header
-    // switcher brands the whole deck — image slides included, not just the native ones. The ink follows
-    // the ground measured under the logo's own box in each image (artwork is replaced month by month);
-    // ground is the artwork's known one, used when the image cannot be measured (TASK-092).
+    // One logo place for the whole deck, held in slide masters (TASK-104, D131): the selected logo is drawn once per
+    // master in LOGO_HEADER, in the ink its ground needs. CTY_BAND: the black header band, its gold strip and the logo
+    // (native content slides); CTY_DARK / CTY_LIGHT: the logo on a dark / light picture or on the cover; CTY_DIVIDER:
+    // a white mask over the top of the divider art's vertical line (x 12.31-12.40), then the logo, so the line starts
+    // below the logo. Master objects lie behind the slide's own, so an image slide carries its picture as the slide
+    // background. Defined on every export, single-tab ones included.
+    pptx.defineSlideMaster({ title: 'CTY_BAND', objects: [
+      { rect: { x: 0, y: 0, w: 13.333, h: 0.90, fill: { color: COL.black }, line: { color: COL.black } } },
+      { rect: { x: 0, y: 0.88, w: 13.333, h: 0.05, fill: { color: COL.gold }, line: { color: COL.gold } } }
+    ].concat(logoParts(logoData, LOGO_HEADER, 'dark')) });
+    pptx.defineSlideMaster({ title: 'CTY_DARK', objects: logoParts(logoData, LOGO_HEADER, 'dark') });
+    pptx.defineSlideMaster({ title: 'CTY_LIGHT', objects: logoParts(logoData, LOGO_HEADER, 'light') });
+    pptx.defineSlideMaster({ title: 'CTY_DIVIDER', objects: [
+      { rect: { x: 12.27, y: 0, w: 0.17, h: LINE_TOP, fill: { color: COL.white }, line: { color: COL.white } } }
+    ].concat(logoParts(logoData, LOGO_HEADER, 'light')) });
+    // The ink follows the ground measured under the logo box in each image (artwork is replaced month by month);
+    // the artwork's known ground is used when the image cannot be measured (TASK-092).
     const grounds = new Map();
-    const imgSlide = (data, logoBox, ground) => {
+    const imgSlide = (data, divider) => {
       if (!data) return;
+      const g = grounds.get(data) || (divider ? 'light' : 'dark');
+      const s = pptx.addSlide({ masterName: g !== 'light' ? 'CTY_DARK' : divider ? 'CTY_DIVIDER' : 'CTY_LIGHT' });
+      s.background = { data, path: /^data:image\/jpe?g/i.test(data) ? 'bg.jpg' : 'bg.png' };
+    };
+    // The Thank You keeps its large closing mark in the artwork's own slot: a picture and the logo on the slide, no master.
+    const closingSlide = data => {
       const s = pptx.addSlide();
       s.addImage({ data: data, x: 0, y: 0, w: 13.333, h: 7.5 });
-      stampLogo(s, logoData, logoBox, grounds.get(data) || ground || 'dark');
+      stampLogo(s, logoData, LOGO_CLOSING, grounds.get(data) || 'light');
     };
     if (!only && typeof imageGround === 'function') {
       const at = (box, imgs) => imgs.filter(Boolean).map(d => imageGround(d, box, DS.W, DS.H).then(g => { if (g) grounds.set(d, g); }));
-      await Promise.all(at(LOGO_DIVIDER, [ES.marketDivider, ES.portfolioDivider, ES.annexureDivider])
-        .concat(at(LOGO_HEADER, (ES.market || []).concat([ES.disclaimer])), at(LOGO_CLOSING, [ES.thankyou])));
+      await Promise.all(at(LOGO_HEADER, [ES.marketDivider, ES.portfolioDivider, ES.annexureDivider].concat(ES.market || [], [ES.disclaimer]))
+        .concat(at(LOGO_CLOSING, [ES.thankyou])));
     }
-    const titledDivider = (title) => { const s = pptx.addSlide(); applyDividerMaster(s); stampLogo(s, logoData, LOGO_DIVIDER, 'light'); s.addText(title, { x: 5.1, y: 2.65, w: 7.5, h: 0.9, fontFace: "Cambria", fontSize: 50, bold: true, color: COL.black }); };
+    const titledDivider = (title) => { const s = pptx.addSlide({ masterName: 'CTY_LIGHT' }); applyDividerMaster(s); s.addText(title, { x: 5.1, y: 2.65, w: 7.5, h: 0.9, fontFace: "Cambria", fontSize: 50, bold: true, color: COL.black }); };
     // A native content slide: master, then the footer; returns the slide and its content bottom.
     const contentSlide = (title, notes, stamp) => {
-      const s = pptx.addSlide();
-      applyMaster(s, title, logoData);
+      const s = pptx.addSlide({ masterName: 'CTY_BAND' });
+      applyMaster(s, title);
       const fb = footerBlock(notes, stamp);
       drawFooter(s, fb);
       if (fb.paras.length) place(s, "notes", DS.X, DS.FOOT - fb.h, fb.w, fb.h, DS.FOOT);
@@ -5081,19 +5214,18 @@ window.mfBenchmarkPerfFor = function(sub) {
 
     // -- Slide 1: Cover --
     if (!only) {
-      const s = pptx.addSlide();
+      const s = pptx.addSlide({ masterName: 'CTY_LIGHT' });
       applyDividerMaster(s);
-      stampLogo(s, logoData, LOGO_DIVIDER, 'light');
       s.addText("Investment Proposal", {x:5.1, y:3.30, w:7.5, h:0.9, fontFace:"Cambria", fontSize:44, bold:true, color:COL.black});
     }
 
     // -- Market Update section (uploaded slides) — placed just before Portfolio Construct --
     if (!only) {
-      if (ES.marketDivider) imgSlide(ES.marketDivider, LOGO_DIVIDER, 'light'); else titledDivider("Market Update");
+      if (ES.marketDivider) imgSlide(ES.marketDivider, true); else titledDivider("Market Update");
       // Wrapped, not passed by reference: forEach hands the callback (value, index, array), and
-      // imgSlide's second parameter is the logo box — the index would land there as a bogus box.
+      // imgSlide's second parameter is the divider flag — the index would land there.
       (ES.market || []).forEach(img => imgSlide(img));
-      if (ES.portfolioDivider) imgSlide(ES.portfolioDivider, LOGO_DIVIDER, 'light'); else titledDivider("Investment Options");
+      if (ES.portfolioDivider) imgSlide(ES.portfolioDivider, true); else titledDivider("Investment Options");
     }
 
     // -- Slide 2: Portfolio Construct --
@@ -5175,7 +5307,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       }
       const colW = acs.length > 0 ? Array(acs.length).fill(DS.CW / acs.length) : [DS.CW];
       const aH = rowHeights(rows, colW).map(h => Math.max(Math.min(0.34, aAvail / nRows), h));
-      s.addTable(rows, {
+      s.addTable(frameRows(rows, colW.length), {
         x: DS.X, y: tableTopY + 0.45, w: DS.CW,
         colW, rowH: aH, border: DS.BORDER
       });
@@ -5230,7 +5362,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       const totOpt = al => ({ fontFace: "Cambria", fontSize: 11, bold: true, color: COL.black, fill: { color: COL.tan }, align: al, valign: "middle" });
       rowsBk.push([{ text: "TOTAL", options: totOpt("left") }, { text: dAmt(na.total), options: totOpt("right") }, { text: "100.00%", options: totOpt("right") }]);
       const bkW = [7.5, 2.5, 2.5], bkH = rowHeights(rowsBk, bkW).map(h => Math.max(0.34, h));
-      s.addTable(rowsBk, { x: 0.4, y: 3.8, w: 12.5, colW: bkW, border: DS.BORDER, rowH: bkH });
+      s.addTable(frameRows(rowsBk, bkW.length), { x: 0.4, y: 3.8, w: 12.5, colW: bkW, border: DS.BORDER, rowH: bkH });
       place(s, "table", 0.4, 3.8, 12.5, bkH.reduce((a, b) => a + b, 0), bottom);
     }
 
@@ -5458,11 +5590,11 @@ window.mfBenchmarkPerfFor = function(sub) {
       sectionTitle(s, "Top Underlying Holdings", PR.x, top, PR.w);
       const topSt = eq.stocks.slice(0,20);
       const hd = (t, al) => ({ text: t, options: { fontFace: "Cambria", fontSize: 9, bold: true, fill: { color: COL.black }, color: COL.white, align: al || "left", valign: "middle" } });
-      const rowsAt = pt => [[hd("#", "center"), hd("Stock"), hd("% Eq", "right")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
+      const rowsAt = pt => [[hd("#", "center"), hd("Stock"), hd("% Eq", "center")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
         ...topSt.map(([n, v], i) => [
           { text: String(i + 1), options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } },
           { text: n, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
-          { text: v.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "right", valign: "middle" } }])];
+          { text: v.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }])];
       const tp = listTable(rowsAt, [{}, { wrap: true, min: 3 }, {}], PR.w, bottom - top - 0.42);
       drawTable(s, tp.pages[0], tp.colW, PR.x, top + 0.42);
       place(s, "table", PR.x, top + 0.42, PR.w, tp.pages[0].height, bottom);
@@ -5505,11 +5637,11 @@ window.mfBenchmarkPerfFor = function(sub) {
       sectionTitle(s, "Top Issuers", PR.x, top, PR.w);
       const hd = (t, al) => ({ text: t, options: { fontFace: "Cambria", fontSize: 9, bold: true, fill: { color: COL.black }, color: COL.white, align: al || "left", valign: "middle" } });
       const iss = db.issuers.slice(0,18);
-      const rowsAt = pt => [[hd("Issuer"), hd("Rating", "center"), hd("%", "right")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
+      const rowsAt = pt => [[hd("Issuer"), hd("Rating", "center"), hd("%", "center")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
         ...iss.map(([n, o]) => [
           { text: n, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
           { text: o.rating, options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } },
-          { text: o.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "right", valign: "middle" } }])];
+          { text: o.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }])];
       const tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - top - 0.42, [9.5, 9, 8.5, 8]);
       drawTable(s, tp.pages[0], tp.colW, PR.x, top + 0.42);
       place(s, "table", PR.x, top + 0.42, PR.w, tp.pages[0].height, bottom);
@@ -5518,11 +5650,10 @@ window.mfBenchmarkPerfFor = function(sub) {
     // -- Annexure divider (uploaded slide, native fallback) --
     if (!only) {
       if (ES.annexureDivider) {
-        imgSlide(ES.annexureDivider, LOGO_DIVIDER, 'light');
+        imgSlide(ES.annexureDivider, true);
       } else {
-        const s = pptx.addSlide();
+        const s = pptx.addSlide({ masterName: 'CTY_LIGHT' });
         applyDividerMaster(s);
-        stampLogo(s, logoData, LOGO_DIVIDER, 'light');
         s.addText("Annexure", {x:5.1, y:2.65, w:7.5, h:0.9, fontFace:"Cambria", fontSize:50, bold:true, color:COL.black});
         s.addText("Fund Performance Sheets", {x:5.1, y:3.65, w:7.5, h:0.5, fontFace:"Cambria", fontSize:14, italic:true, color:COL.gold});
       }
@@ -5573,7 +5704,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       for (const f of funds) { subs[f.sub_category] = subs[f.sub_category] || []; subs[f.sub_category].push(f); }
       const build = pt => {
         const hOpt = {fontFace:"Cambria", fontSize:pt, bold:true, fill:{color:COL.gold}, color:COL.white, align:"center", valign:"middle"};
-        const cOpt = (fill="FFFFFF", bold=false, align="right") => ({fontFace:"Cambria", fontSize:pt, bold, fill:{color:fill}, color:COL.black, align, valign:"middle"});
+        const cOpt = (fill="FFFFFF", bold=false, align="center") => ({fontFace:"Cambria", fontSize:pt, bold, fill:{color:fill}, color:COL.black, align, valign:"middle"});
         const pctTxt = v => (v == null || isNaN(v)) ? "—" : (v*100).toFixed(2) + "%";
         const header = [["Scheme", "Inc.", "AUM", ...retKeys.map(k => retLbl[k]), ...extra.map(e => e[1])].map(c => ({ text: c, options: hOpt, _wrap: true }))];
         const body = [];
@@ -5722,7 +5853,7 @@ window.mfBenchmarkPerfFor = function(sub) {
           const hOpt = {fontFace:"Cambria", fontSize:pt, bold:true, fill:{color:COL.gold}, color:COL.white, align:"center", valign:"middle"};
           const cO = (al, color) => ({fontFace:"Cambria", fontSize:pt, fill:{color:"FFFFFF"}, color: color || COL.black, align: al, valign:"middle"});
           return { header: [[{ text: "Instrument", options: { ...hOpt, align: "left" } }, { text: "% Alloc", options: hOpt }, { text: "Risk-reward statistics", options: hOpt }]],
-            body: ordered.map(sel => ({ level: 1, cells: [{ text: sel.fund.name, options: cO("left") }, { text: sel.pct.toFixed(2) + "%", options: cO("right") },
+            body: ordered.map(sel => ({ level: 1, cells: [{ text: sel.fund.name, options: cO("left") }, { text: sel.pct.toFixed(2) + "%", options: cO("center") },
               { text: "Not in equity risk dataset", options: { ...cO("center", COL.note), italic: true } }] })), sticky: [] };
         };
         const fb = footerBlock(notes, stamp);
@@ -5742,7 +5873,7 @@ window.mfBenchmarkPerfFor = function(sub) {
         if (mFlag > 0) notes.push([{ text: H.RISK_FLAG_NOTE, options: { italic: true } }]);
         const build = pt => {
           const hOptM = {fontFace:"Cambria", fontSize:pt, bold:true, fill:{color:COL.gold}, color:COL.white, align:"center", valign:"middle"};
-          const cOptM = (fill, align, color, bold) => ({fontFace:"Cambria", fontSize:pt, bold:!!bold, fill:{color:fill||"FFFFFF"}, color:color||COL.black, align:align||"right", valign:"middle"});
+          const cOptM = (fill, align, color, bold) => ({fontFace:"Cambria", fontSize:pt, bold:!!bold, fill:{color:fill||"FFFFFF"}, color:color||COL.black, align:align||"center", valign:"middle"});
           const header = [[{text:"Instrument", options:{...hOptM, align:"left"}, _wrap: true}, {text:"% Alloc", options:hOptM, _wrap: true}, ...MCOLS.map(c=>({text:c.label, options:hOptM, _wrap: true}))]];
           const body = ordered.map(sel => {
             const f = sel.fund, r = RM[f.name] || null;
@@ -5750,15 +5881,15 @@ window.mfBenchmarkPerfFor = function(sub) {
             for (const c of MCOLS) {
               const v = r ? r[c.k] : null;
               const txt = (v==null) ? "—" : (v.toFixed(c.dp)+c.suf);
-              row.push({text:txt, options:cOptM("FFFFFF","right",(c.red && v!=null && v<0) ? COL.red : COL.black)});
+              row.push({text:txt, options:cOptM("FFFFFF","center",(c.red && v!=null && v<0) ? COL.red : COL.black)});
             }
             return { level: 1, cells: row };
           });
           // The % Alloc cell of the average row shows the share of the corpus that carries risk data.
-          const brow = [{text:"PORTFOLIO AVERAGE (by % allocation)", options:cOptM(COL.tan,"left",COL.black,true)}, {text:covPct.toFixed(2)+"%", options:cOptM(COL.tan,"right",COL.black,true)}];
+          const brow = [{text:"PORTFOLIO AVERAGE (by % allocation)", options:cOptM(COL.tan,"left",COL.black,true)}, {text:covPct.toFixed(2)+"%", options:cOptM(COL.tan,"center",COL.black,true)}];
           for (const c of MCOLS) {
             const av = wCol[c.k]>0 ? accCol[c.k]/wCol[c.k] : null;
-            brow.push({text: av!=null ? av.toFixed(c.dp)+c.suf : "—", options:cOptM(COL.tan,"right",(c.red&&av!=null&&av<0)?COL.red:COL.black,true)});
+            brow.push({text: av!=null ? av.toFixed(c.dp)+c.suf : "—", options:cOptM(COL.tan,"center",(c.red&&av!=null&&av<0)?COL.red:COL.black,true)});
           }
           return { header, body, sticky: [brow] };
         };
@@ -5805,11 +5936,11 @@ window.mfBenchmarkPerfFor = function(sub) {
       // Liquidity detail table — every instrument; continues on the next slide when it cannot fit.
       // The doughnut gives up height (2.1" down to 1.5") so a longer table can stay on this slide.
       const hd = (t, al, pt) => ({ text: t, options: { fontFace: "Cambria", fontSize: pt, bold: true, fill: { color: COL.black }, color: COL.white, align: al || "left", valign: "middle" } });
-      const build = pt => ({ header: [[hd("Instrument", "left", pt), hd("Liquidity", "left", pt), hd("%", "right", pt)]],
+      const build = pt => ({ header: [[hd("Instrument", "left", pt), hd("Liquidity", "left", pt), hd("%", "center", pt)]],
         body: liq.detail.map(d => ({ level: 1, cells: [
           { text: d.fund.name, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
           { text: d.liq, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
-          { text: d.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "right", valign: "middle" } }] })), sticky: [] });
+          { text: d.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }] })), sticky: [] });
       const cols = [{ wrap: true, min: 3 }, {}, {}];
       const b8 = build(8), r8 = [...b8.header, ...b8.body.map(x => x.cells)];
       const w8 = columnWidths(cols, r8, PR.w);
@@ -5884,7 +6015,7 @@ window.mfBenchmarkPerfFor = function(sub) {
     if (!only) {
       if (ES.disclaimer) imgSlide(ES.disclaimer);
       if (ES.thankyou) {
-        imgSlide(ES.thankyou, LOGO_CLOSING, 'light');
+        closingSlide(ES.thankyou);
       } else {
         const { s } = contentSlide("Important Disclaimer");
         const body = "This proposal has been prepared by Centricity WealthTech Pvt. Ltd. for internal use and HNI / UHNI / Family Office client conversations. All performance numbers are as on " + window.perfDatesText() + " and " + window.DATA_DATES.analytics + " (Analytics). Indicative return ranges are post-expense and pre-tax" + (H.beforePerfFeeNames(selected) ? ", before the performance fee for " + H.beforePerfFeeNames(selected) : "") + ", and based on Centricity Products Team views. Past performance is not indicative of future results.\n\nInvestors are advised to read all scheme-related documents, including PMS offer documents, risk factors and disclosures, carefully before investing. Mutual fund, PMS and AIF investments are subject to market risks.\n\nDirect bond and FD allocations carry issuer credit risk and reinvestment risk on coupon receipts. Hybrid SIF, AIF Cat II / III, REITs / InvITs and unlisted equity investments carry liquidity and lock-in restrictions described in the respective offer documents.";
@@ -5927,8 +6058,9 @@ window.mfBenchmarkPerfFor = function(sub) {
     return buildDeck(selected, corpus, corpusUnit, tabId);
   }
 
-  // _ds: the presentation design system, read-only, for tools/test/pptx_layout.test.js
-  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights } };
+  // _ds: the presentation design system, read-only, for tools/test/pptx_layout.test.js; _xl: the Excel post-processor,
+  // read-only, for tools/test/xlsx_centre.test.js
+  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights, frameRows }, _xl: { centreXlsx } };
 })();
 </script>
 </head>
@@ -9929,9 +10061,16 @@ function App() {
     className: "app"
   }, /*#__PURE__*/React.createElement("header", {
     className: "app-header"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "title-block"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "title-row"
   }, /*#__PURE__*/React.createElement("h1", null, "Centricity Investment Proposal Dashboard"), /*#__PURE__*/React.createElement("span", {
     className: "sub"
-  }, "Products Team \xB7 HNI / UHNI / Family Office"), /*#__PURE__*/React.createElement(LogoSwitcher, {
+  }, "Products Team \xB7 HNI / UHNI / Family Office")), /*#__PURE__*/React.createElement("div", {
+    className: "dates",
+    title: window.dataDatesLine()
+  }, window.dataDatesLine())), /*#__PURE__*/React.createElement(LogoSwitcher, {
     choice: logoChoice,
     setChoice: setLogoChoice,
     onUpload: onLogoUpload,
