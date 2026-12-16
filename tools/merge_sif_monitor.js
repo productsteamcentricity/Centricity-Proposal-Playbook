@@ -30,7 +30,7 @@ const blocklib = require('./lib/blocklib.js');
 const FL = require('./lib/fund_life');
 const SB = require('./lib/si_basis');
 
-const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--apply]';
+const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 
 // Strict CLI: one positional source, the value flags below, and --apply. Anything else (for

@@ -152,9 +152,9 @@ function book(rows, bench, file) {
   check('tool: a pair outside the band stops the run; a larger --k admits it', r.status === 1 && /GATE pair test, k = 2\.5: \*\*\* FAIL ZZ Alpha/.test(r.stdout) && tool(...args(far), '--k', '3').status === 0);
   const below = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 0.9, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'below.xlsx'));
   check('tool: Direct below Regular stops the run', tool(...args(below)).status === 1);
-  const old = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1, '2026-09-30'], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'old.xlsx'));
+  const old = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 9, 4.1, '2026-09-30'], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], bench, path.join(TMP, 'old.xlsx'));
   r = tool(...args(old));
-  check('tool: a Direct row of another Month End (the AUM date) is listed (NOTE), figures used, not a stop', r.status === 0 && /NOTE Direct row Month End .*ZZ Alpha Long-Short Fund \(Month End 2026-09-30\)/.test(r.stdout), r.stdout.split('\n').filter(l => /FAIL/.test(l)).join(' | '));
+  check('tool: a Direct row of another Month End (the AUM date) is listed (NOTE) and its figures are tested: out of band fails', r.status === 1 && /NOTE Direct row Month End .*ZZ Alpha Long-Short Fund \(Month End 2026-09-30\)/.test(r.stdout) && /GATE pair test, k = 2\.5: \*\*\* FAIL ZZ Alpha/.test(r.stdout));
   const otherBench = book([['ZZ Alpha Long-Short Fund(G)-Direct Plan', '2026-05-01', 1.01, 2.04, 3.08, 4.1], ['ZZ Beta Long-Short Fund(G)-Direct Plan', '2026-10-01', 1.02, null, null, 1.6]], [['NIFTY 50 - TRI', -3.6, 2.5, 3.5]], path.join(TMP, 'bench.xlsx'));
   r = tool(...args(otherBench));
   check('tool: benchmark rows of another day stop the run', r.status === 1 && /benchmark rows equal in both files: \*\*\* FAIL/.test(r.stdout));

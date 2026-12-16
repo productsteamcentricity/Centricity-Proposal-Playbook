@@ -101,7 +101,7 @@ else {
   for (const l of table) console.log(`${l.state.padEnd(11)} ${l.period.padEnd(6)} ${l.years.toFixed(3).padStart(6)} ${pc(l.reg).padStart(10)} ${pc(l.dir).padStart(10)} ${(l.diff == null ? '-' : l.diff.toFixed(4)).padStart(9)} ${l.hi.toFixed(3).padStart(9)}  ${l.name}`);
   const tested = table.filter(l => l.state === 'pass' || l.state === 'FAIL'), fails = table.filter(l => l.state === 'FAIL');
   const minD = tested.length ? Math.min(...tested.map(l => l.diff)) : null, maxR = tested.length ? Math.max(...tested.map(l => l.diff / Math.max(l.years, 1e-9))) : null;
-  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither, ${table.filter(l => l.state === 'month end').length} held (Direct Month End not the NAV date)`);
+  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither`);
   console.log(`lowest D-R ${minD == null ? '-' : minD.toFixed(4)} pp; highest D-R per year ${maxR == null ? '-' : maxR.toFixed(3)} pp`);
 
   const incDiff = J.pairs.filter(x => x.d && x.d.inception && x.d.inception !== x.page.inception).map(x => `${x.page.name}: page ${x.page.inception}, Direct file ${x.d.inception} (page date kept)`);
