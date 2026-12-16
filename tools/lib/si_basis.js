@@ -192,21 +192,22 @@ function report(plan, basis, si, say) {
 
 // ---------- SIF Monitor: is this the file of this plan and NAV date, with absolute figures? ----------
 function readSifMonitor(file) {
-  const wb = XLSX.readFile(file, { cellDates: true }), out = { heads: [], dates: [], rows: [] };
+  const wb = XLSX.readFile(file, { cellDates: true }), out = { heads: [], dates: [], rows: [], monthEndColumn: false };
   for (const sn of wb.SheetNames) {
     const ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) continue;
     const a = gridOf(ws), h = a.findIndex((r, i) => i <= 30 && r && r.some(v => /^scheme name$/i.test(String(v == null ? '' : v).trim())));
     if (h < 0) continue;
     const H = a[h].map(v => v == null ? '' : String(v).trim()), at = re => H.findIndex(x => re.test(x));
-    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i) };
+    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i), me: at(/^month end$/i) };
     if (c.si < 0) continue;
+    if (c.me >= 0) out.monthEndColumn = true;
     out.heads.push(groupHeading(a, h, c.si));
     for (let i = 0; i < h; i++) for (const v of a[i] || []) if (v instanceof Date && !isNaN(v)) out.dates.push(isoDay(v));
     for (let i = h + 1; i < a.length; i++) {
       const r = a[i] || [], nm = r[c.name] == null ? '' : String(r[c.name]).trim();
       const inc = c.inc >= 0 && r[c.inc] instanceof Date ? isoDay(r[c.inc]) : null;
       if (!nm || nm.length > 120 || (inc == null && (c.aum < 0 || num(r[c.aum]) == null))) continue;   // headings, index rows, prose
-      const rec = { name: nm, inception: inc }; for (const k of ['r1m', 'r3m', 'r6m', 'si']) { const v = c[k] < 0 ? null : num(r[c[k]]); rec[k] = v == null ? null : v / 100; }
+      const rec = { name: nm, inception: inc, monthEnd: c.me >= 0 && r[c.me] instanceof Date ? isoDay(r[c.me]) : null }; for (const k of ['r1m', 'r3m', 'r6m', 'si']) { const v = c[k] < 0 ? null : num(r[c[k]]); rec[k] = v == null ? null : v / 100; }
       out.rows.push(rec);
     }
   }

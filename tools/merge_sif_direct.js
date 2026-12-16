@@ -10,7 +10,8 @@
 //
 // The Regular file is the one of the same day (all SIFs). It must give the page's own Regular figures: the pair test runs on
 // one Regular basis. The pair test (the owner's test, a hard gate): Direct minus Regular, absolute, per SIF and period, within
-// [-0.05 pp, +0.05 pp + k pp per year of the period] (SI: over the page's launch date). k: D130.
+// [-0.05 pp, +0.05 pp + k pp x years x (1 + the Regular return of the period)] (SI: over the page's launch date). k: D130.
+// A Direct row whose Month End is not the NAV date gets an all-null entry (a dash in Direct mode only) and a WARN (owner, 16-Dec-2026).
 //
 // --clear (a month without a Direct file): an all-null entry for every page SIF, dated with the current DATA_DATES.sif, so
 // Direct mode shows a dash and never last month's figure under the new Regular date.
@@ -22,7 +23,7 @@ const FL = require('./lib/fund_life');
 const SB = require('./lib/si_basis');
 const SD = require('./lib/sif_direct');
 
-const K_D130 = 2.65;  // pp a year (D130): the widest steady Direct-Regular fee gap on the page, WSIF Equity Ex-Top 100, about 2.44-2.51; --k overrides it, with a warning
+const K_D130 = 2.5;   // pp a year (D130), scaled by (1 + the Regular return of the period): the fee gap compounds on the fund's value; --k overrides it, with a warning
 const USAGE = 'Usage: node tools/merge_sif_direct.js "<SIF Direct.xlsx>" --regular "<SIF Regular.xlsx>" --as-on "30th November 2026" --nav-date YYYY-MM-DD [--k ' + K_D130 + '] [--sibling <file>] [--apply]\n'
   + '       node tools/merge_sif_direct.js --clear [--sibling <file>] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
@@ -95,12 +96,12 @@ else {
   const bench = SD.sameBenchmarks(SD.readBenchmarks(SRC), SD.readBenchmarks(REG));
 
   console.log(`\nrows read: Direct ${D.rows.length}, Regular ${R.rows.length} (rows with neither a launch date nor an AUM are skipped)`);
-  console.log(`\nPAIR TABLE (Direct minus Regular, absolute, before the yearly rate; SI over the page's launch date; band [${SD.LOW_PP}, ${SD.BASE_PP} + ${K} x years] pp)`);
+  console.log(`\nPAIR TABLE (Direct minus Regular, absolute, before the yearly rate; SI over the page's launch date; band [${SD.LOW_PP}, ${SD.BASE_PP} + ${K} x years x (1 + Regular)] pp)`);
   console.log('state       period  years   Regular %   Direct %    D-R pp    band hi  SIF');
   for (const l of table) console.log(`${l.state.padEnd(11)} ${l.period.padEnd(6)} ${l.years.toFixed(3).padStart(6)} ${pc(l.reg).padStart(10)} ${pc(l.dir).padStart(10)} ${(l.diff == null ? '-' : l.diff.toFixed(4)).padStart(9)} ${l.hi.toFixed(3).padStart(9)}  ${l.name}`);
-  const tested = table.filter(l => l.diff != null), fails = table.filter(l => l.state === 'FAIL');
+  const tested = table.filter(l => l.state === 'pass' || l.state === 'FAIL'), fails = table.filter(l => l.state === 'FAIL');
   const minD = tested.length ? Math.min(...tested.map(l => l.diff)) : null, maxR = tested.length ? Math.max(...tested.map(l => l.diff / Math.max(l.years, 1e-9))) : null;
-  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither`);
+  console.log(`pairs: ${tested.length} tested, ${tested.length - fails.length} pass, ${fails.length} fail; ${table.filter(l => l.state === 'no Direct').length} no Direct figure (dash), ${table.filter(l => l.state === 'no Regular').length} no Regular figure on the page (held), ${table.filter(l => l.state === 'none').length} neither, ${table.filter(l => l.state === 'month end').length} held (Direct Month End not the NAV date)`);
   console.log(`lowest D-R ${minD == null ? '-' : minD.toFixed(4)} pp; highest D-R per year ${maxR == null ? '-' : maxR.toFixed(3)} pp`);
 
   const incDiff = J.pairs.filter(x => x.d && x.d.inception && x.d.inception !== x.page.inception).map(x => `${x.page.name}: page ${x.page.inception}, Direct file ${x.d.inception} (page date kept)`);
@@ -108,7 +109,13 @@ else {
   console.log(`Regular rows not on the page: ${J.regularOnly.length}`);
   console.log(`WARN launch date differs from the page: ${incDiff.length ? incDiff.join(' | ') : 'none'}`);
   console.log(`WARN held (the page has no Regular figure, so the Direct figure is not shown): ${basis.pageBlank.length ? basis.pageBlank.join(' | ') : 'none'}`);
+  const stale = J.pairs.filter(x => SD.staleDirect(x, NAV)).map(x => `${x.page.name} (Month End ${x.d.monthEnd || 'blank'})`);
+  console.log(`WARN Direct row not of the NAV date: all-null entry, a dash in Direct mode only: ${stale.length ? stale.join(' | ') : 'none'}`);
+  const margin = tested => tested.length ? Math.min(...tested.map(l => l.hi - l.diff)) : null;
+  const tm = table.filter(l => l.state === 'pass' || l.state === 'FAIL'), mg = margin(tm), at = tm.find(l => l.hi - l.diff === mg);
+  console.log(`smallest margin to the band: ${mg == null ? '-' : mg.toFixed(4) + ' pp (' + at.name + ' ' + at.period + ')'}`);
   console.log('');
+  gate('Direct file has a Month End column', D.monthEndColumn, 'no "Month End" column: the date of each row cannot be checked');
   gate(`Direct file: every row a Direct plan, heading "Absolute", cells fit the launch dates on ${NAV}`, cD.ok, cD.fails.join('; '));
   gate(`Regular file: Regular plans, heading "Absolute", cells fit the launch dates on ${NAV}`, cR.ok, cR.fails.join('; '));
   gate('benchmark rows equal in both files', !bench.length, bench.slice(0, 4).join(' | '));
