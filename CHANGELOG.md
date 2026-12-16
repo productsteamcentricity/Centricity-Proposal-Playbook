@@ -18,6 +18,18 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-16 - Feature: hybrid fund YTM / Avg M / Mod D in the tables and the debt analytics (TASK-107, D134; feat/hybrid-ytm)
+
+### Added
+- `site/index.html`: the Hybrid MF table (Section 4 / Live Output, the deck, the Excel "Hybrid MF" sheet) has YTM, Avg M and Mod D columns after the market-cap split (a dash when missing; Hybrid SIFs have none).
+- `H.aggDebtScoped` returns `stats` (portfolio YTM, Avg Maturity, Mod Duration weighted by debt exposure: a debt fund by its amount, a hybrid fund by its amount x its debt part, renormalised over the funds with a figure; the Debt tab's exclusion set applies; direct bonds and MLDs carry none). Shown on the Debt tab, on the Debt Analytics slide (a small table above Top Issuers, laid out by the design system) and on the Excel "Debt Analytics" sheet, each with one footnote naming what the figures cover. `H.debtStatsText` and `H.debtStatsNote` format them.
+- `tools/test/hybrid_ytm.test.js` (17 checks).
+
+### Notes
+- No data changed: `verify_page` counts identical. Scale: MASTER ytm is a decimal (shown x100); Avg Maturity and Mod Duration are years.
+
+---
+
 ## 2026-12-16 - Fix: header subtitle kept whole at 1180 px (TASK-105; fix/header-subtitle)
 
 ### Fixed

@@ -166,6 +166,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D130 | 15-Dec-2026 | Direct plans of SIFs in the Regular/Direct switch: a store in the SIF sibling (`SIF_DIRECT`) copied into `DIRECT_PERF`; a blank Direct figure is a dash; Regular AUM in both views; the pair test scaled by return, k = 2.5; a Direct row of another Month End shows a dash | Data model & UI | Active |
 | D131 | 16-Dec-2026 | Output design and data dates: one logo place held in slide masters (CTY_BAND / CTY_DARK / CTY_LIGHT / CTY_DIVIDER; image slides as backgrounds; a white mask over the divider line; the Thank You keeps its closing mark); a 1.5 pt black outside frame on every deck table; performance and risk figures centred; Excel Equity and Debt Analytics centred through SheetJS's own zip engine; a data-dates line in the portal header | Exports & UI | Active |
 | D132 | 16-Dec-2026 | Operating rules: least usage first among equally reliable ways; the Moderator does small changes itself, otherwise one worker per task; one review in proportion to risk, no delta review after a fix round; records ride with the work; lean code (OPERATING_SYSTEM.md, amended) | Process | Active |
+| D134 | 16-Dec-2026 | Hybrid mutual funds carry YTM / Avg M / Mod D in their performance tables (page, deck, Excel), and the debt analytics show a portfolio YTM, Avg Maturity and Mod Duration weighted by debt exposure (TASK-107) | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -1573,6 +1574,14 @@ and the entry says so. "—" means no date is recorded.
 - **Decision:** among equally reliable ways, the one that uses the least usage; the Moderator does a small change itself, otherwise one worker investigates, builds, tests and documents in one pass; the cheapest capable model (Sonnet for routine page code); one review in proportion to risk (a pre-check only for a new data flow or architecture, no separate qa-verifier when the worker ran the output checks, no delta review after a fix round); records ride with the work, no separate claim or release PR; lean code (reuse, targeted patches, no extra layers).
 - **Kept:** the Moderator architecture, three-compaction succession, the twice-monthly history, the account-transfer package, the git and publishing rules.
 - **Source:** `docs/project-control/OPERATING_SYSTEM.md` (amendment header, sections 2 to 6 and 11; PR #118), `CLAUDE.md` steps 1 and 4, DECISION_LOG 16-Dec-2026.
+
+#### D134 - Hybrid YTM in the performance tables and the debt analytics
+`Active` - 16-Dec-2026 (the owner's request of 16-Dec-2026, "Hybrid MFs YTMs should be included in the debt analytics", answer "Both"; TASK-107, OPS-12) - **owner decision**
+- **Context:** 184 of the 270 Hybrid mutual fund records carry `ytm`, `avg_maturity` and `mod_duration` (the figures of the fund's debt holdings), but only the Debt MF tables showed them and the debt analytics had no portfolio figure.
+- **Decision:** (A) the Hybrid MF table of Section 4 / Live Output, the deck and the Excel file gets three columns after the market-cap split: YTM (a % like the returns), Avg M and Mod D (years); a missing value is a dash; Hybrid SIFs have none. (B) `H.aggDebtScoped` returns `stats`: YTM, Avg Maturity and Mod Duration weighted by debt amount, a debt fund by its amount and a hybrid fund by its amount x `HYBRID_ANALYTICS[name].db_total`/100, renormalised over the funds that carry the figure (as `H.weightedReturns`), within the Debt tab's exclusion set. Direct bonds, MLDs and added bonds carry no YTM and are left out. Shown on the Debt tab, as a small table on the Debt Analytics slide and as a block on the Excel "Debt Analytics" sheet, each with one footnote giving the cover (the share of the debt exposure that carries a figure; the lowest of the three).
+- **Owner addition (16-Dec-2026):** "include hybrids in the modified duration too": Mod D and Avg M of hybrid funds are in the hybrid tables and in the weighted portfolio Mod Duration and Avg Maturity, on the same weights as the YTM (the hybrid fund by its debt part).
+- **Kept:** MASTER ytm is a decimal (0.0767 = 7.67%), shown x100; Avg Maturity and Mod Duration are years, never scaled.
+- **Source:** `tools/test/hybrid_ytm.test.js`; CHANGELOG 2026-12-16 (TASK-107). D133 is not on `main` at this date.
 
 ### Analytics & credit
 

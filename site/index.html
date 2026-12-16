@@ -2737,6 +2737,9 @@ window.linkIdcwToGrowth();
     const rating = {}; H.CREDIT_BUCKETS.forEach(function(b){ rating[b] = 0; });
     const db_skipped = [];   // in scope, but no holdings in the backend data
     let debt_exposure = 0;
+    // Portfolio YTM / Avg Maturity / Mod Duration (D134): [sum of figure x debt amount, debt amount] over the funds that carry the figure.
+    const st = { ytm: [0, 0], avg_maturity: [0, 0], mod_duration: [0, 0] };
+    const addStats = (f, w) => { for (const k in st) if (f[k] != null && !isNaN(f[k]) && w > 0) { st[k][0] += f[k] * w; st[k][1] += w; } };
     for (const s of selected) {
       const A = corpus * s.pct / 100; if (A <= 0) continue;
       const f = s.fund;
@@ -2771,6 +2774,7 @@ window.linkIdcwToGrowth();
         // Ratings from the full per-fund map, not the top-20 holdings list above.
         for (const [b, v] of Object.entries(H.fundRatingBuckets(dbA, false))) rating[b] += v/100 * A;
         debt_exposure += A;
+        addStats(f, A);
       } else if (hyA && isHybridMF) {
         for (const [sec, v] of Object.entries(hyA.db_sector)) sector[sec] = (sector[sec]||0) + v/100 * A;
         for (const h of hyA.db_holdings) {
@@ -2781,6 +2785,7 @@ window.linkIdcwToGrowth();
         }
         for (const [b, v] of Object.entries(H.fundRatingBuckets(hyA, true))) rating[b] += v/100 * A;
         debt_exposure += hyA.db_total/100 * A;
+        addStats(f, hyA.db_total/100 * A);   // a hybrid fund's YTM is that of its debt holdings: weighted by its debt part
       } else if (isBond) {
         const isMld = f.product_class === 'MLD';
         const iss = f.bond_issuer || H.parseIssuer(f.name);
@@ -2811,9 +2816,17 @@ window.linkIdcwToGrowth();
       // Always sums to 100: shares of the rated debt book, in CREDIT_BUCKETS order.
       rating: H.normaliseRatings(rating),
       exposure_cr: debt_exposure,
-      skipped: db_skipped
+      skipped: db_skipped,
+      // cover: the share (%) of the debt exposure that carries a figure (the lowest of the figures shown)
+      stats: Object.assign({ cover: debt_exposure > 0 ? Math.min(...Object.keys(st).filter(k => st[k][1] > 0).map(k => st[k][1])) / debt_exposure * 100 : 0 },
+        ...Object.keys(st).map(k => ({ [k]: st[k][1] > 0 ? st[k][0] / st[k][1] : null })))
     };
   };
+  // The three figures as text (— when none) and the one footnote that says what they cover. null note when there is no figure.
+  H.debtStatsText = stt => ({ ytm: stt.ytm == null ? "—" : (stt.ytm * 100).toFixed(2) + "%",
+    avg_maturity: stt.avg_maturity == null ? "—" : stt.avg_maturity.toFixed(2) + " yrs", mod_duration: stt.mod_duration == null ? "—" : stt.mod_duration.toFixed(2) + " yrs" });
+  H.debtStatsNote = stt => stt.ytm == null && stt.avg_maturity == null && stt.mod_duration == null ? null
+    : "Portfolio YTM, Avg Maturity and Mod Duration are weighted over the debt funds and the debt part of hybrid funds that carry a figure (" + stt.cover.toFixed(0) + "% of the debt exposure); direct bonds and MLDs carry none.";
 
   // Overrides for charts: Centricity gold palette for overlap heatmap
   H.overlapClassCentricity = function(v) {
@@ -4510,12 +4523,13 @@ window.mfBenchmarkPerfFor = function(sub) {
     // --- Sheets 3-8: Performance buckets ---
     const eqCols = ["Scheme Name","Inception","AUM (Cr)","3M","6M","1Y","3Y","5Y","10Y","S.I.","Large %","Mid %","Small %","Others %"];
     const dbCols = ["Scheme Name","Inception","AUM (Cr)","1M","3M","6M","1Y","2Y","3Y","5Y","S.I.","YTM %","Avg Mat","Mod Dur"];
+    const hyCols = eqCols.concat(["YTM %","Avg Mat","Mod Dur"]);   // D134: Hybrid MF carries the debt figures of its debt holdings
     const pmsCols = ["Scheme Name","Inception","AUM (Cr)","1M","3M","6M","1Y","2Y","3Y","5Y","SI","Large %","Mid %","Small %","Others %"];
     const aifCols = ["Scheme Name","Inception","AUM (Cr)","1M","3M","6M","1Y","3Y","5Y","SI","Large %","Mid %","Small %","Others %"];
 
     function perfRows(funds, kind) {
       const debtMode = kind === 'debt';
-      const header = kind === 'debt' ? dbCols : kind === 'pms' ? pmsCols : kind === 'aif' ? aifCols : eqCols;
+      const header = kind === 'debt' ? dbCols : kind === 'pms' ? pmsCols : kind === 'aif' ? aifCols : kind === 'hybrid' ? hyCols : eqCols;
       const aoa = [header];
       const siCol = debtMode || kind === 'pms' ? 7 : 6;   // place of S.I. among the return columns
       let absUsed = false;
@@ -4538,7 +4552,8 @@ window.mfBenchmarkPerfFor = function(sub) {
             f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other
           ] : [
             f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.r10y, f.si,
-            f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other
+            f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other,
+            ...(kind === 'hybrid' ? [f.ytm, f.avg_maturity, f.mod_duration] : [])
           ];
           const abs = H.isAbsoluteSi(f); if (abs) absUsed = true;
           aoa.push([H.perfName(f), f.inception, f.aum, ...r.map((v,i)=> {
@@ -4598,7 +4613,7 @@ window.mfBenchmarkPerfFor = function(sub) {
       buckets[b].push(s.fund);
     }
 
-    const order = [["Equity MF", "equity"], ["Hybrid MF", "equity"], ["Debt MF", "debt"], ["PMS", "pms"], ["AIF", "aif"], ["Listed Direct Equity", "equity"], ["Other", "equity"]];
+    const order = [["Equity MF", "equity"], ["Hybrid MF", "hybrid"], ["Debt MF", "debt"], ["PMS", "pms"], ["AIF", "aif"], ["Listed Direct Equity", "equity"], ["Other", "equity"]];
     for (const [name, kind] of order) {
       const funds = buckets[name] || [];
       const aoa = funds.length > 0 ? perfRows(funds, kind).concat(name === "Other" ? [] : [[], ["Performance as on " + window.perfDateOf(name)]]) : [[name + " — no holdings"]];
@@ -4635,6 +4650,16 @@ window.mfBenchmarkPerfFor = function(sub) {
       const aoa = [];
       aoa.push(["DEBT ANALYTICS — As on " + window.DATA_DATES.analytics]);
       aoa.push([]);
+      const dsNote = H.debtStatsNote(db.stats);
+      if (dsNote) {   // D134
+        aoa.push(["Portfolio Debt Statistics"]);
+        aoa.push(["Measure", "Value"]);
+        aoa.push(["Portfolio YTM (%)", db.stats.ytm == null ? "—" : +(db.stats.ytm * 100).toFixed(2)]);
+        aoa.push(["Avg Maturity (years)", db.stats.avg_maturity == null ? "—" : +db.stats.avg_maturity.toFixed(2)]);
+        aoa.push(["Mod Duration (years)", db.stats.mod_duration == null ? "—" : +db.stats.mod_duration.toFixed(2)]);
+        aoa.push([dsNote]);
+        aoa.push([]);
+      }
       aoa.push(["Top Sectors / Asset Types"]);
       aoa.push(["Sector", "%"]);
       for (const [n,v] of db.sectors.slice(0,10)) aoa.push([n, v]);
@@ -5604,8 +5629,9 @@ window.mfBenchmarkPerfFor = function(sub) {
     // -- Debt Analytics --
     if ((!only || only === 'debt') && H.aggDebtScoped(selected, corpus).exposure_cr > 0) {
       const db = H.aggDebtScoped(selected, corpus);
-      const notes = (db.skipped && db.skipped.length)
-        ? ["Not in the look-through (no holdings data held): " + db.skipped.join(", ") + "."] : [];
+      const dsNote = H.debtStatsNote(db.stats);
+      const notes = ((db.skipped && db.skipped.length)
+        ? ["Not in the look-through (no holdings data held): " + db.skipped.join(", ") + "."] : []).concat(dsNote ? [dsNote] : []);
       const { s, bottom } = contentSlide("Portfolio Analytics — Debt", notes, "Analytics as on " + (DD.analytics || "—"));
       const top = DS.TOP, lh = (bottom - top - 2 * 0.36 - DS.GAP) / 2;
       sectionTitle(s, "Top Issuer Types", PL.x, top, PL.w);
@@ -5635,17 +5661,29 @@ window.mfBenchmarkPerfFor = function(sub) {
       });
       place(s, "chart", PL.x, y2 + 0.36, PL.w, lh, bottom);
 
-      sectionTitle(s, "Top Issuers", PR.x, top, PR.w);
       const hd = (t, al) => ({ text: t, options: { fontFace: "Cambria", fontSize: 9, bold: true, fill: { color: COL.black }, color: COL.white, align: al || "left", valign: "middle" } });
+      // Portfolio YTM / Avg Maturity / Mod Duration (D134): a two-row table above the issuers, laid out by the same engine.
+      let yIss = top;
+      if (dsNote) {
+        const dt = H.debtStatsText(db.stats);
+        sectionTitle(s, "Portfolio Debt Statistics", PR.x, top, PR.w);
+        const stRows = pt => [[hd("YTM", "center"), hd("Avg Maturity", "center"), hd("Mod Duration", "center")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
+          [dt.ytm, dt.avg_maturity, dt.mod_duration].map(t => ({ text: t, options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }))];
+        const sp = listTable(stRows, [{}, {}, {}], PR.w, 1, [10]);
+        drawTable(s, sp.pages[0], sp.colW, PR.x, top + 0.42);
+        place(s, "table", PR.x, top + 0.42, PR.w, sp.pages[0].height, bottom);
+        yIss = top + 0.42 + sp.pages[0].height + DS.GAP;
+      }
+      sectionTitle(s, "Top Issuers", PR.x, yIss, PR.w);
       const iss = db.issuers.slice(0,18);
       const rowsAt = pt => [[hd("Issuer"), hd("Rating", "center"), hd("%", "center")].map(c => ({ ...c, options: { ...c.options, fontSize: pt } })),
         ...iss.map(([n, o]) => [
           { text: n, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
           { text: o.rating, options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } },
           { text: o.pct.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }])];
-      const tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - top - 0.42, [9.5, 9, 8.5, 8]);
-      drawTable(s, tp.pages[0], tp.colW, PR.x, top + 0.42);
-      place(s, "table", PR.x, top + 0.42, PR.w, tp.pages[0].height, bottom);
+      const tp = listTable(rowsAt, [{ wrap: true, min: 3 }, {}, {}], PR.w, bottom - yIss - 0.42, [9.5, 9, 8.5, 8]);
+      drawTable(s, tp.pages[0], tp.colW, PR.x, yIss + 0.42);
+      place(s, "table", PR.x, yIss + 0.42, PR.w, tp.pages[0].height, bottom);
     }
 
     // -- Annexure divider (uploaded slide, native fallback) --
@@ -5699,7 +5737,8 @@ window.mfBenchmarkPerfFor = function(sub) {
       const retLbl = { r1m: "1M", r3m: "3M", r6m: "6M", r1y: "1Y", r2y: "2Y", r3y: "3Y", r5y: "5Y", r10y: "10Y", si: kind === "pms" || kind === "aif" ? "SI" : "S.I." };
       // [field, header, shown as a % (decimal x 100) or as a plain number of years]
       const extra = debtMode ? [["ytm", "YTM", true], ["avg_maturity", "Avg M", false], ["mod_duration", "Mod D", false]]
-        : mcapOn ? [["mcap_large", "Large", true], ["mcap_mid", "Mid", true], ["mcap_small", "Small", true], ["mcap_other", "Others", true]] : [];
+        : (mcapOn ? [["mcap_large", "Large", true], ["mcap_mid", "Mid", true], ["mcap_small", "Small", true], ["mcap_other", "Others", true]] : [])
+          .concat(bn === "Hybrid Mutual Funds" ? [["ytm", "YTM", true], ["avg_maturity", "Avg M", false], ["mod_duration", "Mod D", false]] : []);   // D134
       const ncol = 3 + retKeys.length + extra.length;
       const subs = {};
       for (const f of funds) { subs[f.sub_category] = subs[f.sub_category] || []; subs[f.sub_category].push(f); }
@@ -8295,7 +8334,7 @@ function PerfTable({
     colSpan: kind === 'aif' ? 3 : 4
   }, "CAGR (%)"), !debtMode && /*#__PURE__*/React.createElement("th", {
     colSpan: 4
-  }, "M-Cap Allocation"), debtMode && /*#__PURE__*/React.createElement("th", {
+  }, "M-Cap Allocation"), (debtMode || kind === 'hybrid') && /*#__PURE__*/React.createElement("th", {
     colSpan: 3
   }, "Debt Stats")), /*#__PURE__*/React.createElement("tr", null, columns.map(c => /*#__PURE__*/React.createElement("th", {
     key: c
@@ -8320,7 +8359,7 @@ function PerfTable({
     if (r.type === 'mfbench') {
       // NSE MF benchmark with actual returns from MF Monitor
       const b = r.bench;
-      const cells = debtMode ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r2y, b.r3y, b.r5y, b.si, null, null, null] : [b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, b.r10y, b.si, null, null, null, null];
+      const cells = debtMode ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r2y, b.r3y, b.r5y, b.si, null, null, null] : [b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, b.r10y, b.si, null, null, null, null].concat(kind === 'hybrid' ? [null, null, null] : []);
       return /*#__PURE__*/React.createElement("tr", {
         key: "mfb" + i,
         className: "benchmark-row " + (r.first ? "first" : "")
@@ -8341,7 +8380,7 @@ function PerfTable({
     if (r.type === 'pmsbench') {
       // PMS benchmark with actual performance numbers
       const b = r.bench;
-      const cells = kind === 'pms' ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r2y, b.r3y, b.r5y, b.si, null, null, null, null] : kind === 'aif' ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, b.si, null, null, null, null] : [b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, null, b.si, null, null, null, null];
+      const cells = kind === 'pms' ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r2y, b.r3y, b.r5y, b.si, null, null, null, null] : kind === 'aif' ? [b.r1m, b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, b.si, null, null, null, null] : [b.r3m, b.r6m, b.r1y, b.r3y, b.r5y, null, b.si, null, null, null, null].concat(kind === 'hybrid' ? [null, null, null] : []);
       return /*#__PURE__*/React.createElement("tr", {
         key: "pmsb" + i,
         className: "benchmark-row " + (r.first ? "first" : "")
@@ -8381,7 +8420,7 @@ function PerfTable({
       }));
     }
     const f = H.perfRow(r.fund);
-    const cells = debtMode ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r2y, f.r3y, f.r5y, f.si, f.ytm, f.avg_maturity, f.mod_duration] : kind === 'pms' ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r2y, f.r3y, f.r5y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other] : kind === 'aif' ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other] : [f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.r10y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other];
+    const cells = debtMode ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r2y, f.r3y, f.r5y, f.si, f.ytm, f.avg_maturity, f.mod_duration] : kind === 'pms' ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r2y, f.r3y, f.r5y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other] : kind === 'aif' ? [f.r1m, f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other] : [f.r3m, f.r6m, f.r1y, f.r3y, f.r5y, f.r10y, f.si, f.mcap_large, f.mcap_mid, f.mcap_small, f.mcap_other].concat(kind === 'hybrid' ? [f.ytm, f.avg_maturity, f.mod_duration] : []);
     return /*#__PURE__*/React.createElement("tr", {
       key: f.name,
       className: "fund-row"
@@ -8398,10 +8437,11 @@ function PerfTable({
     }(f.inception) : "—"), /*#__PURE__*/React.createElement("td", {
       className: "num"
     }, f.aum != null ? f.aum.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "—"), cells.map((v, j) => {
-      const isCount = debtMode && j >= 9; // YTM/AvgMat/ModDur for debt
+      const ytmAt = debtMode ? 9 : kind === 'hybrid' ? 11 : -1;   // the YTM column: a % like the returns; Avg Mat and Mod Dur after it are years
+      const isCount = ytmAt >= 0 && j >= ytmAt; // YTM/AvgMat/ModDur for debt and hybrid
       const isMcap = !debtMode && j >= 7;
       const abs = j === (debtMode || kind === "pms" ? 7 : 6) && H.isAbsoluteSi(f);   // the since-inception column
-      const display = v == null || isNaN(v) ? "—" : isCount && j > 9 ? v.toFixed(2) : (v * 100).toFixed(2) + "%" + (abs ? "#" : "");
+      const display = v == null || isNaN(v) ? "—" : isCount && j > ytmAt ? v.toFixed(2) : (v * 100).toFixed(2) + "%" + (abs ? "#" : "");
       return /*#__PURE__*/React.createElement("td", {
         key: j,
         className: "num " + ((v || 0) < 0 ? "neg" : "")
@@ -8434,6 +8474,7 @@ function PerformanceTab({
     return m;
   }, [selected]);
   const eqCols = ["3M", "6M", "1Y", "3Y", "5Y", "10Y", "S.I.", "Large", "Mid", "Small", "Others"];
+  const hyCols = eqCols.concat(["YTM", "Avg Mat", "Mod Dur"]);   // D134
   const dbCols = ["1M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "S.I.", "YTM", "Avg Mat", "Mod Dur"];
   const pmsCols = ["1M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "SI", "Large", "Mid", "Small", "Others"];
   const aifCols = ["1M", "3M", "6M", "1Y", "3Y", "5Y", "SI", "Large", "Mid", "Small", "Others"];
@@ -8507,10 +8548,10 @@ function PerformanceTab({
   }, "Performance as on ", /*#__PURE__*/React.createElement("b", null, asOn)), order.map(b => buckets[b] ? /*#__PURE__*/React.createElement(PerfTable, {
     key: b,
     rows: buildRows(buckets[b], b === "Debt MF", b === "Debt MF" ? "debt" : b === "PMS" ? "pms" : b === "AIF" ? "aif" : "equity"),
-    columns: b === "Debt MF" ? dbCols : b === "PMS" ? pmsCols : b === "AIF" ? aifCols : eqCols,
+    columns: b === "Debt MF" ? dbCols : b === "PMS" ? pmsCols : b === "AIF" ? aifCols : b === "Hybrid MF" ? hyCols : eqCols,
     headerLabel: window.perfDateOf(b) === asOn ? b : b + " - performance as on " + window.perfDateOf(b),
     debtMode: b === "Debt MF",
-    kind: b === "Debt MF" ? "debt" : b === "PMS" ? "pms" : b === "AIF" ? "aif" : "equity"
+    kind: b === "Debt MF" ? "debt" : b === "PMS" ? "pms" : b === "AIF" ? "aif" : b === "Hybrid MF" ? "hybrid" : "equity"
   }) : null));
 }
 
@@ -8938,7 +8979,18 @@ function DebtTab({
   }, /*#__PURE__*/React.createElement("td", null, i + 1, ". ", n), /*#__PURE__*/React.createElement("td", null, o.rating), /*#__PURE__*/React.createElement("td", {
     className: "num"
   }, o.pct.toFixed(2), "%"))))))));
-  return /*#__PURE__*/React.createElement("div", null, picker, analyticsSkippedNote(db.skipped), grid);
+  const dsNote = H.debtStatsNote(db.stats), dst = H.debtStatsText(db.stats);
+  const statsBlock = dsNote && /*#__PURE__*/React.createElement("div", {
+    className: "block",
+    style: { marginBottom: 12 }
+  }, /*#__PURE__*/React.createElement("h4", null, "Portfolio Debt Statistics"), /*#__PURE__*/React.createElement("div", {
+    style: { display: 'flex', gap: 32, flexWrap: 'wrap', fontSize: 14 }
+  }, [["Portfolio YTM", dst.ytm], ["Avg Maturity", dst.avg_maturity], ["Mod Duration", dst.mod_duration]].map(([k, v]) => /*#__PURE__*/React.createElement("div", {
+    key: k
+  }, k + ": ", /*#__PURE__*/React.createElement("b", null, v)))), /*#__PURE__*/React.createElement("div", {
+    className: "hint"
+  }, dsNote));
+  return /*#__PURE__*/React.createElement("div", null, picker, analyticsSkippedNote(db.skipped), statsBlock, grid);
 }
 
 // ===== Tab 6: AMC + Liquidity =====
