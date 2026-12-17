@@ -442,7 +442,7 @@ owner decides DEC-OPEN-22. The fields below are its record as of 17-Nov-2026.
 1. **IDs.** `<PREFIX>-<nn>` with the prefixes MOD (Moderator), ARC (Guardian), EX, NB, OPS, GOV
    (workstream sub-chats). Unique and sequential within a prefix; never reused or renumbered, even after a
    chat is retired or superseded. Next free on 15-Dec-2026: EX-04, NB-05, OPS-09, GOV-02, ARC-02, MOD-07
-   (EX-01 and GOV-01 were allocated on 2-Nov-2026, OPS-01 on 9-Nov-2026, MOD-03 on 17-Nov-2026, MOD-04 on 3-Dec-2026, MOD-05 on 7-Dec-2026, OPS-07 and MOD-06 on 14/15-Dec-2026, OPS-08 and OPS-09 on 15-Dec-2026, OPS-10 to OPS-13 on 16-Dec-2026, OPS-02 and NB-04 on 18-Nov-2026, EX-02 on 22-Nov-2026, OPS-03 and OPS-04 on 3-Dec-2026); external labels: EXT-PR-06. A successor always gets
+   (EX-01 and GOV-01 were allocated on 2-Nov-2026, OPS-01 on 9-Nov-2026, MOD-03 on 17-Nov-2026, MOD-04 on 3-Dec-2026, MOD-05 on 7-Dec-2026, OPS-07 and MOD-06 on 14/15-Dec-2026, OPS-08 and OPS-09 on 15-Dec-2026, OPS-10 to OPS-13 on 16-Dec-2026, OPS-14 on 16-Dec-2026, OPS-15 on 17-Dec-2026, OPS-02 and NB-04 on 18-Nov-2026, EX-02 on 22-Nov-2026, OPS-03 and OPS-04 on 3-Dec-2026); external labels: EXT-PR-06. A successor always gets
    a new ID (MOD-02 is not "MOD-01 continued").
 2. **One record per chat**, headed by its name line `[CHAT-ID] | [WORKSTREAM] | [RESPONSIBILITY] | [STATUS]`
    and filled in for every field of section 3. Write "none" or "not created yet"; never leave a field blank.
