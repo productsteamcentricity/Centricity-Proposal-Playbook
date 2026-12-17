@@ -154,7 +154,7 @@ answers; E = engineering; H = housekeeping; G = governance; Done = completed his
 | TASK-019 | Owner sends the desk request pack | OPS | UNKNOWN / NEEDS INVESTIGATION | P1 | owner | R |
 | TASK-020 | Sep-2026 Reckoner catch-up | OPS | VERIFIED COMPLETE (PR #54, `430e53f`, 19-Nov-2026; the owner's yes before the merge) | - | OPS-02 | Done |
 | TASK-021 | Oct-2026 MF cycle | OPS | VERIFIED COMPLETE (part A PR #52 `15129cb`; part B PR #57 `ca8b519`, 19-Nov-2026; the owner's yes before each merge) | - | OPS-02 | Done |
-| TASK-022 | Feed the Portfolio Matrix from the MF Screener data pack (bridge tool, merge override, tests, docs, regression run) | NB | IN PROGRESS (17-Dec-2026, OPS-16, branch `feat/risk-matrix-datapack`, risk HIGH; the owner sent the backfill pack of 15-Nov-2026 and chose to publish its 15-Oct cycle) | P1 | NB-05 (proposed; MOD-03 launches it) | R |
+| TASK-022 | Feed the Portfolio Matrix from the MF Screener data pack (bridge tool, merge override, tests, docs, regression run) | NB | DONE (live 17-Dec-2026, PR #129, merge `7b019b3`, live 17-Dec-2026, site content S40; OPS-16; D136) | P1 | NB-05 (proposed; MOD-03 launches it) | R |
 | TASK-023 | Apply the C20 decision (13 JioBlackRock records) | OPS | VERIFIED COMPLETE (PR #57, `ca8b519`; C16, C20, C43 fixed) | - | OPS-02 | Done |
 | TASK-024 | Apply the 8 confirmed scheme renames (D96) | OPS | VERIFIED COMPLETE (PR #52, `15129cb`, 19-Nov-2026) | - | OPS-02 | Done |
 | TASK-025 | PMS label (B1) | OPS | BLOCKED | P1 | MOD-02 assigns | O |
@@ -455,7 +455,8 @@ acceptance criteria; **Next** next step; **Rel** related REQ / KNOWN_ISSUES / Dn
 ### 6.2 Waiting for an owner decision (O)
 
 #### TASK-022 Feed the Portfolio Matrix from the MF Screener data pack (bridge tool, merge override, tests, docs, regression run)
-- WS NB | Status PLANNED (launch pending: claim, 12-field contract and Guardian pre-check do not exist yet) | P1 | Owner: NB-04 (proposed; MOD-02 launches it) | Dep: TASK-018 (met 9-Nov-2026), DEC-OPEN-30 and DEC-OPEN-31 (answered 9-Nov-2026: D92, D93); DEC-OPEN-32 answered; DEC-OPEN-33 open (run time only) (TASK-070 is no longer a dependency) | Blk: -
+- DONE 17-Dec-2026: PR #129, merge `7b019b3`, live 17-Dec-2026, site content S40 (OPS-16, branch `feat/risk-matrix-datapack`; D136; record `docs/update-log/2026-12-17_task-022-risk-matrix-datapack.md`). Risk ratios as on 15-Oct-2026 from the owner's backfill pack; the owner-only override used at 364 after the owner's yes; the owner's follow-ups (tooltip labels, index-fund IR, the Screener asks) are open with the owner. The text below is the history of the task.
+- WS NB | Status DONE (was PLANNED) | P1 | Owner: NB-04 (proposed; MOD-02 launches it) | Dep: TASK-018 (met 9-Nov-2026), DEC-OPEN-30 and DEC-OPEN-31 (answered 9-Nov-2026: D92, D93); DEC-OPEN-32 answered; DEC-OPEN-33 open (run time only) (TASK-070 is no longer a dependency) | Blk: -
 - Risk class HIGH (`FILE_OWNERSHIP_AND_CHANGE_CONTROL.md` section 7: triggers 7 financial calculation, 8 scale,
   9 identity matching, 10 override flag; trigger 4 only if `tools/lib/blocklib.js` is touched): contract +
   Guardian pre-check before building, Guardian diff review after, `financial-data-reviewer`, `security-reviewer`.

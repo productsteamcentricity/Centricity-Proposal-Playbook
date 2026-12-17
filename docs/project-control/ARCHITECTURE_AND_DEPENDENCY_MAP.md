@@ -169,7 +169,7 @@ sibling: that data cannot be changed in `index.html` (section 3).
 | 10 | SIF Monitor | `merge_sif_monitor.js` | sibling `REFRESH.parseSif` | **SIF `var SIF` + the `DATA_DATES.sif` line** |
 | 10b | SIF Direct + SIF Regular (same day) | `merge_sif_direct.js` (D130) | `tools/lib/sif_direct.js` | **SIF `var SIF_DIRECT` + the `DATA_DATES.sifDirect` line** |
 | 11 | Fund Manager Data | `merge_fund_managers.js` | own | MASTER fund_mgr |
-| 12 | Fund Risk Ratios & 3Y Rolling (made in-house; no producer today, B8) | `merge_risk_matrix.js` | own | RISK_MATRIX + the `DATA_DATES.riskMatrix` line |
+| 12 | Fund Risk Ratios & 3Y Rolling (made by `datapack_risk_workbook.js` from the MF Screener data pack, 12a, since 17-Dec-2026; D136) | `merge_risk_matrix.js` | own | RISK_MATRIX + the `DATA_DATES.riskMatrix` line |
 | 13 | Market Update deck | PowerPoint COM render, then `update_market_slides.js --deck` | - | **ExtraSlides `EXTRA_SLIDES.market` and `.marketDeck`** (D135) |
 | 14 | PMS_Scheme_Performance | `merge_pms_performance.js`, then `pin_pms_alias.js` | own | PMS_PERFORMANCE.pms, PMS_PERF_ALIAS, DATA_DATES.pms |
 | 15 | Monthly Investment Reckoner deck | `merge_reckoner.js`, `merge_aif_performance.js`, `add_reckoner_funds.js` | `tools/lib/reck_parse`, `reck_narrative`, `pptx` | CENTRICITY_SELECT; PMS_PERFORMANCE.aif and .benchmarks; MASTER + Select + ALIAS + **June `NEW_GIFT`** |
