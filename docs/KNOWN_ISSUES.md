@@ -175,7 +175,7 @@ catch-up (`docs/PRD.md` §11.3). **Blocks**: a step cannot be completed until th
 | B5 | Fund-manager data stops at 31-Aug-2026 | Inputs | P2 | Open (desk) | **Affects** | `monthly-updates/2026-08_Aug-2026/` |
 | B6 | PMS/AIF look-through stops at 31-Jul-2026 | Inputs | P2 | Open (desk) | **Affects** | `monthly-updates/2026-07_Jul-2026/Analytics/` |
 | B7 | Periodic inputs missing from the pack | Inputs | P3 | Partly fixed 25-Oct-2026 (handover export: 06-Aug Bond List filed); rest open (desk) | — | `monthly-updates/` |
-| B8 | NAV Data (#17) and Fund Risk Ratios (#12) were made in-house; nobody builds them now | Inputs | P1 | Open (bridge built 17-Dec-2026, TASK-022, D136: #12 is now made from the MF Screener pack; closes after one verified monthly pack) | **Blocks** the Oct-2026 Portfolio Matrix | `docs/INPUT_FILES.md` #12, #17; export `_nav_risk_toolchain/` |
+| B8 | NAV Data (#17) and Fund Risk Ratios (#12) were made in-house; nobody builds them now | Inputs | P1 | Open (bridge built 17-Dec-2026, TASK-022, D136: #12 is now made from the MF Screener pack; closes after one verified monthly pack) | No longer blocks (the matrix is fed from the data pack since 17-Dec-2026) | `docs/INPUT_FILES.md` #12, #12a, #17; export `_nav_risk_toolchain/` |
 | B9 | April folder holds a mid-May monitor; a true 30-Apr monitor is held | Inputs | P3 | Open (owner decision) | — | `monthly-updates/2026-04_Apr-2026/` |
 | B10 | A monitor's "As on" cell is not its NAV date: test the real NAV date of the Regular, Direct and SIF monitors before every bake | Inputs | P2 | Open (re-exports as on 31-Oct-2026 requested; a pre-bake check is proposed) | **Affects** (test before the bake) | `docs/MONTHLY_UPDATE_PROCESS.md` stop list (proposed); D91 |
 | C1 | Siblings 3–5 not folded into the page (six-file deploy) | Architecture | P2 | Open | — | `site/index.html:5525-5527` (was `:5083-5085`; corrected 28-Oct-2026) |
@@ -212,7 +212,7 @@ catch-up (`docs/PRD.md` §11.3). **Blocks**: a step cannot be completed until th
 | C32 | Debt look-through: an issuer's bucket is set by the first instrument seen; an unrated bond would default to "AAA & Equiv" | UI/data | P3 | Open | — | `H.aggDebtScoped`, `site/index.html` |
 | C33 | Commodity ETFs carry a market-cap split of about 100% "Others" | Data | P3 | Open (desk) | — | MASTER `mcap_other` |
 | C34 | Disclaimer slide image: text block in the top half, header line in another colour | UI | P3 | Open (desk: source slide, B7) | — | `EXTRA_SLIDES.disclaimer`; `tools/update_closing_slides.js` |
-| C35 | Sortino has two definitions: June workbook semi-deviation, Aug/Sep textbook (never approved) | Data | P2 | Open (answered 9-Nov-2026, D92: the dashboard's Sortino from October, with a note; build pending) | **Affects** the next risk build | export `Metrics.cs:168-174`; `tools/build_risk_matrix.py:117-118` |
+| C35 | Sortino has two definitions: June workbook semi-deviation, Aug/Sep textbook (never approved) | Data | P2 | Open (answered 9-Nov-2026, D92: the dashboard's Sortino, with a note; in force 17-Dec-2026, TASK-022) | **Affects** the risk table (not comparable with Aug-Sep 2026) | export `Metrics.cs:168-174`; `tools/build_risk_matrix.py:117-118` |
 | C36 | Select popover ratios are May-2026 values and carry no date | UI/data | P3 | Open (owner) | — | `CENTRICITY_SELECT[].sharpe/sortino/beta/sd/alpha` |
 | C37 | Bonds store the top of the IRR band as 1Y/3Y/5Y; the owner asked for the band average (20-May) | Data | P2 | Open (owner decision) | — | `tools/merge_bond_list.js:198`; MASTER OneDigital bonds |
 | C38 | The "SBI" AMC of the Magnum Equity Ex-Top 100 SIF was inferred, not sourced | Data | P3 | Open (desk) | — | `site/Centricity_SIF_Refresh.js` |
@@ -223,7 +223,7 @@ catch-up (`docs/PRD.md` §11.3). **Blocks**: a step cannot be completed until th
 | C43 | `UTI BSE India Sector Leaders ETF` shows a since-inception return of ~297,765% (`si` 2977.646); the MF bake has no `si` bound | Data | P1 | Fixed 19-Nov-2026 by the October MF bake (update log 2026-10 Run 2): `si` 13.790453 cleared (bound D103); the bake's gate "returns within +-300%" passes | — | MASTER `si`; `tools/bake_month.js:194-228`; readers `site/index.html:4063-4072`, `:5151-5154`, `:7844` |
 | C44 | Construct and Net Asset Allocation slides draw their tables with `slide.addTable` at fixed positions, not `drawTable` | UI | P3 | Open | — | `buildDeck`, `site/index.html:4720-4773`, `:4784-4825` |
 | C45 | Analytics `listTable` tables (Top Underlying Holdings, Top Issuers) draw only their first page | UI | P2 | Open (latent) | — | `buildDeck`, `site/index.html:5055-5057`, `:5102-5104` |
-| C46 | Portfolio Matrix definitions change from October when the MF Screener pack becomes the source | Data | P2 | Open (in force 17-Dec-2026, TASK-022, D136: table as on 15-Oct-2026; closes after one verified monthly pack; Screener asks open) | **Affects** the October risk table | `tools/merge_risk_matrix.js`; `RISK_MATRIX` block in `site/index.html` |
+| C46 | Portfolio Matrix definitions change from October when the MF Screener pack becomes the source | Data | P2 | Open (live 17-Dec-2026, TASK-022, D136, PR #129: table as on 15-Oct-2026; closes after one verified monthly pack; Screener asks open) | **Affects** the October risk table | `tools/merge_risk_matrix.js`; `RISK_MATRIX` block in `site/index.html` |
 | C47 | Overlap Matrix image: the legend is cut off at the right edge for 2, 3 and 4 funds (EX-01 N1; id mapping INFERRED) | UI | P3 | Open | - | `H.buildOverlapPng` in `site/index.html` |
 | C48 | Excel export has no number formats and no cached formula values (EX-01 N2) | UI | P3 | Open | - | `exportXlsx` in `site/index.html` |
 | C49 | Net Asset Allocation counts every "Global Funds" record as equity, including a GIFT City G-Sec feeder, and REIT/InvIT as direct equity (EX-01 N3) | UI/data | P3 | Open (owner rule) | - | Net Asset Allocation slide, `buildDeck` in `site/index.html` |
@@ -1327,12 +1327,11 @@ record keeps its "Equity ETF" class and has no analytics-store entry; it is not 
   current IRR file.
 
 ### B8. NAV Data and Fund Risk Ratios were made in-house; nobody builds them now
-### B8. NAV Data and Fund Risk Ratios were made in-house; nobody builds them now
+**P1 | Open (bridge live 17-Dec-2026, TASK-022, D136; closes after one verified monthly pack) | No longer blocks: the Portfolio Matrix is fed from the data pack**
 
-**Update 17-Dec-2026 (TASK-022, D136):** #12 is now made by `tools/datapack_risk_workbook.js` from the MF Screener's
-data pack and merged by `tools/merge_risk_matrix.js`; the table is as on 15-Oct-2026. #17 (NAV Data) is no longer
-needed by the production route. This entry closes after one verified monthly pack.
-**P1 | Open (owner answered 2-Nov-2026, D86, whose reading is INFERRED until Gate E; build pending) | Blocks the Oct-2026 Portfolio Matrix refresh**
+**Update 17-Dec-2026 (TASK-022, D136; PR #129, merge `7b019b3`, live 17-Dec-2026, site content S40):** #12 is now made by `tools/datapack_risk_workbook.js` from the MF
+Screener's data pack and merged by `tools/merge_risk_matrix.js`; the table is as on 15-Oct-2026. #17 (NAV Data) is no
+longer needed by the production route. This entry closes after one verified monthly pack.
 
 - **What:** `docs/INPUT_FILES.md` lists #12 (`Fund Risk Ratios & 3Y Rolling`) and #17 (`NAV Data`)
   as desk or vendor files (corrected 28-Oct-2026: it did until `11d5c0a`, PR #28, which now marks
@@ -2009,11 +2008,11 @@ run `update_closing_slides.js`. The source decks did arrive with the handover ex
 25-Oct-2026 (`04_slides/source_decks/`, archive only until the owner decides P5).
 
 ### C35. Sortino has two definitions in the live history, and a third route uses another
-### C35. Sortino has two definitions in the live history, and a third route uses another
+**P2 | Open (answered 9-Nov-2026, D92; in force 17-Dec-2026, TASK-022) | Affects the risk table (the D92 note)**
 
-**Update 17-Dec-2026 (TASK-022, D92, D136):** the Portfolio Matrix shows the pack's Sortino (the June form) from the
-15-Oct-2026 table, with the owner's note on the tab and the deck; the column is not comparable with August-September 2026.
-**P2 | Open (answered 9-Nov-2026, D92; build pending) | Affects the next risk build (B8)**
+**Update 17-Dec-2026 (TASK-022, D92, D136; PR #129, merge `7b019b3`, live 17-Dec-2026, site content S40):** the Portfolio Matrix shows the pack's Sortino (the June form)
+from the 15-Oct-2026 table, with the owner's note on the tab and the deck; the column is not comparable with
+August-September 2026.
 
 Checked 25-Oct-2026 by recomputing both definitions from our NAV Data files and matching to 2 dp:
 - **June 2026 workbook:** semi-deviation (standard deviation of negative excess returns), matching

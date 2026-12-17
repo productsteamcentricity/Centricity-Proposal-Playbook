@@ -20,6 +20,8 @@ Dates are commit dates in IST.
 
 ## 2026-12-17 - Feature + data: the Portfolio Matrix from the MF Screener data pack, risk ratios as on 15-Oct-2026 (TASK-022, D136; feat/risk-matrix-datapack)
 
+PR #129, merge `7b019b3`, live 17-Dec-2026 (site content S40); records PR `docs/task-022-records`.
+
 ### Added
 - `tools/datapack_risk_workbook.js` (step 10a): turns an extracted MF Screener data pack (`pr-datapack-v1`) into the
   risk-ratios workbook that `merge_risk_matrix.js` reads; gates on the contract, hashes, final validation, the
