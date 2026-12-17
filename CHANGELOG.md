@@ -18,6 +18,26 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-17 - Feature + data: the Portfolio Matrix from the MF Screener data pack, risk ratios as on 15-Oct-2026 (TASK-022, D136; feat/risk-matrix-datapack)
+
+### Added
+- `tools/datapack_risk_workbook.js` (step 10a): turns an extracted MF Screener data pack (`pr-datapack-v1`) into the
+  risk-ratios workbook that `merge_risk_matrix.js` reads; gates on the contract, hashes, final validation, the
+  definitions (Rf 4.5%, sqrt(252), the Sortino form, excess alpha), identity (pins, exact, `prev_name`, a plan guard),
+  the benchmark-label whitelist and a scale tripwire; never writes the page.
+- `tools/merge_risk_matrix.js`: the owner-only `--accept-metrics-drop <N>`, which waives only the metrics gate and only
+  when N equals the keys that lose their Beta (each printed). Without it the tool is byte-identical to before.
+- `tools/data/pins.json`: `risk_pack`, 10 owner-approved spelling pins (key -> the pack's scheme code).
+- `tools/test/datapack_risk.test.js` (60 checks on a synthetic pack); cases in `tool_inputs.test.js`; a synthetic
+  flagged record in `pptx_layout.test.js`; `.gitignore` keeps `pr-datapack*/` and `datapack/` out of git.
+
+### Changed
+- Portfolio Matrix as on 15-Oct-2026 (`DATA_DATES.riskMatrix` "15 Oct 2026", was "30 Sep 2026"), each fund against its own
+  benchmark, Jensen alpha derived, the pack's Sortino (D92, D93): RISK_MATRIX 1,088 keys; Beta 966 -> 602, SD 966 -> 645,
+  3Y Rolling 433 -> 460, daggers 33 -> 0; 364 keys lose their ratios (the owner read the list, D136).
+- The tab hint and the deck's matrix note: the owner's wording of 17-Dec-2026 (how Alpha and Correlation are derived,
+  the Sortino note, what a dash means).
+
 ## 2026-12-17 - Data: the December refresh, MF and SIF as on 15-Dec-2026, PMS and AIF as on 30-Nov-2026 (TASK-110; data/2026-12)
 
 ### Added

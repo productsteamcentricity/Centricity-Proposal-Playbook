@@ -168,6 +168,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D132 | 16-Dec-2026 | Operating rules: least usage first among equally reliable ways; the Moderator does small changes itself, otherwise one worker per task; one review in proportion to risk, no delta review after a fix round; records ride with the work; lean code (OPERATING_SYSTEM.md, amended) | Process | Active |
 | D133 | 16-Dec-2026 | SIF Month End is the AUM date, not the return date: Titanium Equity and Hybrid Direct figures shown (supersedes the Month End part of D130); Tata Titanium Active Asset Allocator Regular figures added, launch 12-Oct-2026; the 30-Nov AUM of 28 SIFs refreshed; 8 new SIFs left for a follow-up | Data | Active |
 | D134 | 16-Dec-2026 | Hybrid mutual funds carry YTM / Avg M / Mod D in their performance tables (page, deck, Excel), and the debt analytics show a portfolio YTM, Avg Maturity and Mod Duration weighted by debt exposure (TASK-107) | Analytics & exports | Active |
+| D136 | 17-Dec-2026 | The Portfolio Matrix is fed from the MF Screener data pack through a bridge tool (pack -> risk-ratios workbook -> merge_risk_matrix.js), first as on 15-Oct-2026; the owner's answers A (accept the dashes: an owner-only override at the exact lost count, 364), B (the 10 spelling pins) and C (the tab hint and deck note) (TASK-022) | Risk | Active |
 | D135 | 17-Dec-2026 | The full deck carries the desk's Market Update slides as native, editable slides (EXTRA_SLIDES.marketDeck, spliced after pptxgenjs writes); the logo stamped on those slides (an exception to D131's master logo); chart data = the plotted values only; pictures kept as the fallback; desk fonts kept (TASK-108) | Analytics & exports | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
@@ -2212,6 +2213,29 @@ and the entry says so. "—" means no date is recorded.
 - **Source:** `docs/project-control/DECISION_LOG.md` DEC-OPEN-31 (section 1.6); the owner's chat answer of
   9-Nov-2026 08:54 UTC (MOD-02). The wording is MOD-02's summary of the owner's button answer; the owner confirms
   it (DECISION_LOG section 1.5 step 2).
+
+#### D136 - The Portfolio Matrix is fed from the MF Screener data pack (the bridge tool), first as on 15-Oct-2026
+`Active` - 17-Dec-2026 (the owner's answers through the Moderator MOD-06) - **owner decision**
+- **Context:** D86, D92 and D93 settled the source and the definitions; the bridge (TASK-022) was never built and the
+  table kept 30-Sep-2026 (KNOWN_ISSUES B8, C46). On 17-Dec-2026 the owner sent the Screener's backfill pack (cycles to
+  15-Oct-2026, exporter 1.2.1, final) and chose "Build and publish 15-Oct".
+- **Decision:** `tools/datapack_risk_workbook.js` turns an extracted pack into the existing risk-ratios workbook and
+  `tools/merge_risk_matrix.js` stays the only writer of `RISK_MATRIX` (D43). The owner's answers of 17-Dec-2026:
+  A "Accept the dashes (Recommended)": the coverage gate is waived by the owner-only `--accept-metrics-drop <N>` at the
+  dry run's count, provided it equals the 364-key preview (it did); B "Link all 10 (Recommended)": ten spelling pairs
+  as `risk_pack` pins in `tools/data/pins.json` (D75: one pins file); C "Use this wording (Recommended)", then "Use
+  the corrected note (Recommended)": the tab hint and the deck note as now in the page (Jensen from 3-year returns and
+  Beta, Correlation from R-squared, each fund against its own benchmark, the Sortino note, and the dash = not available:
+  debt, hybrid, gold/silver, no full three-year record, or benchmark data not current or a price index).
+- **Rationale:** the smallest route: the proven merge path is unchanged without the flag (byte-identical), and the
+  workbook stays readable by the owner.
+- **Alternatives / supersedes:** a native pack reader writing the page itself (Option 2 of the 2-Nov analysis), and
+  holding the table at 30-Sep-2026 (Option 3): not chosen. Extends D86 and D93.
+- **Consequences:** risk data as on the pack's cycle date (15-Oct-2026), 602 of 1,088 funds with Beta, 0 daggers;
+  the override is owner-only and its use in a later refresh makes that refresh High risk; the JioBlackRock Regular keys
+  show dashes (the pack has only their Direct plan); asks to the Screener team (TASK-078): the stale BSE TRI series and
+  the missing UTI Nifty 50 Index Fund. Detail: `docs/update-log/2026-12-17_task-022-risk-matrix-datapack.md`.
+- **Source:** the Moderator's relay of the owner's answers (17-Dec-2026); TASK-022.
 
 ### Process
 

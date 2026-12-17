@@ -31,6 +31,9 @@ handover-archive/*
 !handover-archive/README.md
 *.zip
 *.7z
+# MF Screener data packs, if ever extracted inside the repository (TASK-022; extract outside it)
+pr-datapack*/
+datapack/
 
 # --- Dashboard backups / broken states from local builds ---
 # NOTE: "*.bak" matches only names ENDING in .bak, so the dated snapshots

@@ -32,17 +32,24 @@
 //   ... add --apply to write. Dry run prints the join tiers and the gates; always read them.
 //   --as-on must be a plain short label ("31 Oct 2026"). Unknown flags are refused (exit 2).
 //
+// OWNER-ONLY override (D93, D136): --accept-metrics-drop <N> lets gate 5 ("funds with metrics did not
+// shrink") pass only when N equals the number of keys that HAVE a Beta today and LOSE it (the gross lost
+// set, not the net change); every lost key is printed. Any other N leaves gate 5 failing; gates 1-4 and
+// 6-8 can never be waived. Use it only after the owner has read the lost list; using it in a later
+// refresh makes that refresh High risk (docs/MONTHLY_UPDATE_PROCESS.md step 10). Without the flag the tool
+// behaves exactly as before.
+//
 // Requires: npm ci (xlsx 0.18.5)
 const fs = require('fs');
 const path = require('path');
 const XLSX = require('xlsx');
 const blocklib = require('./lib/blocklib.js');
 
-const USAGE = 'Usage: node tools/merge_risk_matrix.js "<Fund Risk Ratios ....xlsx>" --as-on "31 Aug 2026" [--html site/index.html] [--apply]';
+const USAGE = 'Usage: node tools/merge_risk_matrix.js "<Fund Risk Ratios ....xlsx>" --as-on "31 Aug 2026" [--html site/index.html] [--accept-metrics-drop <N>] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 
 // Strict CLI: one positional source, the value flags below, and --apply. Anything else is refused.
-const VALUE_FLAGS = ['--as-on', '--html'], BOOL_FLAGS = ['--apply'];
+const VALUE_FLAGS = ['--as-on', '--html', '--accept-metrics-drop'], BOOL_FLAGS = ['--apply'];
 const opts = {}, positional = [];
 {
   const argv = process.argv.slice(2);
@@ -65,6 +72,11 @@ if (!opts['--as-on']) usage('--as-on is required (e.g. --as-on "30 Sep 2026")');
 let ASON;
 // The label goes into a JavaScript string literal, so only a plain short date is accepted (A9).
 try { ASON = blocklib.checkAsOn(opts['--as-on'], 'short'); } catch (e) { usage(e.message); }
+let ACCEPT_DROP = null;
+if (opts['--accept-metrics-drop'] != null) {
+  if (!/^[0-9]+$/.test(opts['--accept-metrics-drop'])) usage('--accept-metrics-drop needs a whole number (the count of keys that lose their metrics)');
+  ACCEPT_DROP = Number(opts['--accept-metrics-drop']);
+}
 if (!fs.existsSync(SRC)) usage('source not found: ' + SRC);
 if (!fs.existsSync(HTML)) usage('page not found: ' + HTML);
 
@@ -245,12 +257,22 @@ if (dateHits === 1) html = blocklib.replaceOnce(html, DATE_RE, `window.DATA_DATE
 
 // ---------- gates ----------
 const notInMaster = Object.keys(NEW).filter(k => !liveName.has(k));
+// Gate 5 and its owner-only override: the GROSS set of keys that have a Beta now and lose it.
+let metricsOk = withMetrics >= oldVals.filter(v => v.be != null).length, metricsDetail = '';
+if (ACCEPT_DROP != null) {
+  const lostKeys = Object.keys(OLD).filter(k => OLD[k].be != null && !(NEW[k] && NEW[k].be != null));
+  console.log(`\n--accept-metrics-drop ${ACCEPT_DROP}: ${lostKeys.length} key(s) lose their metrics (Beta):`);
+  lostKeys.forEach(k => console.log('   lost  ' + k));
+  metricsOk = ACCEPT_DROP === lostKeys.length;
+  if (metricsOk) console.log(`OVERRIDDEN by --accept-metrics-drop - ${lostKeys.length} keys lose metrics (owner-only; gate 5 only)`);
+  else metricsDetail = `--accept-metrics-drop ${ACCEPT_DROP} does not equal the ${lostKeys.length} keys that lose metrics: not waived`;
+}
 const gates = [
   ['every key exists in MASTER', notInMaster.length === 0, notInMaster.slice(0, 5).join(' | ')],
   ['no ambiguous joins', ambiguous.length === 0, ambiguous.length + ' ambiguous'],
   ['no join collisions', collisions.length === 0, collisions.length + ' collisions'],
   ['fund count did not shrink', Object.keys(NEW).length >= Object.keys(OLD).length, ''],
-  ['funds with metrics did not shrink', withMetrics >= oldVals.filter(v => v.be != null).length, ''],
+  ['funds with metrics did not shrink', metricsOk, metricsDetail],
   ['benchmark coverage complete', withBm === Object.keys(NEW).length, (Object.keys(NEW).length - withBm) + ' missing bm'],
   ['DATA_DATES.riskMatrix line found exactly once', dateHits === 1, dateHits + ' matches'],
   ['page still ends with </html>', html.trimEnd().endsWith('</html>'), ''],

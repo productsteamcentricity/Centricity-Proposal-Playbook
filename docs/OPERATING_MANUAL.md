@@ -100,6 +100,7 @@ Do not re-add a script tag for it without first checking the inline block would 
 | `merge_analytics.js` | LIVE — re-bakes ONE analytics class; `bake_month.js` does all three plus the monitor |
 | `rekey_sif_analytics.js` | LIVE — **required after every analytics bake**; see *SIF analytics are keyed differently* |
 | `merge_risk_matrix.js` | LIVE — the **no-Python** route into `RISK_MATRIX`, from the pre-computed risk-ratios workbook. See *Two routes into RISK_MATRIX* |
+| `datapack_risk_workbook.js` | LIVE (17-Dec-2026, D136) — turns the MF Screener data pack into that workbook (step 10a); never writes the page |
 | `merge_pms_aif_analytics.js` | LIVE — PMS/AIF equity look-through; **writes the sibling too** |
 | `merge_aif_performance.js` | LIVE — AIF performance + benchmarks, parsed out of the Reckoner deck |
 | `fold_index_funds.js` | LIVE — one-off/idempotent: Index Fund → a sub-category of Mutual Fund |
@@ -1020,6 +1021,14 @@ node tools/verify_page.js site
 
 ### Two routes into `RISK_MATRIX` — and this machine can only take one (updated 16-Oct-2026: the new owner's machine has Python)
 
+**Since 17-Dec-2026 (TASK-022, D86, D92, D93, D136)** the workbook below is made from the MF Screener's data pack by
+`tools/datapack_risk_workbook.js` (step 10a) and merged by `merge_risk_matrix.js` (10b). Definitions of record from
+then on: the trailing 3 years to the pack's cycle date (the 15th), each fund against its own benchmark, risk-free 4.5%
+p.a. (D84), Sortino as the pack defines it (mean daily excess over the deviation of the negative days, D92), Alpha =
+Jensen derived from the 3Y fund and benchmark returns and Beta (TRI benchmarks only), Correlation = sign(Beta) x
+sqrt(R-squared), 3Y Rolling = the average of 3-year windows over 5 years; only funds with a full three-year record get
+ratios; no reliability flag (the pack adjusts for NAV splits). The text below describes the routes before that.
+
 The Portfolio Matrix tab (6.4) reads `window.RISK_MATRIX`, baked inline. There are two ways to fill it:
 
 | | |
@@ -1331,7 +1340,7 @@ if the two differ, the scale or the merge is wrong. Only returns, TER and AUM sh
 | Fund managers | `Fund Manager Data_<date>.xlsx` -> `merge_fund_managers.js` | monthly | 31 Aug 2026 |
 | Expense / exit load | `Expense Ratio_<Month>.xlsx` + `Exit Load_<Month>.xlsx` | monthly | Sep 2026 |
 | Expected IRR | Exit Load & Expected IRR file (**format changed** — verify columns each run) | monthly | — |
-| Portfolio Matrix | `Fund Risk Ratios & 3Y Rolling ....xlsx` -> `merge_risk_matrix.js` | monthly | 30 Sep 2026 (1,088 funds; 966 with metrics; 433 with 3Y rolling) |
+| Portfolio Matrix | MF Screener data pack -> `datapack_risk_workbook.js` -> `Fund Risk Ratios & 3Y Rolling ....xlsx` -> `merge_risk_matrix.js` | monthly (the pack's mid-month cycle) | 15 Oct 2026 (1,088 funds; 602 with Beta, 645 with SD; 460 with 3Y rolling; 0 flags; D136) |
 | Market Update slides | `Monthly Outlook Pagers_<Month Year>.pptx` | monthly | October 2026 deck = Sep-2026 data (6 slides) |
 | Centricity Select | `Monthly Investment Reckoner - <Month Year>.pptx` *(Desktop root; updated 16-Oct-2026: the month folder)* | monthly | Sep-2026 deck = as on 31 Aug 2026 |
 
