@@ -244,7 +244,7 @@ in step 14b `--range-monitor`, `--accept-old-house` and `--accept-band-move`, an
 | 8b | `node tools/merge_sif_direct.js "<M>/<SIF Direct file>.xlsx" --regular "<M>/<SIF Regular file, all SIFs>.xlsx" --as-on "30th November 2026" --nav-date 2026-11-30` - **after** step 8 (`--as-on` must equal `DATA_DATES.sif`). Band scaled by return, k = 2.5 (D130; `--k` only with a new decision); a Direct row whose Month End is not the NAV date shows a dash (WARN, owner 16-Dec-2026). No Direct file this month: no stop (D61), but run `node tools/merge_sif_direct.js --clear` so Direct mode shows a dash, never last month's figure | a pair outside the band (stop, report; never force), benchmark rows that differ (files of another day), `Regular file = the page` FAIL (run step 8 with the same Regular file first), unmatched or held rows (list them) |
 | 9 | `node tools/merge_fund_managers.js "<M>/Fund Manager Data_<date>.xlsx"` — **after** the bake (the bake overwrites `fund_mgr`) | no header row found; many `ambiguous, not written` |
 | 10 | `node tools/merge_risk_matrix.js "<M>/Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx" --as-on "31 Oct 2026"` | ambiguous joins; counts shrink; reliability counts far from last month's (Sep-2026: 28 split, 5 lowcorr) |
-| 11 | Market slides: render (B5), then `node tools/update_market_slides.js --slides "C:/t/q82"` | dimension/size gate fails |
+| 11 | Market slides: render (B5), then `node tools/update_market_slides.js --slides "C:/t/q82" --deck "<M>/<desk deck>.pptx"`, then `tools/dev/compare_market.ps1` on an exported full deck (B5 step 5) | dimension/size gate fails; the deck refused (exit 1: SmartArt, placeholders, animations, links, a picture background...); the comparison exits 1. Either way: `--slides` only, the month ships pictures |
 | 12 | `node tools/merge_pms_performance.js "<M>/<PMS_Scheme_Performance….xlsx>" --as-on "31st October 2026" --html site/index.html` | a `repin` key missing from the new file (vendor rename: the owner confirms the new key, then edit `tools/data/pins.json`); `pms N -> M` falls for no reason |
 | 13 | `node tools/pin_pms_alias.js --html site/index.html` (after step 12 is applied) | any `*** key not in PMS_PERFORMANCE.pms` (blocks all pins) |
 | 14 | `node tools/merge_reckoner.js "<M>/<Monthly Investment Reckoner….pptx>" --html site/index.html` | a drop gate fails: a DROPPED fund whose category also lists an unmatched deck name (a join failure), more than 5% dropped, a category emptied, or a dropped fund still under an unmapped deck heading. Only the 5% and emptied-category gates can be waived, with `--accept-drops <n>` after the owner confirms the DROPPED list; `NARRATIVE` not refreshed from the deck's index slides |
@@ -290,7 +290,16 @@ The decks are native shapes, so they must be rendered (script in `tools/README.m
    its own) and any slide-number placeholders.
 2. Export each slide at **2001 × 1125** to `C:\t\` (`Slide.Export` fails on long paths).
 3. Re-encode into `C:\t\q82\` at JPEG quality 82; eyeball the densest slide.
-4. Dry-run `update_market_slides.js --slides "C:/t/q82"`, check the gates, apply.
+4. Dry-run `update_market_slides.js --slides "C:/t/q82" --deck "<M>/<desk deck>.pptx"`, read the gates, what was
+   removed (corner logo, slide numbers, hidden or off-slide shapes), the desk layout/master shapes not carried and
+   every alt text it prints (it travels with the deck), then apply (D135: the full deck carries the desk's slides as
+   editable slides, the pictures stay as the fallback). If the tool refuses the deck (exit 1) or the native slides
+   are not wanted this month, run with `--slides` only: it removes the stored native slides (a loud WARN) and the
+   deck carries pictures.
+5. With `--deck`: serve the page, download the full deck (any 100% selection), copy it to a short path and run
+   `powershell -File tools\dev\compare_market.ps1 -Deck <deck> -Pictures C:\t\q82` (the native slides against the
+   pictures, outside the logo box). Exit 1 = a slide differs beyond the threshold: rerun step 4 with `--slides` only.
+   Then open the deck in PowerPoint and edit one text box and one chart's data by hand.
 
 ### B6. Verify
 1. `node tools/verify_page.js site > "<M>/_review/99_verify_after.txt"`. Hard failures: missing

@@ -191,7 +191,7 @@ same numbering, so "step 12" means the same tool in both.
 10. **Refresh the risk matrix** (Node route). For the Python alternative, see §5.
     `node tools/merge_risk_matrix.js "$M/Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx" --as-on "31 Oct 2026"`
 11. **Refresh the Market Update slides.** Render the deck first (§4).
-    `node tools/update_market_slides.js --slides "C:/t/q82"`
+    `node tools/update_market_slides.js --slides "C:/t/q82" --deck "$M/<desk deck>.pptx"` (D135; then `tools/dev/compare_market.ps1`, MONTHLY_UPDATE_PROCESS B5)
 
 **Reckoner cycle (usually mid-month, when the Reckoner and PMS files arrive).** If you run it as a
 separate session, take a fresh backup first. The deck is named for the month it *ships*: the
@@ -267,7 +267,7 @@ writing `site/index.html` writes only the blocks named.
 | `merge_sif_direct.js` | The Direct SIF file and the Regular SIF file of the same day (all SIFs; `--regular`), `site/Centricity_SIF_Refresh.js`. Library `tools/lib/sif_direct.js`. | `site/Centricity_SIF_Refresh.js` only: the `var SIF_DIRECT` block and the `DATA_DATES.sifDirect` line, in one atomic write; a new store each run. | The full pair table (every page SIF x 1M/3M/6M/SI), Direct rows not on the page, `WARN` launch dates that differ and Direct figures held (no Regular figure on the page). Gates (exit 1): plan of every row, heading "Absolute", launch-date cells (`checkSifMonitor` with a plan), benchmark rows equal, one Direct and one Regular row per page SIF, Regular file = the page, pair test (band 0.05 + k x years x (1 + Regular return), k = 2.5, D130; a Direct row of another Month End is only listed as a NOTE: Month End is the AUM date, D133), a Month End column, as-on = `DATA_DATES.sif`, the store well formed, the new sibling run in a sandbox. | `node tools/merge_sif_direct.js "<Direct.xlsx>" --regular "<Regular.xlsx>" --as-on "<label>" --nav-date YYYY-MM-DD [--k <pp a year>] [--sibling <p>] [--apply]`; `node tools/merge_sif_direct.js --clear [--sibling <p>] [--apply]` |
 | `merge_fund_managers.js` | `Fund Manager Data_<date>.xlsx`: first sheet; the header row is found by its column names in the first 30 rows; one row per manager stint; dates read with `isoDay`. | MASTER `fund_mgr` (the full current team, longest-serving first). | The latest To Date and the cutoff. Rosters that are too stale. Matched exact / prev_name / normalised / unmatched, and `ambiguous, not written`. The `was/now` samples. Gates (exit 1): no blank `fund_mgr`, duplicate names. | `node tools/merge_fund_managers.js "<Fund Manager Data_<date>.xlsx>" [--html <p>] [--apply]` |
 | `merge_risk_matrix.js` | `Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx`: the `Risk Ratios` sheet, plus the optional `Data Flags` sheet (benchmarks and reliability notes; `WARN` if absent). Also MASTER (`prev_name`) and the current RISK_MATRIX (for `bm`). | RISK_MATRIX, replaced in full (`c` dropped, `bm` kept, `fl` on flagged funds), and the `window.DATA_DATES.riskMatrix = '…';` line, in one atomic write. It does not touch RISK_MATRIX_BENCH_SD. | The join tiers (exact / prev_name / plan-base) and the unmatched list. `reliability: split=… lowcorr=…` and `flagged … -> …` (Sep-2026: 28 + 5; the 12 Max-Drawdown-only notes are not carried). Gates (exit 1): every key in MASTER, no ambiguous joins, no collisions, no shrink (funds, metrics), benchmark coverage, date line found exactly once, page ends `</html>`. | `node tools/merge_risk_matrix.js "<Fund Risk Ratios … .xlsx>" --as-on "<short label>" [--html <p>] [--apply]` |
-| `update_market_slides.js` | `slide<N>.jpg` or `.png` in `--slides`, sorted by N. Also the `EXTRA_SLIDES` literal (read with blocklib, not run). | `site/Centricity_ExtraSlides.js`: `EXTRA_SLIDES.market` only (blocklib splice; every other byte is kept). | `GATE slide count … *** CHANGED` is not a failure: confirm it. Gates (exit 1): every slide 2001×1125, untouched keys byte-identical, written market equals the new slides, bytes outside `EXTRA_SLIDES` unchanged. | `node tools/update_market_slides.js --slides "<dir>" [--js <p>] [--apply]` |
+| `update_market_slides.js` | `slide<N>.jpg` or `.png` in `--slides`, sorted by N; with `--deck` (needs `--slides`) the desk's `.pptx` itself. Also the `EXTRA_SLIDES` literal (read with blocklib, not run). | `site/Centricity_ExtraSlides.js`: `EXTRA_SLIDES.market`, and `EXTRA_SLIDES.marketDeck` (the desk's slides as a zip, D135) with `--deck`; without `--deck` a stored `marketDeck` is removed (a loud WARN). Every other byte is kept (blocklib splice). | `GATE slide count … *** CHANGED` is not a failure: confirm it. With `--deck`: what was removed (corner logo, slide numbers, hidden and off-slide shapes), desk layout/master shapes not carried, every alt text. Refusals (exit 1, nothing written): SmartArt, placeholders, a picture or theme background on the layout/master, animations, hidden slides, outside links, a drawing in a chart, literal chart data, file paths, server or e-mail addresses, a package over 1 MB. Gates (exit 1): every slide 2001×1125, native slides = pictures, untouched keys byte-identical, written market and marketDeck equal the new ones, bytes outside `EXTRA_SLIDES` unchanged. | `node tools/update_market_slides.js --slides "C:/t/q82" --deck "<desk>.pptx"` |
 
 ### Reckoner cycle
 
@@ -390,8 +390,10 @@ Then check the renders by eye:
   shows twice.
 
 **3. Bake.**
-`node tools/update_market_slides.js --slides "C:/t/q82"`, read the gates, then add `--apply`. Only
-`market` is replaced.
+`node tools/update_market_slides.js --slides "C:/t/q82" --deck "<desk deck>.pptx"`, read the gates, what was removed
+and the alt texts, then add `--apply`. Only `market` and `marketDeck` are replaced. Then compare the native slides with
+the pictures on an exported full deck: `powershell -File tools\dev\compare_market.ps1 -Deck <deck> -Pictures C:\t\q82`
+(exit 1: rerun with `--slides` only, the month ships pictures).
 
 **Closing slides** (only when the source deck `Topic Slides, Disclaimer & Thank You Slide.pptx`
 changes). Paste the `Clear-Slide` function from step 1 at the top of this same PowerShell block (a
@@ -610,7 +612,10 @@ Only what an operator must know before running each tool. Line references are to
 - The matrix and its date are written together or not at all.
 
 **update_market_slides.js**
-- Only `EXTRA_SLIDES.market` changes; every other byte of `site/Centricity_ExtraSlides.js` is kept.
+- Only `EXTRA_SLIDES.market` and `EXTRA_SLIDES.marketDeck` change; every other byte of `site/Centricity_ExtraSlides.js` is kept.
+- `--deck` stores the desk's slides (D135): the chart data become new small workbooks of the plotted values (never the
+  desk's working books); the manifest keeps the deck's SHA-256, not its name. The output is deterministic (the
+  rehearsal case `slides` rebuilds it byte for byte). Without `--deck` a stored `marketDeck` is removed.
 - A change in the slide count is only flagged, so confirm it.
 
 **update_closing_slides.js**

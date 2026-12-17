@@ -156,7 +156,7 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
   }
 
   // ---- 3. the deck: one logo per slide, in the ink its ground needs, in one place (TASK-104) ----
-  // Every slide but the Thank You takes its logo from a slide master (CTY_BAND, CTY_DARK, CTY_LIGHT, CTY_DIVIDER) in the
+  // Every slide but the Thank You and the Market Update stand-ins (TASK-108: the logo stamped on the slide, marked) takes its logo from a slide master (CTY_BAND, CTY_DARK, CTY_LIGHT, CTY_DIVIDER) in the
   // header box; an image slide carries its picture as the slide background. drawnOf lists what a slide shows in drawing
   // order: its master's objects first, then its own.
   class Slide { constructor() { this.items = []; } addText(t, o) { this.items.push({ type: 'text', t, o }); } addTable(r, o) { this.items.push({ type: 'table', r, o }); }
@@ -164,10 +164,13 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
   class Pptx { constructor() { this.slides = []; this.masters = {}; this.ChartType = { bar: 'bar', doughnut: 'doughnut', pie: 'pie', line: 'line' }; Pptx.last = this; }
     defineLayout() {} defineSlideMaster(m) { this.masters[m.title] = m; }
     addSlide(o) { const s = new Slide(); s.master = o && o.masterName; s.pptx = this; this.slides.push(s); return s; }
-    writeFile() { return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
+    writeFile() { Pptx.saved = (Pptx.saved || 0) + 1; return Promise.resolve('ok'); } write() { return Promise.resolve(''); } }
   W.PptxGenJS = Pptx;
   H.buildOverlapPng = () => null;
   const HB = { x: 11.21, y: 0.22, w: 2.02, h: 0.44 }, CB = { x: 8.47, y: 4.33, w: 4.06, h: 0.89 };
+  // a Market Update stand-in (TASK-108): the plain layout, its picture as the background, the logo on the slide marked MARK
+  const MARK = EX._mk && EX._mk.MARKET_MARK;
+  const standIn = s => !!MARK && !s.master && s.items.some(i => i.type === 'image' && i.o.altText === MARK);
   const inBox = (o, b) => o.x >= b.x - 1e-6 && o.y >= b.y - 1e-6 && o.x + o.w <= b.x + b.w + 1e-6 && o.y + o.h <= b.y + b.h + 1e-6;
   const drawnOf = s => [...(((s.master && s.pptx.masters[s.master]) || {}).objects || [])
     .map(x => x.image ? { type: 'image', o: x.image, from: 'master' } : { type: 'shape', k: x.rect ? 'rect' : '?', o: x.rect || {}, from: 'master' }), ...s.items];
@@ -224,13 +227,13 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
       const k = kindOf(s), l = logos(s); count[k]++;
       if (l.length !== 1) bad.push(`slide ${i + 1} (${k}): ${l.length} logos`);
       else if (l[0].o.data !== (k === 'band' ? DARK : LIGHT)) bad.push(`slide ${i + 1} (${k}): the wrong ink`);
-      else if (k !== 'closing' && !(l[0].from === 'master' && inBox(l[0].o, HB) && Math.abs(l[0].o.x + l[0].o.w - HB.x - HB.w) < 1e-6)) bad.push(`slide ${i + 1} (${k}): not right-aligned in the header box of a master`);
+      else if (k !== 'closing' && !((l[0].from === 'master' || (standIn(s) && l[0].o.altText === MARK)) && inBox(l[0].o, HB) && Math.abs(l[0].o.x + l[0].o.w - HB.x - HB.w) < 1e-6)) bad.push(`slide ${i + 1} (${k}): not right-aligned in the header box of a master or of a stand-in`);
       else if (k === 'closing' && (l[0].from === 'master' || !inBox(l[0].o, CB))) bad.push(`slide ${i + 1}: the closing logo left its own slot`);
       else if (k === 'divider' && !lineBelow(s, l[0].o)) bad.push(`slide ${i + 1}: the divider's vertical line runs through the logo`);
       else if (Math.abs(l[0].o.w / l[0].o.h - 4.87) > 0.01) bad.push(`slide ${i + 1}: stretched`);
       const pic0 = s.background && s.background.data;
       if (pic0 && !(/\.(png|jpg)$/.test(s.background.path) && (/^data:image\/jpe?g/.test(pic0) ? /\.jpg$/ : /\.png$/).test(s.background.path))) bad.push(`slide ${i + 1}: background named ${s.background.path}`);
-      if (pic0 && s.items.some(it => it.type === 'image')) bad.push(`slide ${i + 1}: a picture on an image slide besides its background`);
+      if (pic0 && s.items.some(it => it.type === 'image' && !(standIn(s) && it.o.altText === MARK))) bad.push(`slide ${i + 1}: a picture on an image slide besides its background`);
     });
     check(label, bad.length === 0, bad.slice(0, 4).join(' | '));
     return count;
@@ -240,7 +243,19 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
   check('deck: the image slides carry their picture as the background', Pptx.last.slides.filter(s => s.background).length === 3 + (ES.market || []).length + (ES.disclaimer ? 1 : 0));
   check('deck: the four masters, the logo drawn once in each', ['CTY_BAND', 'CTY_DARK', 'CTY_LIGHT', 'CTY_DIVIDER'].every(n => Pptx.last.masters[n] &&
     Pptx.last.masters[n].objects.filter(x => x.image).length === 1));
+  {
+    Pptx.saved = 0;
+    const s = await deck(plain), st = s.filter(standIn);
+    check('deck with the desk slides stored: each market slide is a marked stand-in, its picture as the background and one picture on it',
+      !!ES.marketDeck && st.length === (ES.market || []).length && st.length > 0 && st.every((x, i) => x.background.data === ES.market[i] && x.items.filter(it => it.type === 'image').length === 1));
+    check('deck: no zip engine here, so the stand-in deck is saved once through writeFile', Pptx.saved === 1, String(Pptx.saved));
+    const md = ES.marketDeck; delete ES.marketDeck;
+    const s2 = await deck(plain), pics = s2.filter(x => x.background && (ES.market || []).includes(x.background.data));
+    ES.marketDeck = md;
+    check('deck without the desk slides: the market pictures on the CTY masters as before, no stand-in', !s2.some(standIn) && pics.length === (ES.market || []).length && pics.every(x => /^CTY_/.test(x.master)));
+  }
   audit(await deck(plain, 'perf'), 'a single-tab export: white on the black band of CTY_BAND');
+  check('a single-tab export has no stand-in', !Pptx.last.slides.some(standIn));
   check('a single-tab export defines the masters too', ['CTY_BAND', 'CTY_DARK', 'CTY_LIGHT', 'CTY_DIVIDER'].every(n => Pptx.last.masters[n]));
   const keep = {}; for (const k of Object.keys(ES)) { keep[k] = ES[k]; delete ES[k]; }
   const c2 = audit(await deck(plain), 'deck without the image slides: the native dividers take the same ink and place');

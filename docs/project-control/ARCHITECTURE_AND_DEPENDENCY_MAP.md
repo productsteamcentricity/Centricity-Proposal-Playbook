@@ -49,7 +49,7 @@
 | # | File | Size at `2b2a397` | Loaded at (anchor `<script src="Centricity_`) | Owns | Changed through |
 |---|---|---|---|---|---|
 | - | `index.html` | 12,864,963 B; 9,575 split lines; ends `</body></html>` | - | page shell, CSS, every inline data block, `window.H`, `window.REFRESH`, `window.EXPORTS`, the React UI (precompiled `React.createElement`, no JSX at runtime) | data: tools through `tools/lib/blocklib.js`; code: hand edits |
-| 1 | `Centricity_ExtraSlides.js` | 2,617,988 B, 2 lines | ~L1232 (`<head>`) | `window.EXTRA_SLIDES` (3 dividers, 6 market slides, disclaimer, thank-you; data-URI images 2001x1125) | `update_market_slides.js` (market), `update_closing_slides.js` (disclaimer, thankyou) |
+| 1 | `Centricity_ExtraSlides.js` | 2,617,988 B, 2 lines | ~L1232 (`<head>`) | `window.EXTRA_SLIDES` (3 dividers, 6 market slides, disclaimer, thank-you; data-URI images 2001x1125; `marketDeck`, the desk's market slides as a zip, D135) | `update_market_slides.js` (market, marketDeck), `update_closing_slides.js` (disclaimer, thankyou) |
 | 2 | `Centricity_PMS_AIF_Terms.js` | 6,054 B, 6 lines | ~L1233 (`<head>`) | `window.PMS_AIF_TERMS` (73: exit load + IRR band for new PMS/AIF rows from a Section 7 SOA upload) | hand edit only (P4 workbook, PMS & AIF sheet) |
 | 3 | `Centricity_June_Refresh.js` | 54,408 B, 20 lines | ~L5525 | the whole GIFT City bucket (`var NEW_GIFT`, 60 on 3-Dec-2026); 12 PMS/AIF look-throughs (`var EQ`) | `add_reckoner_funds.js` (NEW_GIFT), `merge_pms_aif_analytics.js` (EQ), hand edit (P2) |
 | 4 | `Centricity_IRR_Offshore.js` | 110,356 B, 32 lines | ~L5526 | expected-IRR bands of 2,065 named funds (`var IRR`); 5 Offshore Funds (`var OFFSHORE`, `OFF_BASE`; 4 before 3-Dec-2026, TASK-093); "Offshore Funds" RATIONALE / BENCHMARKS / LIQUIDITY_MAP entries | `rename_schemes.js`, `fold_duplicate_names.js` (re-key IRR); hand edit (P4 MF bands, P2 Off Shore) |
@@ -170,7 +170,7 @@ sibling: that data cannot be changed in `index.html` (section 3).
 | 10b | SIF Direct + SIF Regular (same day) | `merge_sif_direct.js` (D130) | `tools/lib/sif_direct.js` | **SIF `var SIF_DIRECT` + the `DATA_DATES.sifDirect` line** |
 | 11 | Fund Manager Data | `merge_fund_managers.js` | own | MASTER fund_mgr |
 | 12 | Fund Risk Ratios & 3Y Rolling (made in-house; no producer today, B8) | `merge_risk_matrix.js` | own | RISK_MATRIX + the `DATA_DATES.riskMatrix` line |
-| 13 | Market Update deck | PowerPoint COM render, then `update_market_slides.js` | - | **ExtraSlides `EXTRA_SLIDES.market`** |
+| 13 | Market Update deck | PowerPoint COM render, then `update_market_slides.js --deck` | - | **ExtraSlides `EXTRA_SLIDES.market` and `.marketDeck`** (D135) |
 | 14 | PMS_Scheme_Performance | `merge_pms_performance.js`, then `pin_pms_alias.js` | own | PMS_PERFORMANCE.pms, PMS_PERF_ALIAS, DATA_DATES.pms |
 | 15 | Monthly Investment Reckoner deck | `merge_reckoner.js`, `merge_aif_performance.js`, `add_reckoner_funds.js` | `tools/lib/reck_parse`, `reck_narrative`, `pptx` | CENTRICITY_SELECT; PMS_PERFORMANCE.aif and .benchmarks; MASTER + Select + ALIAS + **June `NEW_GIFT`** |
 | 16 | PMS & AIF Analytics | `merge_pms_aif_analytics.js` | own (not the page's `parsePMSHoldings`, A29) | EQUITY_ANALYTICS + **June `var EQ`** |
@@ -213,7 +213,7 @@ assignment, not from the `__*_APPLIED` markers (section 3.4).
   `TXT`, `applyMaster`, footer block, `planTable` / `drawTable`; D82). Images come from `EXTRA_SLIDES`; the
   logo from `window.__SELECTED_LOGO` and `__SELECTED_LOGO_VIEW`, in black or white by the ground under it (TASK-092), held in four slide
   masters defined on every export (`CTY_BAND`, `CTY_DARK`, `CTY_LIGHT`, `CTY_DIVIDER`; image slides carry their picture as the background;
-  the Thank You keeps its closing mark on the slide); every table framed by `frameRows` (TASK-104, D131); analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
+  the Thank You keeps its closing mark on the slide; with `EXTRA_SLIDES.marketDeck` the full deck's Market Update slides are stand-ins with the logo on the slide, swapped for the desk's own slides after `pptx.write` by `spliceMarket` with `XLSX.CFB`, D135); every table framed by `frameRows` (TASK-104, D131); analytics exclusions from `window.__EQ_EXCLUDE` / `__DB_EXCLUDE`;
   layout bounds are recorded in `window.__PPTX_LAYOUT`.
 - **Master export** `exportMaster(master)`.
 - Inputs and outputs: [`INTERFACE_CONTRACTS.md`](INTERFACE_CONTRACTS.md) sections 4.3 and 7.

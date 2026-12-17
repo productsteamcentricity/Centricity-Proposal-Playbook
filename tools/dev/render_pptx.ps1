@@ -2,7 +2,8 @@ param([Parameter(Mandatory = $true)][string]$Deck, [Parameter(Mandatory = $true)
 # Renders every slide of a deck to PNG with PowerPoint (COM) and writes bounds.jsonl: every shape's
 # laid-out box in inches, tables with PowerPoint's own row heights, text boxes with the height their
 # text needs; per slide its layout (slide master) name and background fill, and the layout's own shapes
-# ("layout":true; the logo lives there since TASK-104). Check the result with:
+# ("layout":true; the logo lives there since TASK-104); a picture's alternative text ("alt": a Market Update
+# slide's logo is marked there, TASK-108). Check the result with:
 #   node tools/dev/check_pptx_bounds.js <OutDir>\bounds.jsonl
 # Windows + PowerPoint only. PowerPoint opens files only on paths under 255 characters: copy the deck
 # to a short folder (e.g. %TEMP%\x\) first. Read-only on the deck; writes only into OutDir.
@@ -48,6 +49,7 @@ try {
         $t = $t -replace '[\\"]', '' -replace '[\r\n\t]', ' '
         $extra = ',"text":"' + $t + '","textH":' + [math]::Round($sh.TextFrame.TextRange.BoundHeight / 72, 4)
       }
+      if ($sh.Type -eq 13 -or $sh.Type -eq 28) { $extra += ',"alt":"' + ($sh.AlternativeText -replace '[\\"]', '' -replace '[\r\n\t]', ' ') + '"' }
       $lines.Add('{"slide":' + $i + ',"shape":' + $j + ',"type":' + $sh.Type + ',"x":' + [math]::Round($sh.Left / 72, 4) + ',"y":' + [math]::Round($sh.Top / 72, 4) + ',"w":' + [math]::Round($sh.Width / 72, 4) + ',"h":' + [math]::Round($sh.Height / 72, 4) + $extra + '}')
     }
   }
