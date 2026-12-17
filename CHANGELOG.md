@@ -18,6 +18,26 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-17 - Feature: the Market Update slides editable in the downloaded deck (TASK-108, D135; feat/editable-market-slides-2)
+
+### Added
+- `tools/update_market_slides.js --deck <desk .pptx>` (needs `--slides`): stores the desk's slides as `EXTRA_SLIDES.marketDeck` (a zip, 240 KB): the corner logo and slide numbers removed, hidden and off-slide shapes dropped, theme colours and fonts made literal, the desk master's background on each slide, each chart with the desk theme as an override and a new small workbook of its plotted values (the desk's working books and links to its files are never carried); the manifest keeps the deck's SHA-256, never its name. Refuses (exit 1) SmartArt, placeholders, a picture or theme background on the layout/master, animations, hidden slides, outside links, drawings in charts, literal chart data, file paths and e-mail addresses; prints every alt text. Without `--deck` a stored `marketDeck` is removed (a loud WARN).
+- `site/index.html`: with `marketDeck` the full deck's six Market Update slides are first stand-ins (the picture as the background, the logo stamped on the slide, marked "Logo (Market Update slide)"); `saveMarketDeck` / `spliceMarket` (SheetJS `XLSX.CFB`, as `centreXlsx`) swap in the desk's slides after `pptx.write` and re-read the result. Any failure: one console warning and the picture deck saved by `pptx.writeFile`, no alert. `EXPORTS._mk` for the tests.
+- `tools/test/market_deck.test.js` (35 checks); `tools/dev/compare_market.ps1` (step B5: the native slides against the pictures).
+- `site/Centricity_ExtraSlides.js`: `marketDeck` from the desk's "Monthly Outlook Pagers- Dec 2026" (sha256 `f3e29b68...`, 6 slides, 9 charts); 2,740,740 -> 3,068,692 bytes. The pictures are unchanged (they are the fallback).
+
+### Changed
+- The full deck: the Market Update slides are the desk's own (editable text and shapes; Edit Data opens the plotted values); the deck is about 1.3 MB instead of 3.6 MB. Without `marketDeck` the picture slides on the CTY_* masters exactly as before. Single-tab decks and the Excel proposal unchanged (part-by-part equal to main's).
+- `saveXlsx` uses the shared `canPostProcess` / `saveBytes` (same behaviour); `stampLogo` takes an optional alternative text.
+- `tools/dev/check_pptx_bounds.js` finds a market slide by its logo's mark (one marked logo in the header box, none in the layout; the desk's text heights and shapes past the edge are listed, not problems); `tools/dev/render_pptx.ps1` writes a picture's alternative text; `tools/dev/rehearsal_cases.js`: the `slides` case rebuilds `marketDeck` with `--deck` (IDENTICAL to live).
+- `tools/test/logo_ink.test.js` (58 checks: the stand-ins, no stand-in without `marketDeck` or in a single-tab deck); `tools/test/tool_inputs.test.js` (`--deck` without `--slides`, a missing deck).
+
+### Notes
+- `verify_page`: EXTRA_SLIDES 6 -> 7 keys; every other count unchanged; 0 script errors. Backup: `backups/2026-12-17_task-108/` (local).
+- Checked: PowerPoint (alerts on) opens the deck with no repair prompt; text edits on all six slides; the nine chart workbooks embedded (not linked) and every plotted value in them; the native slides within 0.4-0.9/255 of the pictures; the 17 other slides pixel-identical to main's deck; the three fallbacks (a broken package, a count mismatch, an uncounted slide) each one warning and the picture deck. Fonts a PC lacks are substituted (C157); chart workbooks hold the plotted values only (C158).
+
+---
+
 ## 2026-12-16 - Feature: hybrid fund YTM / Avg M / Mod D in the tables and the debt analytics (TASK-107, D134; feat/hybrid-ytm)
 
 ### Added

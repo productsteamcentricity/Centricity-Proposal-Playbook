@@ -69,6 +69,8 @@ const CASES = [
   ['merge_sif_direct', 'bad --sibling', [ANY, '--regular', ANY, '--as-on', LONG, ...NAV, '--sibling', path.join(NOPE_DIR, 'sib.js')], /sibling not found/],
   ['update_closing_slides', 'missing folder', ['--dir', NOPE_DIR]],
   ['update_market_slides', 'missing folder', ['--slides', NOPE_DIR]],
+  ['update_market_slides', '--deck without --slides', ['--deck', ANY], /--deck needs --slides/],
+  ['update_market_slides', 'missing desk deck', ['--slides', ROOT, '--deck', NOPE_PPT], /desk deck not found/],
   ['verify_page', 'bad folder', [NOPE_DIR]],
 ];
 

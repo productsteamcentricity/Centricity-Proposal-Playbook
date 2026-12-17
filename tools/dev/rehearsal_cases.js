@@ -5,6 +5,8 @@
 const M = m => `{MU}/${m}`;
 const AUG = M('2026-08_Aug-2026'), SEP = M('2026-09_Sep-2026'), JUL = M('2026-07_Jul-2026'), JUN = M('2026-06_Jun-2026');
 const RK = `${JUL}/Monthly Investment Reckoner - August 2026.pptx`;
+// the desk deck the live marketDeck was built from (TASK-108): move it on with each step B5 that passes --deck
+const DESK = `${M('2026-11_Nov-2026')}/Monthly Outlook Pagers- Dec 2026.pptx`;
 
 module.exports = [
   {
@@ -84,8 +86,9 @@ module.exports = [
     ],
   },
   {
-    name: 'slides', desc: 'Market and closing slides re-baked from the live images', steps: [
-      { tool: 'update_market_slides.js', args: ['--slides', '{SLIDES}/market', '--js', '{SITE}/Centricity_ExtraSlides.js'] },
+    name: 'slides', desc: 'Market and closing slides re-baked from the live images (and, with --deck, the native market slides)', steps: [
+      { tool: 'update_market_slides.js', args: ['--slides', '{SLIDES}/market', '--js', '{SITE}/Centricity_ExtraSlides.js'],
+        newArgs: ['--slides', '{SLIDES}/market', '--deck', DESK, '--js', '{SITE}/Centricity_ExtraSlides.js'] },   // TASK-108: without --deck marketDeck is removed
       { tool: 'update_closing_slides.js', args: ['--dir', '{SLIDES}/closing', '--sibling', '{SITE}/Centricity_ExtraSlides.js'] },
     ],
   },

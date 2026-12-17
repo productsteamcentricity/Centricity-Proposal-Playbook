@@ -107,7 +107,16 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   delay. Every value of every sheet equals a plain `XLSX.writeFile` export of the same selection, cell by cell; columns B onward
   of Equity Analytics and Debt Analytics centred, column A and every other sheet as written; `centreXlsx` alone (a cloned style
   keeps its number format, a sheet name with "&", a missing sheet); the fallbacks (no zip engine, an unreadable workbook).
-- `tool_inputs.test.js` (55 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates; 2 on 14-Dec-2026 for `combine_analytics_parts.js`). Runs every tool at the top of `tools/`
+- `market_deck.test.js` (35 checks, added 17-Dec-2026 with TASK-108, D135). Builds small desk decks in memory and runs
+  `buildMarketDeck` (`tools/update_market_slides.js`) and the page's own `spliceMarket` (`EXPORTS._mk`, the page in a vm with
+  the real xlsx 0.18.5): the corner logo and slide number removed, hidden and off-slide shapes dropped, colours and fonts
+  literal, a non-rIdN relationship id renamed, the master background carried, the chart workbook of the plotted values, a
+  deterministic package; the refusals (SmartArt, a placeholder, a picture or theme background, animations, a hidden slide, a
+  drawing in a chart, an outside link, an e-mail address); the splice (logo on top, unique shape ids, layout and notes kept,
+  stand-in picture dropped, content types, untouched parts byte-identical) and its throws (a broken package, a missing mark,
+  a count mismatch, a part already in the deck, a dangling relationship); the export's fallback (write() empty, a broken
+  package: one warning, `writeFile` once, no alert).
+- `tool_inputs.test.js` (60 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates; 2 on 14-Dec-2026 for `combine_analytics_parts.js`; 2 on 17-Dec-2026 for `--deck`). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case
   fails the test.
@@ -141,7 +150,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   class set minus them. `H.debtYtmNote` with and without a debt fund and with an empty date. The Excel and deck notes on
   synthetic proposals; the "contain" placement for no aspect, a wide and a tall mark (read from the slide masters since TASK-104);
   the pure `logoAlphaBox`; `window.dataDatesLine` (grouping, the dash, both date forms, a changed SIF date, another form).
-- `logo_ink.test.js` (54 checks since TASK-104, 50 before; added 2-Dec-2026 with TASK-092, D119). It loads the page in a vm with a recording PptxGenJS
+- `logo_ink.test.js` (58 checks since TASK-108, 54 since TASK-104, 50 before; the Market Update stand-ins found by their logo's mark, D135; added 2-Dec-2026 with TASK-092, D119). It loads the page in a vm with a recording PptxGenJS
   and a small canvas made of pixel arrays. The presets (OneDigital only, trimmed, sharp enough for the Thank You box). Each kind
   of logo on both grounds: white, black, gold, several tones, badges with lettering and with cut-out letters, a soft shadow, an
   opaque card, an SVG, an unreadable file. The plate. `imageGround`. The header after a switch. The whole deck, a single-tab file
@@ -218,7 +227,10 @@ writes `report.json` and per-case `logs.json`; `--keep` keeps the two site copie
 is never touched. The 12 cases are in `tools/dev/rehearsal_cases.js` (MF chain Sep and Aug,
 analytics one class, Direct rebuild, fund managers, Reckoner, alias pins, PMS/AIF look-through,
 `add_reckoner_funds`, Bond List, slides, one-off tools); a case can pass flags to one side only
-(`oldArgs` / `newArgs`). A change is behaviour-preserving when every case is `IDENTICAL`, or when
+(`oldArgs` / `newArgs`). The `slides` case passes `--deck` on the new side (TASK-108): the native market slides are
+rebuilt from the desk deck named in `rehearsal_cases.js` (`DESK`, moved on with each B5 that uses `--deck`), and the
+result must be IDENTICAL to live (the package is deterministic); an old side without `--deck` support leaves
+`marketDeck` as it is. A change is behaviour-preserving when every case is `IDENTICAL`, or when
 every difference is the intended one, counted. The harness reports; it does not fail on a
 difference (exit 2 only for a missing `--old` / `--old-site`, an `--old-site` folder without the
 deploy files, or an unknown case). A step that cannot start prints `*** spawn failed` in its log

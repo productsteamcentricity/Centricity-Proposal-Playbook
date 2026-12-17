@@ -4395,21 +4395,106 @@ window.mfBenchmarkPerfFor = function(sub) {
     write('xl/styles.xml', styles.replace(blk[0], () => head + xfs.join('') + '</cellXfs>'));
     return CFB.write(zip, { fileType: 'zip', type: 'array' });
   }
-  // Saves the proposal workbook with the sheets named in `sheets` centred. Without the zip engine, a Blob download or a
-  // text codec, or when centreXlsx throws, the workbook is saved exactly as before through XLSX.writeFile.
-  function saveXlsx(wb, name, sheets) {
-    let out = null;
-    if (XLSX.CFB && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL && typeof document !== 'undefined' &&
-        typeof TextDecoder !== 'undefined' && typeof TextEncoder !== 'undefined') {
-      try { out = centreXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), sheets); }
-      catch (e) { console.warn('Excel: saved without centring (' + (e && e.message ? e.message : e) + ')'); out = null; }
-    }
-    if (!out) { XLSX.writeFile(wb, name); return; }
-    const url = URL.createObjectURL(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  // A written file can be post-processed and saved here: SheetJS's zip engine, a Blob download and a text codec.
+  const canPostProcess = () => typeof XLSX !== 'undefined' && !!XLSX.CFB && typeof Blob !== 'undefined' && typeof URL !== 'undefined' &&
+    !!URL.createObjectURL && typeof document !== 'undefined' && typeof TextDecoder !== 'undefined' && typeof TextEncoder !== 'undefined';
+  function saveBytes(bytes, name, type) {
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
     const a = document.createElement('a');
     a.href = url; a.download = name; a.style.display = 'none';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  // Saves the proposal workbook with the sheets named in `sheets` centred. Without the zip engine, a Blob download or a
+  // text codec, or when centreXlsx throws, the workbook is saved exactly as before through XLSX.writeFile.
+  function saveXlsx(wb, name, sheets) {
+    let out = null;
+    if (canPostProcess()) {
+      try { out = centreXlsx(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), sheets); }
+      catch (e) { console.warn('Excel: saved without centring (' + (e && e.message ? e.message : e) + ')'); out = null; }
+    }
+    if (!out) { XLSX.writeFile(wb, name); return; }
+    saveBytes(out, name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
+  // The Market Update as the desk's own slides (TASK-108, D135). EXTRA_SLIDES.marketDeck is a zip written by
+  // tools/update_market_slides.js --deck: manifest.json, each desk slide (market/slideN.xml, its relationships as JSON)
+  // and the parts the slides use (charts with a small workbook of their plotted values, theme overrides, chart styles,
+  // pictures). The deck is first written with a stand-in for each market slide: its picture as the background and the
+  // logo stamped on the slide, the logo marked MARKET_MARK (a master's logo would lie behind the desk's own title band).
+  // spliceMarket(deck bytes, package bytes, the stand-ins' slide numbers) gives each stand-in the desk slide's shapes
+  // with the stand-in's own (the logo) on top, keeps its layout and notes, adds the parts with their content types,
+  // drops the stand-in pictures, then re-reads the result and throws unless it is whole. Returns the new file's bytes.
+  const MARKET_MARK = 'Logo (Market Update slide)';
+  function spliceMarket(bytes, pkgBytes, nos) {
+    const CFB = XLSX.CFB, dec = new TextDecoder(), enc = new TextEncoder();
+    const deck = CFB.read(new Uint8Array(bytes), { type: 'array' }), pkg = CFB.read(new Uint8Array(pkgBytes), { type: 'array' });
+    // the parts of a zip (SheetJS adds a \u0001Sh33tJ5 stream of its own on reading: not a part)
+    const names = z => z.FullPaths.map((p, i) => { const e = z.FileIndex[i]; return e.type === 2 && e.content && e.name.charCodeAt(0) !== 1 ? p.replace(/^[^/]*\//, '') : null; }).filter(Boolean);
+    const ent = (z, p) => { const e = CFB.find(z, '/' + p); if (!e || !e.content) throw new Error('part missing: ' + p); return e; };
+    const read = (z, p) => dec.decode(ent(z, p).content);
+    const put = (p, s) => { const b = typeof s === 'string' ? enc.encode(s) : s, e = CFB.find(deck, '/' + p);
+      if (e) { e.content = b; e.size = b.length; } else CFB.utils.cfb_add(deck, '/' + p, b); };
+    const attrs = t => { const o = {}; t.replace(/([\w:]+)="([^"]*)"/g, (m, k, v) => { o[k] = v; return m; }); return o; };
+    const rels = x => (x.match(/<Relationship\b[^>]*>/g) || []).map(attrs);
+    const relsOf = p => p.replace(/([^/]+)$/, '_rels/$1.rels');
+    const resolve = (base, t) => { const o = []; (t[0] === '/' ? t.slice(1) : base.replace(/[^/]*$/, '') + t).split('/').forEach(s => { if (s === '..') o.pop(); else if (s !== '.') o.push(s); }); return o.join('/'); };
+    const target = (rp, r) => resolve(rp.replace(/_rels\/([^/]*)\.rels$/, '$1'), r.Target);
+    const rAttrs = x => x.match(/\br:[A-Za-z]+="[^"]*"/g) || [];
+    const relXml = l => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      l.map(r => '<Relationship Id="' + r.Id + '" Type="' + r.Type + '" Target="' + r.Target + '"' + (r.TargetMode ? ' TargetMode="' + r.TargetMode + '"' : '') + '/>').join('') + '</Relationships>';
+    const man = JSON.parse(read(pkg, 'manifest.json'));
+    if (man.version !== 1 || man.slides !== nos.length || man.slideParts.length !== nos.length) throw new Error('the package holds ' + man.slides + ' slides for ' + nos.length + ' stand-ins');
+    const before = new Set(names(deck)), parts = names(pkg).filter(p => p !== 'manifest.json' && !/^market\//.test(p));
+    const clash = parts.find(p => before.has(p));
+    if (clash) throw new Error('already in the deck: ' + clash);
+    const written = [], dropped = [];
+    nos.forEach((n, i) => {
+      const sp = 'ppt/slides/slide' + n + '.xml', rp = relsOf(sp), stand = read(deck, sp), old = rels(read(deck, rp));
+      if (stand.indexOf('descr="' + MARKET_MARK + '"') < 0) throw new Error('slide ' + n + ' is not a Market Update stand-in');
+      const tree = /(?:<\/p:grpSpPr>|<p:grpSpPr\s*\/>)([\s\S]*)<\/p:spTree>/.exec(stand), desk = read(pkg, man.slideParts[i][0]), end = desk.lastIndexOf('</p:spTree>');
+      if (!tree || end < 0) throw new Error('slide ' + n + ': no shape tree');
+      let id = Math.max(0, ...(desk.match(/<p:cNvPr id="\d+"/g) || []).map(t => +/\d+/.exec(t)[0]));
+      const carried = tree[1].replace(/<p:cNvPr id="\d+"/g, () => '<p:cNvPr id="' + (++id) + '"');
+      const used = new Set(rAttrs(carried).map(t => t.split('"')[1]));
+      old.filter(r => /\/image$/.test(r.Type) && !used.has(r.Id)).forEach(r => dropped.push(target(rp, r)));
+      put(sp, desk.slice(0, end) + carried + desk.slice(end));
+      put(rp, relXml(old.filter(r => /\/(slideLayout|notesSlide)$/.test(r.Type) || used.has(r.Id)).concat(JSON.parse(read(pkg, man.slideParts[i][1])))));
+      written.push(sp);
+    });
+    parts.forEach(p => { put(p, ent(pkg, p).content); if (/\.xml$/.test(p)) written.push(p); });
+    let ct = read(deck, '[Content_Types].xml');
+    const addType = s => { ct = ct.replace('</Types>', s + '</Types>'); };
+    man.parts.forEach(([p, t]) => addType('<Override PartName="/' + p + '" ContentType="' + t + '"/>'));
+    Object.entries(Object.assign({ xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, man.defaults)).forEach(([x, t]) => {
+      if (!new RegExp('Extension="' + x + '"', 'i').test(ct)) addType('<Default Extension="' + x + '" ContentType="' + t + '"/>'); });
+    put('[Content_Types].xml', ct);
+    // the stand-ins' pictures go, unless another part still uses them
+    const usedT = new Set();
+    names(deck).filter(p => /\.rels$/.test(p)).forEach(rp => rels(read(deck, rp)).forEach(r => { if (r.TargetMode !== 'External') usedT.add(target(rp, r)); }));
+    dropped.filter(p => !usedT.has(p)).forEach(p => CFB.utils.cfb_del(deck, '/' + p));
+    const out = CFB.write(deck, { fileType: 'zip', type: 'array', compression: true });
+    // re-read: every part has a content type, every relationship target exists, every r: attribute written resolves
+    const z = CFB.read(out, { type: 'array' }), got = new Set(names(z)), types = read(z, '[Content_Types].xml');
+    const defs = new Set((types.match(/Extension="[^"]+"/g) || []).map(s => s.slice(11, -1).toLowerCase()));
+    got.forEach(p => { if (p !== '[Content_Types].xml' && types.indexOf('PartName="/' + p + '"') < 0 && !defs.has(p.split('.').pop().toLowerCase())) throw new Error('no content type for ' + p); });
+    got.forEach(rp => { if (/\.rels$/.test(rp)) rels(read(z, rp)).forEach(r => { if (r.TargetMode !== 'External' && !got.has(target(rp, r))) throw new Error(rp + ': ' + r.Target + ' is missing'); }); });
+    written.forEach(p => { const ids = new Set(got.has(relsOf(p)) ? rels(read(z, relsOf(p))).map(r => r.Id) : []);
+      rAttrs(read(z, p)).forEach(a => { if (!ids.has(a.split('"')[1])) throw new Error(p + ': ' + a + ' points at nothing'); }); });
+    return out;
+  }
+  // Saves the full deck with the desk's slides spliced in. Without the zip engine, a Blob download or a text codec, or
+  // when the splice throws, the deck is saved as pptxgenjs wrote it (the stand-ins: picture and logo), with one warning.
+  async function saveMarketDeck(pptx, name, pkg, nos) {
+    let out = null;
+    if (canPostProcess() && typeof atob === 'function') {
+      try {
+        const raw = await pptx.write({ outputType: 'uint8array' });
+        out = spliceMarket(raw, Uint8Array.from(atob(String(pkg).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0)), nos);
+      } catch (e) { out = null; console.warn('PowerPoint: Market Update saved as pictures (' + (e && e.message ? e.message : e) + ')'); }
+    } else console.warn('PowerPoint: Market Update saved as pictures (this browser cannot post-process the file)');
+    if (!out) return pptx.writeFile({ fileName: name });
+    saveBytes(out, name, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
   }
 
   // ===== Excel export =====
@@ -4794,7 +4879,8 @@ window.mfBenchmarkPerfFor = function(sub) {
   // ground is what lies behind the box: 'dark' (the black header band) takes the white ink, 'light' the black one
   // (TASK-092). A mark that may not be recoloured and would not show there stands on a plate of the other colour.
   // logoParts returns the objects in the form a slide master takes them ([{ rect }?, { image }]); stampLogo draws
-  // the same objects on one slide (the Thank You only, TASK-104).
+  // the same objects on one slide (the Thank You and the Market Update stand-ins, TASK-104, TASK-108), the picture with
+  // `alt` as its alternative text when given.
   function logoParts(logo, box, ground) {
     if (!logo) return [];
     const B = box || LOGO_HEADER, asp = logo.aspect, light = ground === 'light', v = light ? logo.onLight : logo.onDark;
@@ -4808,8 +4894,8 @@ window.mfBenchmarkPerfFor = function(sub) {
     out.push({ image: { data: v.src, x, y, w, h } });
     return out;
   }
-  function stampLogo(slide, logo, box, ground) {
-    logoParts(logo, box, ground).forEach(p => { if (p.rect) slide.addShape("rect", p.rect); else slide.addImage(p.image); });
+  function stampLogo(slide, logo, box, ground, alt) {
+    logoParts(logo, box, ground).forEach(p => { if (p.rect) slide.addShape("rect", p.rect); else slide.addImage(alt ? Object.assign({ altText: alt }, p.image) : p.image); });
   }
 
   // ===== Presentation design system (D82) =====
@@ -5246,11 +5332,21 @@ window.mfBenchmarkPerfFor = function(sub) {
     }
 
     // -- Market Update section (uploaded slides) — placed just before Portfolio Construct --
+    // With the desk's own slides stored (ES.marketDeck, TASK-108, D135) each market slide is first a stand-in on the
+    // plain layout: its picture as the background and the logo stamped on the slide, marked MARKET_MARK; saveMarketDeck
+    // swaps the desk's slides in at the end. Without them: picture slides on the CTY_* masters, as before.
+    const mktNos = [];
     if (!only) {
       if (ES.marketDivider) imgSlide(ES.marketDivider, true); else titledDivider("Market Update");
       // Wrapped, not passed by reference: forEach hands the callback (value, index, array), and
       // imgSlide's second parameter is the divider flag — the index would land there.
-      (ES.market || []).forEach(img => imgSlide(img));
+      (ES.market || []).forEach(img => {
+        if (!ES.marketDeck || !img) return imgSlide(img);
+        const s = pptx.addSlide();
+        s.background = { data: img, path: /^data:image\/jpe?g/i.test(img) ? 'bg.jpg' : 'bg.png' };
+        stampLogo(s, logoData, LOGO_HEADER, grounds.get(img) || 'dark', MARKET_MARK);
+        mktNos.push(s.__no);
+      });
       if (ES.portfolioDivider) imgSlide(ES.portfolioDivider, true); else titledDivider("Investment Options");
     }
 
@@ -6085,7 +6181,8 @@ window.mfBenchmarkPerfFor = function(sub) {
       overlap: "Overlap_Matrix", netalloc: "Net_Asset_Allocation"
     };
     const fileName = only ? ("Centricity_" + (SLIDE_FILES[only] || only) + ".pptx") : "Centricity_Investment_Proposal.pptx";
-    await pptx.writeFile({ fileName });
+    if (mktNos.length) await saveMarketDeck(pptx, fileName, ES.marketDeck, mktNos);
+    else await pptx.writeFile({ fileName });
     } catch (err) {
       console.error('PPT export error:', err);
       alert('PPT export failed: ' + (err && err.message ? err.message : err));
@@ -6103,8 +6200,8 @@ window.mfBenchmarkPerfFor = function(sub) {
   }
 
   // _ds: the presentation design system, read-only, for tools/test/pptx_layout.test.js; _xl: the Excel post-processor,
-  // read-only, for tools/test/xlsx_centre.test.js
-  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights, frameRows }, _xl: { centreXlsx } };
+  // read-only, for tools/test/xlsx_centre.test.js; _mk: the Market Update splice, for tools/test/market_deck.test.js
+  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights, frameRows }, _xl: { centreXlsx }, _mk: { spliceMarket, MARKET_MARK } };
 })();
 </script>
 </head>

@@ -150,7 +150,7 @@ PMS/AIF schemes), so "every key in MASTER" is not an invariant for them.
 
 | Block (file:line) | Shape | Scale | Size | Writers | Applied by |
 |---|---|---|---|---|---|
-| `EXTRA_SLIDES` (`Centricity_ExtraSlides.js:2`) | `{marketDivider, portfolioDivider, annexureDivider, market:[6], thankyou, disclaimer}` data URIs, every image 2001x1125 | - | 6 keys | `update_market_slides` (`market`), `update_closing_slides` (`disclaimer`, `thankyou`) | read by `buildDeck` (~L4652); since TASK-092 the ground under the logo box of every image is measured (`imageGround`), so an image must carry no logo and may be white or black there |
+| `EXTRA_SLIDES` (`Centricity_ExtraSlides.js:2`) | `{marketDivider, portfolioDivider, annexureDivider, market:[6], thankyou, disclaimer, marketDeck}` data URIs, every image 2001x1125; `marketDeck` (TASK-108, D135) = `data:application/zip;base64,...`: `manifest.json` (`version` 1, `sha256` and `slides` of the desk deck, never its name; `slideParts`, `parts` with content types, `defaults`), `market/slideN.xml` + `.rels` (JSON), the charts (`chartMkt*`), their `Market_Data*.xlsx`, theme overrides and styles, pictures (`market*`); its slide count must equal `market` | - | 7 keys (6 without `marketDeck`) | `update_market_slides` (`market`; `marketDeck` with `--deck`, removed without), `update_closing_slides` (`disclaimer`, `thankyou`) | read by `buildDeck`; since TASK-092 the ground under the logo box of every image is measured (`imageGround`), so an image must carry no logo and may be white or black there; with `marketDeck` the full deck splices the desk slides in (`saveMarketDeck`, `spliceMarket`), the pictures being the stand-ins and the fallback |
 | `PMS_AIF_TERMS` (`Centricity_PMS_AIF_Terms.js:6`) | `{scheme: [exit_load text, irr_low, irr_high]}` | IRR decimals; the nine debt PMS/AIF ranges of group B are changed here too, in step with MASTER and `var IRR` (`status_notes.test.js`; C108 lists two funds whose copies differ) | 73 | none (hand edit) | read by `parsePMSHoldings` for new PMS/AIF rows only |
 | `var NEW_GIFT` (`Centricity_June_Refresh.js:8`) | MASTER-shaped records, `product_class` "GIFT City" | MASTER scale; ranges differ by fund (a new fund needs `peer` names or the owner's `irr`, C112) | 66 (60 until group B, not merged) | `add_reckoner_funds`; hand edit | `:9` replaces every GIFT City row at load |
 | `var EQ` (`Centricity_June_Refresh.js:12`) | EQUITY_ANALYTICS-shaped | percent | 12 (10 identical to the block, 2 sibling-only) | `merge_pms_aif_analytics` (shared keys) | `:13` assigns into EQUITY_ANALYTICS at every load |
@@ -305,6 +305,7 @@ baseline exposed only the four functions; `frameRows` and `_xl` were added by TA
 | `exportTabSlide` | `(tabId, selected, corpus, corpusUnit)`, `tabId` in proposal, rationale, perf, matrix, equity, debt, amc, overlap, netalloc | `Centricity_<Investment_Proposal / Category_Rationale / Performance_Sheet / Portfolio_Matrix / Equity_Analytics / Debt_Analytics / AMC_Liquidity / Overlap_Matrix / Net_Asset_Allocation>.pptx` | Section 6 tab buttons; layout test |
 | `_ds` | read-only test hook | design-system objects (section 7), `frameRows` since D131 | `pptx_layout.test.js:43` |
 | `_xl` | read-only test hook (D131) | `centreXlsx(bytes, sheets) -> Uint8Array` (zip bytes) | `xlsx_centre.test.js` |
+| `_mk` | read-only test hook (D135) | `spliceMarket(deck bytes, package bytes, stand-in slide numbers) -> Uint8Array` (throws unless the result is whole), `MARKET_MARK` (the stand-in logo's alternative text) | `market_deck.test.js`, `logo_ink.test.js` |
 
 Inputs the exports read: `DATA_DATES`, `RATIONALE`, `RISK_MATRIX`, `EXTRA_SLIDES`, `__SELECTED_LOGO`
 (fallback `CENTRICITY_LOGO`), `__SELECTED_LOGO_VIEW` (used only if its `src` is `__SELECTED_LOGO` and it holds both inks),
@@ -380,7 +381,7 @@ section 3, and every chat that reads gate lines.
 | `merge_sif_monitor.js` | `"<SIF Monitor_<date>.xlsx>" --as-on "<long>" --nav-date YYYY-MM-DD [--sibling p] [--apply]` (both required; the Regular file only: Direct rows fail a gate, exit 1) | `var SIF` + `DATA_DATES.sif` line |
 | `merge_fund_managers.js` | `"<Fund Manager Data_<date>.xlsx>" [--html p] [--apply]` | MASTER fund_mgr |
 | `merge_risk_matrix.js` | `"<Fund Risk Ratios ... .xlsx>" --as-on "<short>" [--html p] [--apply]` | RISK_MATRIX (full) + riskMatrix line |
-| `update_market_slides.js` | `--slides <dir> [--js p] [--apply]` | `EXTRA_SLIDES.market` |
+| `update_market_slides.js` | `--slides <dir> [--deck <desk.pptx>] [--js p] [--apply]` (`--deck` needs `--slides`) | `EXTRA_SLIDES.market`, `EXTRA_SLIDES.marketDeck` (with `--deck`; removed without) |
 | `merge_pms_performance.js` | `"<PMS_Scheme_Performance_<Month Year>.xlsx>" --as-on "<long>" --html site/index.html [--apply]` | PMS_PERFORMANCE.pms, PMS_PERF_ALIAS repins, DATA_DATES.pms |
 | `pin_pms_alias.js` | `--html site/index.html [--apply]` | PMS_PERF_ALIAS pins |
 | `merge_reckoner.js` | `"<Reckoner .pptx>" --html site/index.html [--accept-drops n] [--apply]` | CENTRICITY_SELECT |
@@ -422,7 +423,7 @@ PMS_PERF_ALIAS            29   (null pins: 1)
 EQUITY_ANALYTICS          1231
 RISK_MATRIX               1088
 PMS_AIF_TERMS             73
-EXTRA_SLIDES              6
+EXTRA_SLIDES              7
 DATA_DATES                {"performance":"30th September 2026","analytics":"31st October 2026","pms":"30th September 2026","sif":"30th September 2026","riskMatrix":"30 Sep 2026"}
 duplicate MASTER names    0
 file ends </html>         yes

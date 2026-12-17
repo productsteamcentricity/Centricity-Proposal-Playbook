@@ -417,8 +417,10 @@ exceptions are noted under their files:
   `COMMODITY UPDATE`. The slides are native shapes with no slide images, so they must be rendered.
 - **As-on:** slide 1 says "…in the month of <Month yyyy>". That month is the data month.
 - **Use:** render each slide at 2001 × 1125 in PowerPoint, after deleting baked-in logos and
-  slide-number placeholders. Then run `update_market_slides.js --slides <dir>`, which reads
-  `slideN.jpg|png`. The procedure is in `MONTHLY_UPDATE_PROCESS.md` B5.
+  slide-number placeholders. Then run `update_market_slides.js --slides <dir> --deck <the deck>`, which reads
+  `slideN.jpg|png` and stores the deck's slides as editable slides for the full deck (D135; the tool removes the
+  logo and slide numbers itself and refuses SmartArt, placeholders, animations and links). The procedure is in
+  `MONTHLY_UPDATE_PROCESS.md` B5.
 - **Traps:** **a re-issue keeps the same file name.** The Oct deck's first issue (11:28) carried the
   previous month's outlook slide, titled "– August 2026". The 17:14 re-issue, which is live, fixed
   it. The pack holds the stale first issue. Check LastWriteTime and the last slide's title, and
