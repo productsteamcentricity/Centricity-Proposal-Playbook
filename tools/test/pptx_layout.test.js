@@ -136,6 +136,10 @@ const isNumeric = t => t === String.fromCharCode(8212) || /^-?[\d,]+(\.\d+)?%?[*
 // ---- portfolios, picked by rule ----
 const M = W.MASTER;
 const RM = W.RISK_MATRIX || {};
+// The pack-fed table (TASK-022, D136) carries no reliability flag, so the dagger layout path would lose its
+// only coverage: flag two equity funds with risk data here, in the test's copy of the page only.
+if (!M_FLAGGED()) W.MASTER.filter(f => f.asset_class === 'Equity' && f.product_class === 'Mutual Fund' && RM[f.name]).slice(0, 2).forEach(f => { RM[f.name] = Object.assign({}, RM[f.name], { fl: 'split' }); });
+function M_FLAGGED() { return W.MASTER.some(f => RM[f.name] && H.riskFlagged(RM[f.name])); }
 const byLen = (a, b) => b.name.length - a.name.length;
 const take = (pred, k, sort) => { const r = M.filter(pred); if (sort) r.sort(sort); return r.slice(0, k); };
 const distinct = (arr, key, k) => { const seen = new Set(), out = []; for (const f of arr) { const v = key(f); if (!seen.has(v)) { seen.add(v); out.push(f); if (out.length === k) break; } } return out; };

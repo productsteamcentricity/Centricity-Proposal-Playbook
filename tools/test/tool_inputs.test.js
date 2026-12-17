@@ -33,6 +33,8 @@ const CASES = [
   ['fetch_stock_returns', 'no date', ['--nse-list', ANY, '--work', TMP, '--out', NOPE], /--as-on/],
   ['fold_duplicate_names', 'missing source', ['--monitor', NOPE]],
   ['fold_duplicate_names', 'bad --html', ['--monitor', ANY, '--html', BAD]],
+  ['datapack_risk_workbook', 'missing source', [NOPE_DIR, '--out', path.join(TMP, 'x.xlsx')], /pack folder not found/],
+  ['datapack_risk_workbook', 'bad --html', [TMP, '--out', path.join(TMP, 'x.xlsx'), '--html', BAD], /page not found/],
   ['debt_ytm_bands', 'missing source', ['--monitor', NOPE, '--as-on', LONG, ...NAV, '--ytm-as-on', LONG, '--prev-site', 'site', '--prev-monitor', ANY], /file not found/],
   ['debt_ytm_bands', 'bad --site', ['--monitor', ANY, '--as-on', LONG, ...NAV, '--ytm-as-on', LONG, '--prev-site', 'site', '--prev-monitor', ANY, '--site', NOPE_DIR], /has no index\.html/],
   ['rename_schemes', 'missing source', ['--monitor', NOPE]],

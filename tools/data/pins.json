@@ -4,7 +4,8 @@
     "Every name is matched byte-for-byte against live data. Never trim, re-space or re-case a name. trailing_space lists, per section, the names (keys or targets) that end in a space ON PURPOSE because the live MASTER record does. Each of the four tools refuses to run if a section's names with an edge space differ from that list: a deliberate space was lost, or a stray one was added (KNOWN_ISSUES A25).",
     "pms_alias: MASTER PMS fund name -> exact scheme key in the PMS_Scheme_Performance file (PMS_PERFORMANCE.pms). repin: merge_pms_performance.js points PMS_PERF_ALIAS at the key on every run and stops if the new file lacks it. pin: pin_pms_alias.js points PMS_PERF_ALIAS at the key and checks it against the PMS block on disk (run it straight after merge_pms_performance.js --apply). why: printed by pin_pms_alias.js. note: documentation only.",
     "reckoner: Reckoner deck name -> MASTER name, used by merge_reckoner.js where normalisation cannot bridge the gap. reckoner_notes: documentation only.",
-    "aif_performance: the deck names merge_aif_performance.js pins. Each is looked up in reckoner, so the AIF grid and Centricity Select resolve a deck name the same way."
+    "aif_performance: the deck names merge_aif_performance.js pins. Each is looked up in reckoner, so the AIF grid and Centricity Select resolve a deck name the same way.",
+    "risk_pack: RISK_MATRIX key -> the MF Screener data pack's scheme code (a public AMFI code), used by datapack_risk_workbook.js where the pack spells a fund differently (D136; owner-approved 17-Dec-2026: same inception date, one candidate). The tool stops if a key is not a current RISK_MATRIX key or its code is not exactly one pack row. A wrong pin puts another fund's risk ratios on a client's fund: confirm every change with the owner."
   ],
   "trailing_space": {
     "pms_alias": ["Karma Capital Wealth Builder "],
@@ -69,5 +70,17 @@
     "Vedartha India Opportunities Fund I",
     "Motilal Oswal Founders Fund Series VII",
     "Alchemy Long Term Ventures Fund 3"
-  ]
+  ],
+  "risk_pack": {
+    "Aditya Birla SL ELSS Tax Saver Fund(G)": "107745",
+    "Aditya Birla SL Large & Mid Cap Fund-Reg(G)": "100033",
+    "Canara Rob ELSS-Tax Saver Fund-Reg(G)": "111722",
+    "Kotak Large Cap Fund(G)": "114458",
+    "Motilal Oswal Contra Fund-Reg(G)": "154338",
+    "SBI Consumption Opp Fund-Reg(G)": "120576",
+    "SBI Healthcare Opp Fund-Reg(G)": "102823",
+    "SBI Technology Opp Fund-Reg(G)": "120577",
+    "Templeton India Value Fund(G)": "100496",
+    "UTI Transportation & Logistics Fund-Reg(G)": "102398"
+  }
 }
