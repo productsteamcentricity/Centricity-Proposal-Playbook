@@ -154,6 +154,21 @@ const ADD = [
     select: { category: 'DEBT AIFs', sheet: 'DEBT AIF ', kind: 'aif' },   // the sheet key ends in a space (A25)
     exit_load: 'Close Ended; Avg 5 years',            // D105
   },
+  // December 2026 deck (data as on 30-Nov-2026), TASK-110: the owner's answers of 17-Dec-2026 (through the Moderator):
+  // range 15-20% (not the deck's 17-23% gross target), in Centricity Select although the deck's grid does not list it,
+  // exit terms as below, and no performance figures (noReturns: 1Y/3Y/5Y stay empty, no band mid-point is stored).
+  {
+    name: 'UTI Multi Opportunities Fund II',
+    deckName: 'UTI Multi Opportunities Fund II',
+    reckonerName: 'UTI Multi Opportunities Fund II (Cat II AIF)',
+    slide: 87,
+    asset_class: 'Debt', product_class: 'AIF', sub_category: 'Debt AIF',
+    peer: { names: ['UTI Structured Debt Fund IV'] },  // not used: the owner's range below replaces the peer band
+    irr: { low: 0.15, high: 0.20, src: 'owner 17-Dec-2026 (TASK-110)' },
+    noReturns: true,
+    select: { category: 'DEBT AIFs', sheet: 'DEBT AIF ', kind: 'aif' },   // the sheet key ends in a space (A25)
+    exit_load: 'Closed-ended; tenure 6 years from final close (expected Aug 2033)',
+  },
 ];
 
 const html = fs.readFileSync(HTML, 'utf8');
@@ -244,6 +259,10 @@ for (const spec of ADD) {
     aliasAdds[spec.name] = spec.pmsKey;
     console.log('   perf from "' + spec.pmsKey + '": 1Y ' + pct(rec.r1y) + '  3Y ' + pct(rec.r3y) +
       '  5Y ' + pct(rec.r5y) + '  AUM ' + rec.aum + ' Cr');
+  } else if (spec.noReturns) {
+    // The owner's choice for a fund with no track record (TASK-110): store no figure at all. The page shows
+    // the indicative range's mid-point marked "*" (expected, not a return), as for any record without figures.
+    console.log('   no return series in the pack — 1Y/3Y/5Y left empty (noReturns: the owner, no performance figures)');
   } else {
     // Peers with no return series carry the band midpoint at 1Y/3Y/5Y — match that convention
     // rather than leaving the fund with no return at all in the Performance Sheet.
