@@ -131,7 +131,10 @@ const NARRATIVE = {
     // Sep-2026 moved this under a new "Long - Short AIF" index heading, which the dashboard has no
     // Select bucket for. MASTER files it Debt / AIF / Debt AIF, so it stays in DEBT AIFs — deck
     // headings move, the dashboard's categories do not.
-    'Inquant Debt Plus Fund'] },
+    'Inquant Debt Plus Fund',
+    // December 2026 deck, slide 87 (DEBT AIF MEDIUM-LONG TERM); added by add_reckoner_funds.js, in Select on the
+    // owner's answer of 17-Dec-2026 (TASK-110).
+    'UTI Multi Opportunities Fund II'] },
   // The deck renamed this heading to "Private Equity/ Venture Capital Fund" in Sep-2026; same
   // bucket, same members plus Carnelian, whose MASTER class is AIF CAT II - Unlisted Equity.
   'EQUITY AIFs- Unlisted Equities': { cat: 'EQUITY AIFs- Unlisted Equities', kind: 'aif', names: [

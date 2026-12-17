@@ -42,13 +42,16 @@ function readBenchmarks(file) {
   }
   return out;
 }
+// Trailing empty cells are not data: a file with more columns to the right (the 15-Dec-2026 Direct file adds Asset Type,
+// Class Name and Sub Category) gives longer rows of the same values (TASK-110, C160). Values are still compared exactly.
+const trimRow = r => { const o = r.slice(); while (o.length && o[o.length - 1] == null) o.pop(); return o; };
 function sameBenchmarks(a, b) {
   const ka = Object.keys(a).sort(), kb = Object.keys(b).sort(), diff = [];
   if (!ka.length) diff.push('the Direct file has no benchmark rows');
   if (!kb.length) diff.push('the Regular file has no benchmark rows');
   for (const k of new Set(ka.concat(kb))) {
     if (!(k in a) || !(k in b)) { diff.push(`${k}: only in the ${k in a ? 'Direct' : 'Regular'} file`); continue; }
-    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) diff.push(`${k}: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`);
+    if (JSON.stringify(trimRow(a[k])) !== JSON.stringify(trimRow(b[k]))) diff.push(`${k}: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`);
   }
   return diff;
 }

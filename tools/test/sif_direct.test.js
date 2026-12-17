@@ -82,12 +82,24 @@ const runSib = (src, dp) => {
 }
 
 // ---- 3. the library ----
+{
+  // C160 (TASK-110): trailing empty cells (a file with extra columns to the right) are not a difference; a value still is.
+  const reg = { 'NIFTY 50 - TRI': [null, null, null, -0.119, 3.008, 12.1257] };
+  const wide = { 'NIFTY 50 - TRI': [null, null, null, -0.119, 3.008, 12.1257, null, null, null] };
+  const changed = { 'NIFTY 50 - TRI': [null, null, null, -0.119, 3.009, 12.1257, null, null, null] };
+  check('benchmarks: extra trailing empty columns pass; a changed value still fails', SD.sameBenchmarks(wide, reg).length === 0 && SD.sameBenchmarks(reg, wide).length === 0 && SD.sameBenchmarks(changed, reg).length === 1);
+}
 check('names: the plan suffix is removed; a name without it is no match', SD.baseOf('Abc Long-Short Fund(G)-Direct Plan', 'Direct') === 'abc long-short fund' && SD.baseOf('Abc Long-Short Fund-Reg(G)', 'Regular') === 'abc long-short fund' && SD.baseOf('Abc Long-Short Fund-Reg(G)', 'Direct') === null);
 {
   const s1 = SD.settle(0.10, '2025-10-20', NAV), s2 = SD.settle(0.05, '2026-06-01', NAV), s3 = SD.settle(null, '2025-10-20', NAV);
   check('settle: from one year on a yearly rate (si_abs false), the inverse of siAbsolute; younger absolute (si_abs true); none = null', s1.si_abs === false && near(SB.siAbsolute(s1.si, '2025-10-20', NAV), 0.10) && s2.si_abs === true && s2.si === 0.05 && s3.si === null && !('si_abs' in s3));
   const old = sifRows.filter(f => f.si_abs === false);
-  check('settle: reproduces the page\'s own yearly rate of every older SIF', old.length > 0 && old.every(f => near(SD.settle(SB.siAbsolute(f.si, f.inception, NAV), f.inception, NAV).si, f.si)));
+  // The shipped SIF figures are settled on the sibling's own NAV date (DATA_DATES.sif), not on this file's fixture date:
+  // a SIF that turns one year between the two would otherwise fail (TASK-110, the 15-Dec-2026 refresh).
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const lab = (fs.readFileSync(SIB, 'utf8').match(/DATA_DATES\.sif = "(\d{1,2})(?:st|nd|rd|th) ([A-Za-z]+) (\d{4})"/) || []).slice(1);
+  const PAGE_NAV = lab.length ? lab[2] + '-' + String(MONTHS.indexOf(lab[1]) + 1).padStart(2, '0') + '-' + lab[0].padStart(2, '0') : null;
+  check('settle: reproduces the page\'s own yearly rate of every older SIF, on the sibling\'s NAV date', !!PAGE_NAV && /^\d{4}-\d{2}-\d{2}$/.test(PAGE_NAV) && old.length > 0 && old.every(f => near(SD.settle(SB.siAbsolute(f.si, f.inception, PAGE_NAV), f.inception, PAGE_NAV).si, f.si)), PAGE_NAV);
 }
 {
   const page = [{ name: 'P One', sif_raw: 'One Fund-Reg(G)', inception: '2026-05-01', r1m: 0.01, r3m: 0.02, r6m: 0.03, si: 0.04 },
