@@ -4485,14 +4485,17 @@ window.mfBenchmarkPerfFor = function(sub) {
   }
   // Saves the full deck with the desk's slides spliced in. Without the zip engine, a Blob download or a text codec, or
   // when the splice throws, the deck is saved as pptxgenjs wrote it (the stand-ins: picture and logo), with one warning.
+  // The deck is exported once: pptxgenjs changes its tables while it writes, so a second export of the same deck adds
+  // table columns and cells. A failed splice saves the bytes already written; writeFile only when write() gave none.
   async function saveMarketDeck(pptx, name, pkg, nos) {
-    let out = null;
+    let raw = null, out = null;
     if (canPostProcess() && typeof atob === 'function') {
       try {
-        const raw = await pptx.write({ outputType: 'uint8array' });
+        raw = await pptx.write({ outputType: 'uint8array' });
         out = spliceMarket(raw, Uint8Array.from(atob(String(pkg).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0)), nos);
       } catch (e) { out = null; console.warn('PowerPoint: Market Update saved as pictures (' + (e && e.message ? e.message : e) + ')'); }
     } else console.warn('PowerPoint: Market Update saved as pictures (this browser cannot post-process the file)');
+    if (!out && raw && typeof raw !== 'string' && raw.length) out = raw;
     if (!out) return pptx.writeFile({ fileName: name });
     saveBytes(out, name, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
   }

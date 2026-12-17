@@ -9,7 +9,8 @@
 //   - the splice: the desk shapes with the stand-in's logo on top (shape ids above the desk's), layout and notes kept,
 //     the stand-in picture dropped, every part typed and every relationship resolving; it throws on a broken package,
 //     a slide without the stand-in mark, a count mismatch and a part already in the deck;
-//   - the export: with a package and write() giving nothing, one warning and the stand-in deck saved by writeFile, no
+//   - the export: with a package and write() giving nothing, one warning and the stand-in deck saved by writeFile; a
+//     broken package, one warning and the bytes write() gave saved as they are (the deck is exported once), no
 //     alert. Nothing is written to disk.
 //   node tools/test/market_deck.test.js [site folder]
 const fs = require('fs');
@@ -175,15 +176,16 @@ function desk(o = {}) {
   W.PptxGenJS = Pptx; W.H.buildOverlapPng = () => null;
   const LG = 'data:image/png;base64,TE9HTw==';
   W.__SELECTED_LOGO = LG; W.__SELECTED_LOGO_ASPECT = 4.87; W.__SELECTED_LOGO_VIEW = { src: LG, aspect: 4.87, onDark: { src: LG, plate: false }, onLight: { src: LG, plate: false } };
-  W.URL = { createObjectURL: () => 'blob:x', revokeObjectURL: noop };
+  const blobs = []; W.URL = { createObjectURL: b => { blobs.push(b); return 'blob:x'; }, revokeObjectURL: noop };
   const ES = W.EXTRA_SLIDES, fund = W.MASTER.find(f => f.product_class === 'Mutual Fund' && f.r1y != null);
-  const run = async (bytes, pkg) => { const keep = ES.marketDeck; ES.marketDeck = pkg; Pptx.saved = 0; Pptx.bytes = bytes; warned.length = 0; alerted.length = 0;
-    await EX.exportPpt([{ fund, pct: 100 }], 100, 'Cr'); ES.marketDeck = keep; return { saved: Pptx.saved, warn: warned.filter(w => /Market Update saved as pictures/.test(w)).length, alert: alerted.length }; };
+  const run = async (bytes, pkg) => { const keep = ES.marketDeck; ES.marketDeck = pkg; Pptx.saved = 0; Pptx.bytes = bytes; blobs.length = 0; warned.length = 0; alerted.length = 0;
+    await EX.exportPpt([{ fund, pct: 100 }], 100, 'Cr'); ES.marketDeck = keep; return { saved: Pptx.saved, blobs: blobs.map(x => x.size), warn: warned.filter(w => /Market Update saved as pictures/.test(w)).length, alert: alerted.length }; };
   const pkg64 = 'data:application/zip;base64,' + b.bytes.toString('base64');
   let r = await run('', pkg64);
-  check("export: write() gives nothing -> one warning, the stand-in deck saved by writeFile, no alert", r.saved === 1 && r.warn === 1 && r.alert === 0, JSON.stringify(r));
-  r = await run(new Uint8Array(host()), 'data:application/zip;base64,AAAA');
-  check('export: a broken package -> one warning, writeFile, no alert', r.saved === 1 && r.warn === 1 && r.alert === 0, JSON.stringify(r));
+  check("export: write() gives nothing -> one warning, the stand-in deck saved by writeFile, no alert", r.saved === 1 && r.blobs.length === 0 && r.warn === 1 && r.alert === 0, JSON.stringify(r));
+  const once = new Uint8Array(host());
+  r = await run(once, 'data:application/zip;base64,AAAA');
+  check('export: a broken package -> one warning, the written bytes saved, no second export (writeFile), no alert', r.saved === 0 && r.blobs.length === 1 && r.blobs[0] === once.length && r.warn === 1 && r.alert === 0, JSON.stringify(r));
   check('export: the stand-ins are marked and numbered in deck order', Pptx.last.slides.filter(s => s.items.some(i => i.altText === MARKET_MARK)).length === (ES.market || []).length);
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

@@ -94,7 +94,12 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    agent to spot-check scale (Monitor percents ÷ 100) and 5–10 sample records against the workbooks.
 5. **Slides (B5)** when a new Outlook / Market Update deck is present: empty `C:\t\`, render with
    PowerPoint COM at 2001×1125 (logos and slide numbers deleted first), re-encode into `C:\t\q82\`,
-   then `node tools/update_market_slides.js --slides "C:/t/q82"` (dry-run, then `--apply`).
+   then `node tools/update_market_slides.js --slides "C:/t/q82" --deck "<M>/<desk deck>.pptx"` (dry-run, read the
+   gates, what was removed and every printed alt text, then `--apply`; D135: the full deck carries the desk's slides as
+   editable slides). Then download a full deck from the served page and run
+   `powershell -File tools\dev\compare_market.ps1 -Deck <deck> -Pictures C:\t\q82`. Only if the tool refuses the deck
+   (exit 1) or the comparison exits 1: rerun with `--slides` alone, which REMOVES the stored native slides (`marketDeck`,
+   a loud WARN) so the month ships pictures; say so in the report (MONTHLY_UPDATE_PROCESS B5).
    Before emptying that folder, check that `git worktree list` shows no worktree under C:/t/ (CLAUDE.md
    "Never" bans deleting a worktree).
 6. **Verify (B6).** `node tools/verify_page.js site` -> `<M>/_review/99_verify_after.txt`; explain

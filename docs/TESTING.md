@@ -115,7 +115,7 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   drawing in a chart, an outside link, an e-mail address); the splice (logo on top, unique shape ids, layout and notes kept,
   stand-in picture dropped, content types, untouched parts byte-identical) and its throws (a broken package, a missing mark,
   a count mismatch, a part already in the deck, a dangling relationship); the export's fallback (write() empty, a broken
-  package: one warning, `writeFile` once, no alert).
+  package: one warning and the written bytes saved, no second export, no alert).
 - `tool_inputs.test.js` (60 checks, added 21-Oct-2026, D72; 5 on 3-Dec-2026 for the required NAV dates; 2 on 14-Dec-2026 for `combine_analytics_parts.js`; 2 on 17-Dec-2026 for `--deck`). Runs every tool at the top of `tools/`
   (dry run, no workbooks) with a source path that does not exist and with an `--html` page that does
   not exist: each must exit 2 with its usage line and no stack trace. A tool added without a case

@@ -658,6 +658,9 @@ black on a light one; only one picture is stored, and the other ink is made from
   but the deck loses its editable slides (a loud WARN).
 - The splice rewrites the whole zip with SheetJS's engine, like `centreXlsx`; it re-reads its output and throws unless
   every part is typed and every relationship resolves, so a failure costs the editable slides, never the deck.
+- **Export a pptxgenjs deck once.** pptxgenjs changes its tables while it writes: a second `write`/`writeFile` of the
+  same deck adds grid columns and merged cells (Gate B of TASK-108 found it on slides 13, 17 and 18 of the fallback). A failed
+  splice therefore saves the bytes `write()` already gave; any later post-processing must do the same.
 - Fonts a recipient lacks are substituted by PowerPoint (C157). Edit Data opens a workbook of the plotted values only.
 
 **`forEach(imgSlide)` is a trap.** `forEach` passes *(value, index, array)*, and `imgSlide`'s
@@ -736,8 +739,13 @@ $pres.Close(); $app.Quit()
 ```
 
 ```bash
-node tools/update_market_slides.js --slides "<dir of slide1..5.jpg>" --apply
+node tools/update_market_slides.js --slides "<dir of slide1..N.jpg>" --deck "<desk deck>.pptx"          # dry-run: read the gates and the alt texts
+node tools/update_market_slides.js --slides "<dir of slide1..N.jpg>" --deck "<desk deck>.pptx" --apply
+powershell -File tools\dev\compare_market.ps1 -Deck <a downloaded full deck> -Pictures "<dir of slide1..N.jpg>"
 ```
+
+`--slides` alone is the fallback only (the deck refused, or the comparison exits 1): it removes `EXTRA_SLIDES.marketDeck`
+and the deck ships pictures (D135, MONTHLY_UPDATE_PROCESS B5).
 
 - **2001 × 1125** — every image in `EXTRA_SLIDES` is this size; the tool gates on it.
 - PowerPoint's own JPEG quality is heavy (1,743 KB for 5 slides in August). Re-encoding at
