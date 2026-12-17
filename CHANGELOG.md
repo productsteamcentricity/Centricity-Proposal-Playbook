@@ -30,6 +30,7 @@ Dates are commit dates in IST.
 - SIF Direct as on 15-Dec-2026 (`DATA_DATES.sifDirect`) from the owner's 15-Dec Direct SIF file: 31 of 31 SIFs with a figure.
 - PMS and AIF as on 30-Nov-2026 (`DATA_DATES.pms`) from the owner's "PMS and AIF Performance - November 2026" workbook: 20 PMS, 10 AIF (+ Alchemy Long Term Ventures Fund), the four benchmarks, Neo Yield Enhancer and Sundaram F.I.R.S.T. labels. Three PMS marked as on 31-Oct in the workbook, four APMI PMS and Karma Capital Jasmine keep their 31-Oct figures.
 - Centricity Select 184 -> 186 (+ Alchemy Long Term Ventures Fund, December Reckoner; + UTI Multi Opportunities Fund II, the owner). Four track records as on 30-Nov-2026 (ICICI Prudential PIPE Fund, JioBlackRock Advantage World Equity, Alchemy India Long Term, Motilal Oswal Alternative Investment).
+- Fund managers: 5 changed from the 15-Dec monitor. Exit loads: 13 that the 15-Dec monitor set to "NIL" (12 DSP equity funds, Kotak CRISIL-IBX AAA Financial Services Index - Sep 2027) are kept at November's text by the owner's choice (Gate B finding 1).
 - Not changed: debt fund ranges (step 14b stops on a mid-month monitor; YTM 31-Oct stays), look-through, listed shares, risk matrix.
 
 ### Fixed
