@@ -18,6 +18,22 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-17 - Data: the December refresh, MF and SIF as on 15-Dec-2026, PMS and AIF as on 30-Nov-2026 (TASK-110; data/2026-12)
+
+### Changed
+- MF and ETF performance (Regular and Direct) and the MF benchmarks as on 15-Dec-2026 (`DATA_DATES.performance` "15th December 2026", the owner's decision of 17-Dec-2026: the first mid-month date); since inception on the real NAV date (D116). Three renames (Baroda BNP Paribas Multi Asset Allocation Fund among them). Base expense ratios of 30-Nov re-applied after the bake (D129).
+- SIF Regular as on 15-Dec-2026 (`DATA_DATES.sif`); 7 SIFs now show a yearly rate. The 10 new SIFs in the file are not added (C107).
+- SIF Direct as on 15-Dec-2026 (`DATA_DATES.sifDirect`) from the owner's 15-Dec Direct SIF file: 31 of 31 SIFs with a figure.
+- PMS and AIF as on 30-Nov-2026 (`DATA_DATES.pms`) from the owner's "PMS and AIF Performance - November 2026" workbook: 20 PMS, 10 AIF (+ Alchemy Long Term Ventures Fund), the four benchmarks, Neo Yield Enhancer and Sundaram F.I.R.S.T. labels. Three PMS marked as on 31-Oct in the workbook, four APMI PMS and Karma Capital Jasmine keep their 31-Oct figures.
+- Centricity Select 184 -> 185 (+ Alchemy Long Term Ventures Fund, December Reckoner). Four track records as on 30-Nov-2026 (ICICI Prudential PIPE Fund, JioBlackRock Advantage World Equity, Alchemy India Long Term, Motilal Oswal Alternative Investment).
+- Not changed: debt fund ranges (step 14b stops on a mid-month monitor; YTM 31-Oct stays), look-through, listed shares, risk matrix.
+
+### Fixed
+- `tools/lib/sif_direct.js` (`sameBenchmarks`): benchmark rows are compared without trailing empty cells, so a Direct SIF file with extra columns no longer fails the gate on equal values (C160); a unit test covers it.
+- `tools/test/sif_direct.test.js`: the shipped SIF figures are checked on the sibling's own `DATA_DATES.sif` date, not a fixed 30-Nov date.
+
+Record: `docs/update-log/2026-12_Dec-2026.md`.
+
 ## 2026-12-17 - Feature: the Market Update slides editable in the downloaded deck (TASK-108, D135; feat/editable-market-slides-2)
 
 ### Added
