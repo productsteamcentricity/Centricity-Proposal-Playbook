@@ -18,6 +18,24 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-18 - Data: the risk ratios as on 15-Dec-2026 from a provisional data pack (TASK-113; data/2026-12-risk)
+
+### Added
+- `tools/datapack_risk_workbook.js`: the OWNER-ONLY flag `--accept-provisional-stock-prices` (D138). A PROVISIONAL pack passes the validation
+  gate only when its sole blocking failure is the `stock_prices_month_end.json` 95% rule, in the manifest (`blocking_failures` 1), in
+  `VALIDATION_FAILED.md` and in `VALIDATION_REPORT.md`'s "## Blocking (1)" (both files checked against the manifest's SHA-256); anything
+  else fails closed. It prints an OWNER OVERRIDE line and is named in the workbook's methodology row; on a final pack it has no effect.
+  Without it the output is byte-identical (checked on the 15-Oct-2026 pack).
+
+### Changed
+- `tools/datapack_risk_workbook.js`: `definitions.json` of exporter 1.2.2 is wrapped (`records`); the tripwires read the records only when the
+  wrapper's contract and cycle equal the pack's. No tripwire loosened. `tools/test/datapack_risk.test.js` 60 -> 77 checks.
+- `site/index.html`: `RISK_MATRIX` from the 15-Dec-2026 pack (steps 10a and 10b, every gate PASS, 0 Beta lost, 15 gained) and
+  `DATA_DATES.riskMatrix` "15 Oct 2026" -> "15 Dec 2026": `H.riskRatiosShown()` is true, so the Portfolio Matrix tab, its deck slide and
+  the header's risk date return (D137). RISK_MATRIX 1,088 keys: Beta 602 -> 617, SD 645 -> 660, 3Y Rolling 460 -> 477, 0 flags.
+- `verify_page`: only `DATA_DATES.riskMatrix` changed; 0 duplicates; 0 script errors. `npm test` 24 of 24. Backup:
+  `backups/2026-12-18_task-113/` (local). Record: `docs/update-log/2026-12-18_task-113-risk-matrix-dec.md`.
+
 ## 2026-12-18 - Data: the two "Recent Market Updates" slides, native and editable (TASK-112; data/2026-12-market-recent)
 
 ### Changed
