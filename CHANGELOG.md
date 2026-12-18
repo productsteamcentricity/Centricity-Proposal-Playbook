@@ -18,6 +18,14 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-18 - Fix: the gold line of the Centricity Global Private Client logo larger (TASK-114 b, D139; fix/gpc-logo-larger)
+
+### Changed
+- `site/index.html` `LOGO_PRESETS["Centricity Global Private Client"]`: the owner asked for the gold "Global Private Client" to be
+  easier to read: it now runs from under the mark to the end of the wordmark (about 25% larger) with its hairlines thickened
+  by a 3 px gold outline (1330 x 386, was 1330 x 339). OneDigital and the code unchanged. `npm test` 24 of 24; `verify_page`
+  unchanged, 0 script errors.
+
 ## 2026-12-18 - Feature: the "Centricity Global Private Client" logo (TASK-114, D139; feat/gpc-logo)
 
 ### Added

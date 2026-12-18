@@ -2303,6 +2303,8 @@ and the entry says so. "—" means no date is recorded.
 - **Consequences:** the default Centricity logo and OneDigital (one tone) are unchanged; an uploaded white or black logo whose
   only colour is the Centricity gold now behaves like the new preset. The tagline is a raster of Edwardian Script ITC: its use
   in a brand mark is logged as C163 (licence check, as C157). `tools/test/logo_ink.test.js` 58 -> 65 checks.
+- **Update 18-Dec-2026 (owner):** "Increase the font size of the text in gold so it becomes easily readable": the line now runs
+  from under the mark to the end of the wordmark (about 25% larger) and its hairlines carry a 3 px gold outline; 1330 x 386.
 - **Source:** the owner's chat messages of 18-Dec-2026 (MOD-07); `monthly-updates/2026-12_Dec-2026/_review/TASK-114/` (previews, samples; local).
 
 ### Process
