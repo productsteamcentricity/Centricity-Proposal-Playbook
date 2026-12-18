@@ -6,7 +6,7 @@ const M = m => `{MU}/${m}`;
 const AUG = M('2026-08_Aug-2026'), SEP = M('2026-09_Sep-2026'), JUL = M('2026-07_Jul-2026'), JUN = M('2026-06_Jun-2026');
 const RK = `${JUL}/Monthly Investment Reckoner - August 2026.pptx`;
 // the desk deck the live marketDeck was built from (TASK-108): move it on with each step B5 that passes --deck
-const DESK = `${M('2026-11_Nov-2026')}/Monthly Outlook Pagers- Dec 2026.pptx`;
+const DESK = `${M('2026-11_Nov-2026')}/Monthly Outlook Pagers- Dec 2026 + Recent Market Updates.pptx`;   // TASK-112: the desk's six + the two Recent Market Updates slides
 
 module.exports = [
   {
