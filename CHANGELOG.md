@@ -18,6 +18,20 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-18 - Feature: the "Centricity Global Private Client" logo (TASK-114, D139; feat/gpc-logo)
+
+### Added
+- `site/index.html` `LOGO_PRESETS`: "Centricity Global Private Client" (1330 x 339 PNG, 43 KB): the Centricity mark and wordmark
+  of the OneDigital preset with "Global Private Client" in Edwardian Script ITC, gold #BD9568. Chosen in the header's Logo menu;
+  used by the header and every slide like the other presets.
+
+### Changed
+- `logoInk` / `trimLogo` / `pickedLogo`: a white or black mark whose only colour is the Centricity gold takes the other ink on
+  its neutral part and keeps the gold, with no plate (black + gold on the white slides, white + gold on the black band); in the
+  page header it is drawn all white. Every other logo behaves as before (D119).
+- Tests: `logo_ink.test.js` 58 -> 65 checks. `npm test` 24 of 24; `verify_page` unchanged, 0 script errors. Checked in headless
+  Edge and a PowerPoint render of a full deck with the new preset (no layout warning, bounds check clean).
+
 ## 2026-12-18 - Data: the risk ratios as on 15-Dec-2026 from a provisional data pack (TASK-113; data/2026-12-risk)
 
 ### Added

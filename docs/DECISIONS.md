@@ -172,6 +172,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D136 | 17-Dec-2026 | The Portfolio Matrix is fed from the MF Screener data pack through a bridge tool (pack -> risk-ratios workbook -> merge_risk_matrix.js), first as on 15-Oct-2026; the owner's answers A (accept the dashes: an owner-only override at the exact lost count, 364), B (the 10 spelling pins) and C (the tab hint and deck note) (TASK-022) | Risk | Active |
 | D137 | 18-Dec-2026 | The pack's risk ratios are withheld until the next MF Screener data pack: no Portfolio Matrix tab, no matrix slide, no risk date in the header while `DATA_DATES.riskMatrix` equals `window.RISK_MATRIX_WITHHELD`; the next pack goes through steps 10a and 10b, which show them again (TASK-111) | Risk & UI | Active |
 | D138 | 18-Dec-2026 | A PROVISIONAL MF Screener pack may feed the risk ratios when its only blocking failure is the stock-price 95% rule, through the owner-only `--accept-provisional-stock-prices` of step 10a; each use is recorded and makes the refresh High risk; the page shows the pack's date with no provisional mark; first used for the 15-Dec-2026 pack (TASK-113) | Risk | Active |
+| D139 | 18-Dec-2026 | The "Centricity Global Private Client" logo preset (the Centricity mark and wordmark with "Global Private Client" in a gold script); a white or black mark with a Centricity-gold accent takes the other ink on its neutral part and keeps the gold, with no plate; all white in the page header (TASK-114) | Brand | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2287,6 +2288,23 @@ and the entry says so. "—" means no date is recorded.
   First use: the 15-Dec-2026 pack, `DATA_DATES.riskMatrix` "15 Dec 2026", so `H.riskRatiosShown()` is true again.
 - **Source:** the owner's answers of 18-Dec-2026 to MOD-07; TASK-113.
 
+
+#### D139 - The Centricity Global Private Client logo, and a gold accent kept on every surface
+`Active` - 18-Dec-2026 (the owner's request and answers to the Moderator MOD-07; TASK-114) - **owner decision**
+- **Context:** the owner asked for another logo, from a picture: the Centricity mark and wordmark with "Global Private Client"
+  in a gold script, named "Centricity Global Private Client". D119 point 2 never recolours a logo with a second colour; it
+  gets a plate where most of it would be lost, so a white-and-gold logo would sit on a dark box on the white slides.
+- **Decision:** (1) a third preset, built from the OneDigital preset's top part (the desk's own mark and wordmark, D119: not
+  redrawn) with "Global Private Client" set in Edwardian Script ITC in the dashboard gold #BD9568 (the owner chose this script
+  over Monotype Corsiva). (2) The owner: "Black + Gold on a white background and White + Gold on black background. The box should
+  not be colored and only the logo should show": `logoInk` reports `accent` when every coloured pixel is the Centricity gold
+  (each channel within 40 of #BD9568) and the rest is one neutral tone; `trimLogo` then redraws only the neutral pixels in
+  the other ink, keeps the gold and sets no plate. Any other colour keeps D119 point 2. (3) In the page header, which runs
+  black to gold, such a logo is drawn all white (`onHeader`; the owner's choice), as the gold line was lost on the gold end.
+- **Consequences:** the default Centricity logo and OneDigital (one tone) are unchanged; an uploaded white or black logo whose
+  only colour is the Centricity gold now behaves like the new preset. The tagline is a raster of Edwardian Script ITC: its use
+  in a brand mark is logged as C163 (licence check, as C157). `tools/test/logo_ink.test.js` 58 -> 65 checks.
+- **Source:** the owner's chat messages of 18-Dec-2026 (MOD-07); `monthly-updates/2026-12_Dec-2026/_review/TASK-114/` (previews, samples; local).
 ### Process
 
 #### D5 · The original README is stale; do not follow it
