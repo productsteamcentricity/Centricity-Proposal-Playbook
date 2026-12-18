@@ -4,7 +4,8 @@
 // never writes the page: merge_risk_matrix.js stays the only writer of RISK_MATRIX (D43).
 //
 //   node tools/datapack_risk_workbook.js "<extracted pack folder>" --out "<...\Fund Risk Ratios ....xlsx>"
-//        [--cycle 2026-10-15] [--html site/index.html] [--pins tools/data/pins.json] [--apply]
+//        [--cycle 2026-10-15] [--html site/index.html] [--pins tools/data/pins.json]
+//        [--accept-provisional-stock-prices] [--apply]
 //
 // Dry run by default: every gate is checked and the counts are printed; --apply writes the workbook and
 // a review TSV beside it (the lost list, unmatched keys and proposals), then prints the merge command.
@@ -16,6 +17,14 @@
 // fund_name -> MASTER prev_name. Plan guard: a Regular key on a Direct pack row (or the reverse) gets
 // dashes and is listed. Unmatched keys get proposals (same inception date, shared name words), never applied.
 //
+// OWNER-ONLY override (D138): --accept-provisional-stock-prices lets the validation gate pass on a
+// PROVISIONAL pack only when blocking_failures is 1, VALIDATION_FAILED.md lists exactly one blocking item
+// and it is the stock_prices_month_end.json 95% rule, and VALIDATION_REPORT.md's "## Blocking (1)" lists
+// the same item (both files checked against the manifest's SHA-256). Any other or additional blocking
+// failure still fails the gate. On a final pack the flag has no effect; without it nothing changes. Its
+// use prints an OWNER OVERRIDE line, is named in the workbook's methodology row, and makes the refresh
+// High risk (docs/MONTHLY_UPDATE_PROCESS.md step 10a).
+//
 // Requires: npm ci (xlsx 0.18.5)
 const fs = require('fs');
 const path = require('path');
@@ -24,7 +33,7 @@ const cp = require('child_process');
 const XLSX = require('xlsx');
 const blocklib = require('./lib/blocklib.js');
 
-const USAGE = 'Usage: node tools/datapack_risk_workbook.js "<extracted pack folder>" --out "<Fund Risk Ratios ....xlsx>" [--cycle YYYY-MM-DD] [--html site/index.html] [--pins tools/data/pins.json] [--apply]';
+const USAGE = 'Usage: node tools/datapack_risk_workbook.js "<extracted pack folder>" --out "<Fund Risk Ratios ....xlsx>" [--cycle YYYY-MM-DD] [--html site/index.html] [--pins tools/data/pins.json] [--accept-provisional-stock-prices] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 const stop = msg => { console.error('*** ' + msg); process.exit(1); };
 
@@ -47,9 +56,11 @@ const DEF_CHECKS = [
   ['Sortino = mean daily excess / SD of negative daily excess (D92)', d => /Sortino = \(mean daily excess \u00f7 SD of negative daily excess\) \u00d7 \u221a252/.test(JSON.stringify(d))],
   ['down capture on benchmark down days, x100', d => /Up\/down capture = mean fund daily return \/ mean benchmark daily return/.test(d.capture_and_tracking)],
 ];
+// The one blocking failure the owner override accepts (D138): the stock-price coverage rule.
+const STOCK_RULE = /^stock_prices_month_end\.json: [\d.]+% of domestic held ISINs have >= 36 monthly points .* - the 95% rule fails$/;
 
 // ---------- CLI (strict) ----------
-const VALUE_FLAGS = ['--out', '--cycle', '--html', '--pins'], BOOL_FLAGS = ['--apply'];
+const VALUE_FLAGS = ['--out', '--cycle', '--html', '--pins'], BOOL_FLAGS = ['--apply', '--accept-provisional-stock-prices'];
 const opts = {}, positional = [];
 {
   const argv = process.argv.slice(2);
@@ -102,7 +113,8 @@ const gate = (label, ok, detail) => gates.push([label, !!ok, detail || '']);
 gate('contract ' + CONTRACT, MAN.contract_version === CONTRACT, 'pack says ' + MAN.contract_version);
 gate('exporter major ' + EXPORTER_MAJOR, String(MAN.exporter_version || '').split('.')[0] === String(EXPORTER_MAJOR), 'pack says ' + MAN.exporter_version);
 const V = MAN.validation || {};
-gate('validation final (not provisional), 0 blocking', V.provisional === false && V.blocking_failures === 0, `provisional=${V.provisional} blocking=${V.blocking_failures}`);
+const OVERRIDE = !!opts['--accept-provisional-stock-prices'] && V.provisional === true;   // on a final pack the flag has no effect
+if (!OVERRIDE) gate('validation final (not provisional), 0 blocking', V.provisional === false && V.blocking_failures === 0, `provisional=${V.provisional} blocking=${V.blocking_failures}`);
 
 const backfill = Array.isArray(MAN.cycles) && MAN.cycles.length > 0;
 let CYCLE = opts['--cycle'] || null, sub = '';
@@ -114,7 +126,8 @@ if (backfill) {
   CYCLE = CYCLE || MAN.cycle_date;
   if (CYCLE !== MAN.cycle_date) usage('--cycle ' + CYCLE + ' differs from the pack cycle ' + MAN.cycle_date);
 }
-const READ = ['definitions.json', sub + 'funds.json'];
+const VF = 'VALIDATION_FAILED.md', VR = 'VALIDATION_REPORT.md';
+const READ = ['definitions.json', sub + 'funds.json', ...(OVERRIDE ? [VF, VR] : [])];
 const files = Array.isArray(MAN.files) ? MAN.files : [];
 const hashes = {};
 for (const rel of READ) {
@@ -126,10 +139,26 @@ for (const rel of READ) {
   hashes[rel] = h;
   gate('SHA-256 and bytes = manifest: ' + rel, e && e.sha256 === h && e.bytes === buf.length, e ? 'mismatch' : 'not in the manifest');
 }
+if (OVERRIDE) {   // D138: exactly one blocking item, the stock-price 95% rule, in both validation files
+  const md = f => (fs.existsSync(path.join(PACK, f)) ? fs.readFileSync(path.join(PACK, f), 'utf8').replace(/\r\n/g, '\n') : '');
+  const bullets = s => s.split('\n').filter(l => /^\s*[-*] /.test(l)).map(l => l.replace(/^\s*[-*] /, '').trim());
+  const failed = bullets(md(VF));
+  const sec = /^## Blocking \((\d+)\)\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(md(VR));
+  const reported = sec ? bullets(sec[2]) : [];
+  gate('validation provisional, the only blocking failure is the stock-price 95% rule (OWNER OVERRIDE --accept-provisional-stock-prices)',
+    V.blocking_failures === 1 && failed.length === 1 && STOCK_RULE.test(failed[0]) && sec && sec[1] === '1' && reported.length === 1 && reported[0] === failed[0],
+    `blocking=${V.blocking_failures}  ${VF} items=${failed.length}  ${VR} Blocking (${sec ? sec[1] : 'none'}) items=${reported.length}` +
+    (failed.length === 1 && !STOCK_RULE.test(failed[0]) ? '  not the stock-price rule: ' + failed[0].slice(0, 120) : ''));
+}
 const failedEarly = gates.filter(g => !g[1]);
 if (failedEarly.length) { failedEarly.forEach(([l, , d]) => console.error(`GATE ${l}: *** FAIL  ${d}`)); stop('pack gates failed - nothing read further'); }
 
-const DEFS = readJson(path.join(PACK, 'definitions.json'), 'definitions');
+// Exporter 1.2.2 wraps the definitions: {as_on, contract_version, cycle_date, records, source_files}. The
+// records are read only from a wrapper of this contract and cycle; anything else is the old top-level shape.
+const DEFS_RAW = readJson(path.join(PACK, 'definitions.json'), 'definitions');
+const DEFS_WRAPPED = !!(DEFS_RAW && DEFS_RAW.contract_version === CONTRACT && DEFS_RAW.cycle_date === CYCLE &&
+  DEFS_RAW.records && typeof DEFS_RAW.records === 'object' && !Array.isArray(DEFS_RAW.records));
+const DEFS = DEFS_WRAPPED ? DEFS_RAW.records : DEFS_RAW;
 for (const [label, test] of DEF_CHECKS) { let ok = false; try { ok = test(DEFS); } catch (_) { ok = false; } gate('definition: ' + label, ok, 'definitions.json wording changed: ask the owner'); }
 const FUNDS = readJson(path.join(PACK, sub + 'funds.json'), 'funds');
 const RECS = Array.isArray(FUNDS.records) ? FUNDS.records : [];
@@ -243,6 +272,9 @@ const AS_ON = (() => { const [y, mo, d] = CYCLE.split('-').map(Number); return d
 const cnt = (obj, c) => KEYS.filter(k => obj[k] && obj[k][c] != null).length;
 console.log(`pack      : ${path.basename(PACK)}  kind=${MAN.kind}  exporter ${MAN.exporter_version}  generated ${MAN.generated_at}`);
 console.log(`cycle     : ${CYCLE}  (label "${AS_ON}")  funds.json sha256 ${hashes[sub + 'funds.json'].slice(0, 16)}  records ${RECS.length}`);
+if (DEFS_WRAPPED) console.log(`defs      : definitions.json wrapped (${CONTRACT}, cycle ${CYCLE}): tripwires read its records`);
+if (OVERRIDE) console.log(`*** OWNER OVERRIDE (D138) --accept-provisional-stock-prices: PROVISIONAL pack accepted; its only blocking failure is the stock-price 95% rule. This refresh is High risk; record it.`);
+else if (opts['--accept-provisional-stock-prices']) console.log('note      : --accept-provisional-stock-prices has no effect: the pack is not provisional');
 console.log(`keys      : ${KEYS.length} RISK_MATRIX keys of ${path.basename(HTML)}`);
 console.log(`identity  : pin=${tiers.pin}  exact=${tiers.exact}  prev_name=${tiers.prev}  plan mismatch=${planMismatch.length}  unmatched=${unmatched.length}  pins in file=${Object.keys(PINS).length}`);
 planMismatch.forEach(([k, r]) => console.log(`   plan    ${k}  -> pack row is ${r.extras.plan}: ${r.fund_name}`));
@@ -284,7 +316,8 @@ if (!APPLY) { console.log(`\n[dry run] would write ${path.basename(OUT)} and its
 const dash = v => (v == null ? '-' : v);
 const methodology = `Source: MF Screener data pack ${CONTRACT}, exporter ${MAN.exporter_version}, cycle ${CYCLE}; trailing 3 years to the cycle date; risk-free ${RF}% p.a.; ` +
   `each fund against its own benchmark; Alpha = Jensen derived from 3Y fund and benchmark returns and Beta (TRI benchmarks only); Correlation = sign(Beta) x sqrt(R-squared); ` +
-  `Sortino as the pack defines it; 3Y Rolling = 3-year windows over 5 years; "-" = not available.`;
+  `Sortino as the pack defines it; 3Y Rolling = 3-year windows over 5 years; "-" = not available.` +
+  (OVERRIDE ? ' PROVISIONAL pack accepted by owner override (--accept-provisional-stock-prices, D138): its only blocking failure is the stock-price 95% rule.' : '');
 const sheet1 = [[`RISK RATIOS & 3Y ROLLING RETURN - ALL FUNDS (as on ${AS_ON})`], [methodology], [], HEADER,
   ...KEYS.map(k => [k, null, null, ...COLS.map(c => dash(ROW[k][c])), null])];
 const sheet2 = [[`DATA FLAGS (as on ${AS_ON})`], ['Benchmark Used = the pack\'s benchmark name; Data Flag only for |beta| < 0.30.'], [],

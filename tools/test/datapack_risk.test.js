@@ -72,8 +72,8 @@ function makePack(opt) {
   const funds = { contract_version: 'pr-datapack-v1', cycle_date: '2026-10-15', as_on: { returns: '2026-10-15' }, records: recs };
   const defs = opt.defs || DEFS();
   const files = [];
-  for (const [name, obj] of [['funds.json', funds], ['definitions.json', defs]]) {
-    const buf = Buffer.from(JSON.stringify(obj));
+  for (const [name, obj] of [['funds.json', funds], ['definitions.json', defs], ...Object.entries(opt.md || {})]) {
+    const buf = Buffer.from(typeof obj === 'string' ? obj : JSON.stringify(obj));
     fs.writeFileSync(path.join(dir, name), buf);
     files.push({ name, bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') });
   }
@@ -163,6 +163,14 @@ expectExit('exporter 2.x', 1, makePack({ manifest: { exporter_version: '2.0.0' }
 { const d = DEFS(); d.risk_windows.risk_3y = d.risk_windows.risk_3y.replace('4.5%', '5%'); expectExit('Rf 5%', 1, makePack({ defs: d }), [], /risk-free/); }
 { const d = DEFS(); d.glossary.sortino = 'Sortino = (mean daily excess ' + DIV + ' downside deviation over all days) ' + TIMES + ' ' + ROOT252; expectExit('Sortino wording changed', 1, makePack({ defs: d }), [], /Sortino/); }
 { const d = DEFS(); d.alpha = 'Jensen alpha'; expectExit('alpha no longer excess return', 1, makePack({ defs: d }), [], /EXCESS/); }
+// Exporter 1.2.2 wraps definitions.json; the records count only from a wrapper of this contract and cycle.
+const wrap = (o, d) => Object.assign({ as_on: { cycle: '2026-10-15' }, contract_version: 'pr-datapack-v1', cycle_date: '2026-10-15', records: d || DEFS(), source_files: [] }, o || {});
+{ const r = adapter(makePack({ defs: wrap() }), []);
+  check('wrapped definitions.json (this contract and cycle) -> exit 0, said once', r.status === 0 && /definitions\.json wrapped/.test(r.stdout), r.stdout.slice(-300) + r.stderr);
+  check('unwrapped definitions.json: no wrapper line', !/definitions\.json wrapped/.test(adapter(makePack(), []).stdout)); }
+expectExit('wrapped definitions.json of another cycle', 1, makePack({ defs: wrap({ cycle_date: '2026-09-15' }) }), [], /risk-free/);
+expectExit('wrapped definitions.json of another contract', 1, makePack({ defs: wrap({ contract_version: 'pr-datapack-v2' }) }), [], /risk-free/);
+{ const d = DEFS(); d.risk_windows.risk_3y = d.risk_windows.risk_3y.replace('4.5%', '5%'); expectExit('wrapped: Rf 5% still stops', 1, makePack({ defs: wrap({}, d) }), [], /risk-free/); }
 { const r = baseRecs(); r[0].benchmark.name = 'Bad<script>'; expectExit('benchmark label with "<"', 1, makePack({ recs: r }), [], /whitelist/); }
 { const r = baseRecs(); r[0].benchmark.name = 'X'.repeat(61); expectExit('benchmark label over 60 characters', 1, makePack({ recs: r }), [], /whitelist/); }
 { const r = baseRecs(); r.forEach(x => { if (x.risk_3y && x.risk_3y.std_dev_pct) x.risk_3y.std_dev_pct /= 100; }); expectExit('scale slip (SD as a decimal)', 1, makePack({ recs: r }), [], /scale tripwire/); }
@@ -179,6 +187,34 @@ writePins({ [KEYS.G]: '300' });
   const f = XLSX.utils.sheet_to_json(XLSX.readFile(OUT).Sheets['Data Flags'], { header: 1, defval: null });
   const flag = (f.slice(4).find(y => y[0] === KEYS.A) || [])[4] || '';
   check('|beta| < 0.30 gets a flag the merge reads as lowcorr', x.status === 0 && /\blow\s*correlation\b/i.test(flag), flag); }
+
+// ---------- D138: the owner-only --accept-provisional-stock-prices ----------
+{
+  const STOCK = '- stock_prices_month_end.json: 75.84% of domestic held ISINs have >= 36 monthly points (1011 of 1333; 51.01% of all 1982 held ISINs) - the 95% rule fails';
+  const OTHER = '- nav_month_end.json: 80.00% of funds have >= 36 monthly points - the 95% rule fails';
+  const prov = (items, n, reportItems) => makePack({ manifest: { validation: { provisional: true, blocking_failures: n == null ? items.length : n } }, md: {
+    'VALIDATION_FAILED.md': '# VALIDATION_FAILED\r\n\r\nThis pack is PROVISIONAL.\r\n\r\n' + items.join('\r\n') + '\r\n\r\nThe data files are complete.\r\n',
+    'VALIDATION_REPORT.md': '# Validation report\n\n## Blocking (' + (reportItems || items).length + ')\n\n' + (reportItems || items).join('\n') + '\n\n## Warnings (1)\n\n- something\n' } });
+  const FLAG = '--accept-provisional-stock-prices';
+  const ok = prov([STOCK]);
+  const r = adapter(ok, [FLAG, '--apply']);
+  check('D138: flag + only the stock rule -> exit 0 with an OWNER OVERRIDE line', r.status === 0 && /\*\*\* OWNER OVERRIDE \(D138\)/.test(r.stdout), r.stdout.slice(-400) + r.stderr);
+  check('D138: the override gate is printed PASS', /GATE validation provisional, the only blocking failure is the stock-price 95% rule .*: PASS/.test(r.stdout));
+  const a2 = XLSX.utils.sheet_to_json(XLSX.readFile(OUT).Sheets['Risk Ratios & 3Y Rolling'], { header: 1, defval: null });
+  check('D138: the workbook methodology row names the override', /PROVISIONAL pack accepted by owner override/.test(a2[1][0]), a2[1][0]);
+  expectExit('D138: the same pack without the flag', 1, ok, [], /validation final/);
+  expectExit('D138: flag + a different single blocking rule', 1, prov([OTHER]), [FLAG], /stock-price 95% rule.*not the stock-price rule/);
+  expectExit('D138: flag + two blocking (stock rule and another)', 1, prov([STOCK, OTHER]), [FLAG], /stock-price 95% rule/);
+  expectExit('D138: flag + blocking_failures 2 but one item listed', 1, prov([STOCK], 2), [FLAG], /blocking=2/);
+  expectExit('D138: flag + the report disagrees with VALIDATION_FAILED.md', 1, prov([STOCK], 1, [OTHER]), [FLAG], /stock-price 95% rule/);
+  { const p = prov([STOCK]); fs.appendFileSync(path.join(p, 'VALIDATION_FAILED.md'), ' '); expectExit('D138: flag + VALIDATION_FAILED.md not the manifest SHA', 1, p, [FLAG], /SHA-256.*VALIDATION_FAILED/); }
+  // A final pack: the flag has no effect (a note), and the workbook equals the one written without it.
+  const fin = makePack(), sheets = () => { const wb = XLSX.readFile(OUT); return JSON.stringify(wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null }))); };
+  const f0 = adapter(fin, ['--apply']), s0 = sheets(), f1 = adapter(fin, [FLAG, '--apply']), s1 = sheets();
+  check('D138: final pack + flag -> exit 0, a no-effect note, no override line', f1.status === 0 && /has no effect: the pack is not provisional/.test(f1.stdout) && !/OWNER OVERRIDE/.test(f1.stdout + f0.stdout), f1.stdout.slice(0, 300));
+  check('D138: final pack: the workbook is the same with and without the flag', f0.status === 0 && s0 === s1);
+  check('D138: final pack: stdout without the flag carries no note', !/accept-provisional/.test(f0.stdout));
+}
 
 // ---------- usage errors (exit 2) ----------
 const usage2 = (label, args, says) => { const r = run('datapack_risk_workbook', args); check(label + ' -> exit 2', r.status === 2 && /Usage: node tools\//.test(r.stderr) && (!says || says.test(r.stderr)), 'exit ' + r.status + ' ' + r.stderr.split('\n')[0]); };
