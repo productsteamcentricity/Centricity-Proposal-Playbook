@@ -171,6 +171,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D135 | 17-Dec-2026 | The full deck carries the desk's Market Update slides as native, editable slides (EXTRA_SLIDES.marketDeck, spliced after pptxgenjs writes); the logo stamped on those slides (an exception to D131's master logo); chart data = the plotted values only; pictures kept as the fallback; desk fonts kept (TASK-108) | Analytics & exports | Active |
 | D136 | 17-Dec-2026 | The Portfolio Matrix is fed from the MF Screener data pack through a bridge tool (pack -> risk-ratios workbook -> merge_risk_matrix.js), first as on 15-Oct-2026; the owner's answers A (accept the dashes: an owner-only override at the exact lost count, 364), B (the 10 spelling pins) and C (the tab hint and deck note) (TASK-022) | Risk | Active |
 | D137 | 18-Dec-2026 | The pack's risk ratios are withheld until the next MF Screener data pack: no Portfolio Matrix tab, no matrix slide, no risk date in the header while `DATA_DATES.riskMatrix` equals `window.RISK_MATRIX_WITHHELD`; the next pack goes through steps 10a and 10b, which show them again (TASK-111) | Risk & UI | Active |
+| D138 | 18-Dec-2026 | A PROVISIONAL MF Screener pack may feed the risk ratios when its only blocking failure is the stock-price 95% rule, through the owner-only `--accept-provisional-stock-prices` of step 10a; each use is recorded and makes the refresh High risk; the page shows the pack's date with no provisional mark; first used for the 15-Dec-2026 pack (TASK-113) | Risk | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2260,6 +2261,31 @@ and the entry says so. "—" means no date is recorded.
   for the matrix is unreachable while the tab is gone; tests cover both states (`pptx_layout`, `labels_notes`,
   `status_notes`).
 - **Source:** the owner's chat answers of 18-Dec-2026 to MOD-07; TASK-111.
+
+#### D138 - A provisional data pack may feed the risk ratios when only the stock-price rule fails
+`Active` - 18-Dec-2026 (the owner's answers to the Moderator MOD-07) - **owner decision**
+- **Context:** the 15-Dec-2026 MF Screener pack (exporter 1.2.2) is PROVISIONAL with one blocking failure: in
+  `stock_prices_month_end.json` 75.84% of the domestic held ISINs have 36 monthly points, short of the 95% rule.
+  Step 10a refused every provisional pack (D136). Steps 10a and 10b read only `definitions.json` and `funds.json`:
+  the risk ratios come from fund NAVs and benchmark series, not from stock prices.
+- **Decision:** the owner accepts a provisional pack for the risk ratios when the stock-price rule is its only blocking
+  failure, and asked to publish when every check passes. `tools/datapack_risk_workbook.js` has the OWNER-ONLY flag
+  `--accept-provisional-stock-prices`: with it, the validation gate passes only when the manifest says provisional
+  and `blocking_failures` 1, `VALIDATION_FAILED.md` lists exactly one item, `VALIDATION_REPORT.md` has
+  "## Blocking (1)" with the same single item, both files match the manifest's SHA-256, and the item is the
+  `stock_prices_month_end.json` 95% rule (an anchored pattern). Anything else fails closed. On a final pack the flag
+  has no effect; without it the tool behaves and prints exactly as before. Its use prints an OWNER OVERRIDE line and
+  is named in the workbook's methodology row. The page shows the pack's as-on date (15 Dec 2026) with no
+  provisional mark: the provisional state is about stock prices, which steps 10a and 10b do not read.
+- **Rationale:** the failing rule concerns data the risk ratios do not use; a tight, named condition keeps every
+  other validation failure blocking.
+- **Alternatives / supersedes:** waiting for a final pack (the ratios stay withheld under D137); a general "accept
+  provisional" switch (too broad). Not chosen. Amends D136's "a provisional pack is refused" for this one case.
+- **Consequences:** a refresh that uses the flag is High risk (not routine, `docs/MONTHLY_UPDATE_PROCESS.md` step
+  10a) and its update log names the use. With the same change the tool reads `definitions.json` from the 1.2.2
+  wrapper (`records`) only when the wrapper's contract and cycle equal the pack's; the tripwires are unchanged.
+  First use: the 15-Dec-2026 pack, `DATA_DATES.riskMatrix` "15 Dec 2026", so `H.riskRatiosShown()` is true again.
+- **Source:** the owner's answers of 18-Dec-2026 to MOD-07; TASK-113.
 
 ### Process
 
