@@ -37,7 +37,12 @@ const W = sandbox, H = W.H, EX = W.EXPORTS, ES = W.EXTRA_SLIDES || {};
 // ---- 1. presets ----
 const presets = W.LOGO_PRESETS || {};
 check('the Invictus preset is gone', !('Invictus' in presets));
-check('OneDigital is the only preset', Object.keys(presets).join() === 'OneDigital', Object.keys(presets).join());
+check('the presets: OneDigital and Centricity Global Private Client (TASK-114)', Object.keys(presets).join() === 'OneDigital,Centricity Global Private Client', Object.keys(presets).join());
+{
+  const png = Buffer.from(String(presets['Centricity Global Private Client'] || '').replace(/^data:image\/png;base64,/, ''), 'base64');
+  const w = png.length > 24 ? png.readUInt32BE(16) : 0, h = png.length > 24 ? png.readUInt32BE(20) : 0;
+  check('Centricity Global Private Client: a PNG of the same width as OneDigital, wider than tall', w === 1330 && h > 200 && h < 400, w + 'x' + h);
+}
 {
   const png = Buffer.from(String(presets.OneDigital || '').replace(/^data:image\/png;base64,/, ''), 'base64');
   const w = png.length > 24 ? png.readUInt32BE(16) : 0, h = png.length > 24 ? png.readUInt32BE(20) : 0;
@@ -65,6 +70,7 @@ class Canvas {
         }
       },
       getImageData: (x, y, w, h) => ({ data: c.px.slice() }),
+      putImageData: (d) => { for (let i = 0; i < c.px.length; i++) c.px[i] = d.data[i]; },
       fillRect() {
         if (this.globalCompositeOperation !== 'source-in') throw new Error('unexpected composite');
         const v = [1, 3, 5].map(i => parseInt(this.fillStyle.slice(i, i + 2), 16));
@@ -90,6 +96,7 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
     let v = await view(bars([255, 255, 255]));
     check('white mark: as it is on black, black ink on white', tones(v.onDark.src) === '255,255,255' && tones(v.onLight.src) === '0,0,0', tones(v.onLight.src));
     check('white mark: the shape is unchanged, no plate', alphaOf(v.onLight.src) === alphaOf(v.src) && !v.onLight.plate && !v.onDark.plate);
+    check('white mark: no header variant, the header shows it as on black', !v.onHeader && (typeof W.pickedLogo !== 'function' || W.pickedLogo(v.for, v).header === v.onDark));
     check('white mark: still trimmed (TASK-089)', v.src === v.onDark.src && Math.abs(v.aspect - 118 / 24) < 0.1, String(v.aspect));
     v = await view(bars([8, 8, 10]));
     check('black mark: white ink on black, as it is on white', tones(v.onDark.src) === '255,255,255' && v.onLight.src === v.src);
@@ -97,6 +104,16 @@ const alphaOf = src => { const p = PIC.get(src); return p ? p.px.filter((v, i) =
     check('a one-colour gold mark is never recoloured', v.onDark.src === v.src && v.onLight.src === v.src && !v.onDark.plate && !v.onLight.plate);
     v = await view(bars([255, 255, 255], [200, 30, 40]));
     check('white and red: not recoloured, a plate on white only', v.onLight.src === v.src && v.onLight.plate === true && v.onDark.src === v.src && v.onDark.plate === false);
+    // a white mark with a Centricity-gold accent (TASK-114): the white part takes black ink on white, the gold stays, no plate
+    v = await view(bars([255, 255, 255], [189, 149, 104]));
+    check('white and gold: black and gold on white, as it is on black, no plate', tones(v.onLight.src) === '0,0,0 189,149,104' && v.onDark.src === v.src && !v.onLight.plate && !v.onDark.plate, tones(v.onLight.src));
+    check('white and gold: the shape is unchanged', alphaOf(v.onLight.src) === alphaOf(v.src));
+    check('white and gold: all white in the page header (it runs black to gold)', v.onHeader && tones(v.onHeader.src) === '255,255,255' && !v.onHeader.plate &&
+      typeof W.pickedLogo === 'function' && W.pickedLogo(v.for, v).header === v.onHeader);
+    v = await view(bars([8, 8, 10], [200, 160, 110]));
+    check('black and gold: white and gold on black, as it is on white', tones(v.onDark.src) === '200,160,110 255,255,255' && v.onLight.src === v.src && !v.onDark.plate);
+    v = await view((x, y) => (x === 23 && y === 12 ? [200, 30, 40, 255] : bars([255, 255, 255], [189, 149, 104])(x, y)));
+    check('white and gold with one red pixel: not recoloured (any other colour keeps D119)', v.onLight.src === v.src && v.onLight.plate === true);
     v = await view(bars([16, 24, 60]));
     check('navy: not recoloured, a plate on black only', v.onDark.src === v.src && v.onDark.plate === true && v.onLight.plate === false);
     v = await view(bars([255, 255, 255], [0, 0, 0]));
