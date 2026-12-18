@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 18-Dec-2026 (TASK-114 released) - PR #138, merge `6275756`, live 7 of 7, site content S44: the "Centricity Global Private Client" logo is in the header's Logo menu (D139). No open PR, no claim, no running worker. Open with the owner: C163 (the script font's licence). Next free: TASK-115, D140, C164, EX-04, OPS-17, MOD-08._
+_Last updated: 18-Dec-2026 (TASK-114 b built) - branch `fix/gpc-logo-larger` from `origin/main` `d00e8e1`: the gold line of the Centricity Global Private Client logo larger and firmer (the owner: "easily readable"; publish approved). Next free unchanged: TASK-115, D140, C164._
+
+_Previous update: 18-Dec-2026 (TASK-114 released) - PR #138, merge `6275756`, live 7 of 7, site content S44: the "Centricity Global Private Client" logo is in the header's Logo menu (D139). No open PR, no claim, no running worker. Open with the owner: C163 (the script font's licence). Next free: TASK-115, D140, C164, EX-04, OPS-17, MOD-08._
 
 _Previous update: 18-Dec-2026 (TASK-114 built) - MOD-07, branch `feat/gpc-logo` from `origin/main` `4d379c6`: the "Centricity Global Private Client" logo preset and the gold-accent ink rule (D139, the owner's choices: Edwardian Script, black + gold on white and white + gold on black with no box, all white in the page header, publish when checked). Next free: TASK-115, D140, C164, EX-04, OPS-17, MOD-08._
 
