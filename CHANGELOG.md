@@ -18,6 +18,26 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-18 - Change: the risk ratios withheld until the next MF Screener data pack (TASK-111, D137; feat/risk-ratios-withheld)
+
+Branch `feat/risk-ratios-withheld` from `origin/main` `5622630`; site content S41 at its merge. No data changed: `RISK_MATRIX`
+(1,088 keys, 602 with Beta) and `DATA_DATES.riskMatrix` "15 Oct 2026" stay as they are.
+
+### Changed
+- `site/index.html`: one predicate, `H.riskRatiosShown()`, false while `DATA_DATES.riskMatrix` equals the new
+  `window.RISK_MATRIX_WITHHELD` ("15 Oct 2026", set in the risk-matrix block). While it is false the Live Output has no
+  Portfolio Matrix tab, the full deck has no Portfolio Matrix slide, the header's data-dates line leaves out "risk
+  ratios" and a fund card shows no reliability dagger. The Reckoner ratio tiles on the fund cards and the PMS ratios
+  are not affected (the owner's choice, D137).
+- The next pack needs no new step: monthly step 10b (`merge_risk_matrix.js`, unchanged) writes a newer as-on date and
+  the tab, the slide and the date come back by themselves. Rehearsed on temporary copies: the 15-Oct workbook merged
+  as "15 Dec 2026" passed every gate and showed the tab again.
+
+### Tests
+- `pptx_layout.test.js` lays out the matrix slide with nothing withheld and checks the withheld deck has no matrix
+  slide; `labels_notes.test.js` checks the dates line and the predicate; `status_notes.test.js` renders the app and
+  checks the tab list both ways.
+
 ## 2026-12-17 - Feature + data: the Portfolio Matrix from the MF Screener data pack, risk ratios as on 15-Oct-2026 (TASK-022, D136; feat/risk-matrix-datapack)
 
 PR #129, merge `7b019b3`, live 17-Dec-2026 (site content S40); records PR `docs/task-022-records`.

@@ -206,6 +206,17 @@ added.forEach(r => M.push(r));
     check('a date in another form is kept as written', at({ performance: 'Nov-2026', riskMatrix: '30.09.2026' }) === 'Performance as on Nov-2026' + DOT + 'risk ratios as on 30.09.2026', line());
     check('first group without "Performance" starts with a capital', at({ analytics: '30th November 2026', stocks: '' }) === 'Analytics as on 30th November 2026', line());
     check('no dates at all: an empty line', at({}) === '' && at({ sif: DASH }) === '');
+    // withheld risk ratios (TASK-111, D137): shown again as soon as the risk date differs from the withheld one
+    const keepW = sandbox.window.RISK_MATRIX_WITHHELD;
+    sandbox.window.RISK_MATRIX_WITHHELD = '30 Sep 2026';
+    check('withheld: "risk ratios" left out of the dates line', at(base) === 'Performance, analytics, shares and SIF as on 30th November 2026' + DOT +
+      'PMS/AIF as on 31st October 2026', line());
+    check('withheld: H.riskRatiosShown false at the withheld date', H.riskRatiosShown() === false);
+    check('withheld: a newer risk date shows them again', at(Object.assign({}, base, { riskMatrix: '15 Dec 2026' })).endsWith('risk ratios as on 15th December 2026') &&
+      H.riskRatiosShown() === true, line());
+    sandbox.window.RISK_MATRIX_WITHHELD = null;
+    check('nothing withheld: shown', at(base).endsWith('risk ratios as on 30th September 2026') && H.riskRatiosShown() === true, line());
+    sandbox.window.RISK_MATRIX_WITHHELD = keepW;
     sandbox.window.DATA_DATES = D;
   }
   sandbox.window.DATA_DATES = keep; check('the page has a date for the shares', /^\d+(st|nd|rd|th) \w+ 20\d\d$/.test(keep.stocks || ''), keep.stocks);

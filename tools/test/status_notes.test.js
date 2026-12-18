@@ -189,6 +189,18 @@ const words = s => s.items.filter(i => i.t).map(i => Array.isArray(i.t) ? i.t.ma
     const buf = XLSX.write(up, { type: 'buffer', bookType: 'xlsx' }); await W.REFRESH.parseSif({ name: 's.xlsx', arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }, { asOn: '30th November 2026' });
     const u = W.MASTER.find(f => /^ZZ Test New Long-Short/.test(f.name)); check('an uploaded SIF reads Open Ended, with the minimum', !!u && H.classifyLiquidity(u).join('|') === "Open Ended|Redemption as per the scheme's terms" && H.minInvestment(u) === 0.1, u && H.classifyLiquidity(u).join('|'));
   } catch (e) { check('exports and upload run', false, e.stack); }
+  // ---- withheld risk ratios (TASK-111, D137): the Live Output tabs and the header's dates line ----
+  try {
+    const app = () => text(W.App()), keepW = W.RISK_MATRIX_WITHHELD;
+    W.RISK_MATRIX_WITHHELD = W.DATA_DATES.riskMatrix;
+    const off = app();
+    check('withheld: no Portfolio Matrix tab, no risk date in the header, the other tabs stay',
+      !off.includes('Portfolio Matrix') && !off.includes('risk ratios as on') && off.includes('Category Rationale') && off.includes('Net Asset Allocation'));
+    W.RISK_MATRIX_WITHHELD = null;
+    const on = app();
+    check('shown: the Portfolio Matrix tab and the risk date are back', on.includes('Portfolio Matrix') && on.includes('risk ratios as on'));
+    W.RISK_MATRIX_WITHHELD = keepW;
+  } catch (e) { check('the app renders', false, e.stack); }
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();

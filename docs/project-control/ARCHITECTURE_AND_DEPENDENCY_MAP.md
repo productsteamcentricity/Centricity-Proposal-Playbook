@@ -82,7 +82,7 @@ VERIFIED). This table adds the grep anchor and the dependants.
 | `window.REFRESH` parsers; closure-private `SHEET_MAP` (43), `DEBT_STYLE_SHEETS`, `REFRESH_ONLY_SHEETS` (4) | L3177-3944 | `<script>// ===== In-browser xlsx parsers`, `window\.REFRESH = REFRESH` | Section 7 uploads **and**, offline, `bake_month`, `merge_analytics`, `fill_variant_analytics` |
 | `window.EXPORTS`: Excel, master export, PowerPoint with the measured design system (D82) | L3945-5521 | `const DS = \{`, `function buildDeck`, `window\.EXPORTS = \{` | App buttons; `pptx_layout.test.js` |
 | `#root`, siblings 3-5 | L5524-5527 | `<script src="Centricity_` | - |
-| `RISK_MATRIX` (1,088), `DATA_DATES.riskMatrix`, `RISK_MATRIX_BENCH_SD` (no reader, C10) | L5528-5537 | `^window\.RISK_MATRIX = ` | Portfolio Matrix tab, deck matrix slide, Select popover risk flag |
+| `RISK_MATRIX` (1,088), `DATA_DATES.riskMatrix`, `RISK_MATRIX_BENCH_SD` (no reader, C10), `RISK_MATRIX_WITHHELD` (hand-set, D137: read by `H.riskRatiosShown`; the date line it is compared with now also decides whether the tab and slide show) | L5528-5537 | `^window\.RISK_MATRIX = ` | Portfolio Matrix tab, deck matrix slide, Select popover risk flag |
 | UI block 1: shared primitives, Sections 1-3, Section 7 rail (`DataRefreshPanel`) | L5538-7370 | `function DataRefreshPanel` | - |
 | UI block 2: Section 4 tabs, Master Editor | L7371-8885 | `function PortfolioMatrixTab` | - |
 | UI block 3: `loadFromHash` (share link), `App`, `ReactDOM.createRoot` | L8886-9573 | `function App`, `ReactDOM\.createRoot` | - |
