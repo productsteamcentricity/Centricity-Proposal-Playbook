@@ -2288,7 +2288,6 @@ and the entry says so. "—" means no date is recorded.
   First use: the 15-Dec-2026 pack, `DATA_DATES.riskMatrix` "15 Dec 2026", so `H.riskRatiosShown()` is true again.
 - **Source:** the owner's answers of 18-Dec-2026 to MOD-07; TASK-113.
 
-
 #### D139 - The Centricity Global Private Client logo, and a gold accent kept on every surface
 `Active` - 18-Dec-2026 (the owner's request and answers to the Moderator MOD-07; TASK-114) - **owner decision**
 - **Context:** the owner asked for another logo, from a picture: the Centricity mark and wordmark with "Global Private Client"
@@ -2305,6 +2304,7 @@ and the entry says so. "—" means no date is recorded.
   only colour is the Centricity gold now behaves like the new preset. The tagline is a raster of Edwardian Script ITC: its use
   in a brand mark is logged as C163 (licence check, as C157). `tools/test/logo_ink.test.js` 58 -> 65 checks.
 - **Source:** the owner's chat messages of 18-Dec-2026 (MOD-07); `monthly-updates/2026-12_Dec-2026/_review/TASK-114/` (previews, samples; local).
+
 ### Process
 
 #### D5 · The original README is stale; do not follow it
