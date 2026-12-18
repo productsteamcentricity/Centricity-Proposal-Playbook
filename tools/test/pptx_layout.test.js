@@ -166,6 +166,10 @@ const titleOf = s => { const t = s.items.find(i => i.type === 'text' && i.o && i
 const tableTexts = s => s.items.filter(i => i.type === 'table').flatMap(i => i.rows.flatMap(r => r.map(c => String(c.text))));
 const noDagger = x => x.endsWith(DAGGER) ? x.slice(0, -DAGGER.length) : x;
 
+// TASK-111 (D137): the page may withhold the risk ratios (H.riskRatiosShown). The checks below lay out the matrix
+// slide as it will be when a newer pack is merged; the withheld deck is checked at the end.
+W.RISK_MATRIX_WITHHELD = null;
+
 (async () => {
   for (const c of cases) {
     if (c.sel.length < 3) { check(`${c.name}: enough funds in MASTER`, false, c.sel.length + ' found'); continue; }
@@ -237,6 +241,20 @@ const noDagger = x => x.endsWith(DAGGER) ? x.slice(0, -DAGGER.length) : x;
       check(`${c.name}: AMC bars sum to 100%`, Math.abs(tot - 100) < 0.2, tot.toFixed(2));
       check(`${c.name}: at most 12 AMC bars`, v.length <= 12, String(v.length));
     }
+  }
+  // withheld risk ratios (TASK-111): the full deck has no matrix slide, everything else as before. Withheld at the
+  // page's own risk date, so the check holds whatever date a later pack brings.
+  {
+    W.RISK_MATRIX_WITHHELD = W.DATA_DATES.riskMatrix;
+    const c = cases.find(x => /risk data/.test(x.name)) || cases[0];
+    Pptx.writes = 0; alerts.length = 0;
+    await EX.exportPpt(c.sel, 25, c.unit || 'Cr');
+    const deck = Pptx.last, L = W.__PPTX_LAYOUT;
+    const titles = deck.slides.map(titleOf).filter(Boolean);
+    check(`withheld: ${c.name} deck written once, no alert, no layout warning`, Pptx.writes === 1 && !alerts.length && L.warnings.length === 0, alerts.concat(L.warnings).slice(0, 2).join(' | '));
+    check('withheld: no Portfolio Matrix slide in the deck', !titles.some(t => /^PORTFOLIO MATRIX/.test(t)), titles.filter(t => /MATRIX/.test(t)).join(' | '));
+    check('withheld: the other sections still there', titles.some(t => /^FUND PERFORMANCE/.test(t)) && titles.some(t => /^PORTFOLIO ANALYTICS/.test(t)), titles.slice(0, 6).join(' | '));
+    W.RISK_MATRIX_WITHHELD = null;
   }
   // single-tab exports (the per-tab "Download slide" buttons) go through the same builder
   for (const c of [cases[0], cases[2]]) {

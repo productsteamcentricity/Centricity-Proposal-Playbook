@@ -1340,7 +1340,7 @@ if the two differ, the scale or the merge is wrong. Only returns, TER and AUM sh
 | Fund managers | `Fund Manager Data_<date>.xlsx` -> `merge_fund_managers.js` | monthly | 31 Aug 2026 |
 | Expense / exit load | `Expense Ratio_<Month>.xlsx` + `Exit Load_<Month>.xlsx` | monthly | Sep 2026 |
 | Expected IRR | Exit Load & Expected IRR file (**format changed** — verify columns each run) | monthly | — |
-| Portfolio Matrix | MF Screener data pack -> `datapack_risk_workbook.js` -> `Fund Risk Ratios & 3Y Rolling ....xlsx` -> `merge_risk_matrix.js` | monthly (the pack's mid-month cycle) | 15 Oct 2026 (1,088 funds; 602 with Beta, 645 with SD; 460 with 3Y rolling; 0 flags; D136) |
+| Portfolio Matrix | MF Screener data pack -> `datapack_risk_workbook.js` -> `Fund Risk Ratios & 3Y Rolling ....xlsx` -> `merge_risk_matrix.js` | monthly (the pack's mid-month cycle) | 15 Oct 2026 (1,088 funds; 602 with Beta, 645 with SD; 460 with 3Y rolling; 0 flags; D136); withheld from the page until a newer pack is merged (D137: no tab, no slide, no header date; the figures stay in the page source) |
 | Market Update slides | `Monthly Outlook Pagers_<Month Year>.pptx` | monthly | October 2026 deck = Sep-2026 data (6 slides) |
 | Centricity Select | `Monthly Investment Reckoner - <Month Year>.pptx` *(Desktop root; updated 16-Oct-2026: the month folder)* | monthly | Sep-2026 deck = as on 31 Aug 2026 |
 
