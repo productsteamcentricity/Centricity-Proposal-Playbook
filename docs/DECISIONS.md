@@ -170,6 +170,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D134 | 16-Dec-2026 | Hybrid mutual funds carry YTM / Avg M / Mod D in their performance tables (page, deck, Excel), and the debt analytics show a portfolio YTM, Avg Maturity and Mod Duration weighted by debt exposure (TASK-107) | Analytics & exports | Active |
 | D135 | 17-Dec-2026 | The full deck carries the desk's Market Update slides as native, editable slides (EXTRA_SLIDES.marketDeck, spliced after pptxgenjs writes); the logo stamped on those slides (an exception to D131's master logo); chart data = the plotted values only; pictures kept as the fallback; desk fonts kept (TASK-108) | Analytics & exports | Active |
 | D136 | 17-Dec-2026 | The Portfolio Matrix is fed from the MF Screener data pack through a bridge tool (pack -> risk-ratios workbook -> merge_risk_matrix.js), first as on 15-Oct-2026; the owner's answers A (accept the dashes: an owner-only override at the exact lost count, 364), B (the 10 spelling pins) and C (the tab hint and deck note) (TASK-022) | Risk | Active |
+| D137 | 18-Dec-2026 | The pack's risk ratios are withheld until the next MF Screener data pack: no Portfolio Matrix tab, no matrix slide, no risk date in the header while `DATA_DATES.riskMatrix` equals `window.RISK_MATRIX_WITHHELD`; the next pack goes through steps 10a and 10b, which show them again (TASK-111) | Risk & UI | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2236,6 +2237,29 @@ and the entry says so. "—" means no date is recorded.
   show dashes (the pack has only their Direct plan); asks to the Screener team (TASK-078): the stale BSE TRI series and
   the missing UTI Nifty 50 Index Fund. Detail: `docs/update-log/2026-12-17_task-022-risk-matrix-datapack.md`.
 - **Source:** the Moderator's relay of the owner's answers (17-Dec-2026); TASK-022.
+
+#### D137 - The risk ratios are withheld until the next MF Screener data pack
+`Active` - 18-Dec-2026 (the owner's request and answers to the Moderator MOD-07) - **owner decision**
+- **Context:** the Portfolio Matrix shows the pack's risk ratios as on 15-Oct-2026 (D136), with seven open follow-ups
+  (`monthly-updates/2026-12_Dec-2026/_review/TASK-022/OWNER_FOLLOWUPS.md`, local). On 18-Dec-2026 the owner asked not to
+  show the ratios until the latest pack arrives, and to have the route ready so that the new pack shows them at once.
+- **Decision:** the owner's three answers: "Pack ratios only" (the Portfolio Matrix tab and its deck slide; the
+  Reckoner ratio tiles on the fund cards and the PMS ratios stay); "Remove the tab" (no tab while withheld, not a
+  notice); "Hand it to Claude" (the pack goes to `monthly-updates/00_INBOX` and through steps 10a and 10b; no upload
+  button). The switch is a date comparison: `H.riskRatiosShown()` is false while `DATA_DATES.riskMatrix` equals
+  `window.RISK_MATRIX_WITHHELD` (now "15 Oct 2026"), and then the tab, the full deck's matrix slide, the "risk ratios"
+  date in the header and the fund-card dagger are left out. Step 10b writes a newer date, so they come back with no
+  further edit. To withhold again: set `RISK_MATRIX_WITHHELD` to the current `DATA_DATES.riskMatrix`. To show the
+  current figures early: set it to `null`. Both are page edits that go through a branch and a PR.
+- **Rationale:** the smallest route: no tool change (`merge_risk_matrix.js` matches only the `DATA_DATES.riskMatrix`
+  line), no data removed, and nobody has to remember to switch it back on.
+- **Alternatives / supersedes:** an upload button on the portal (it would change one browser only and publish
+  nothing); removing the `RISK_MATRIX` data (it would break the merge gates); a notice in place of the tab. Not
+  chosen. Extends D136.
+- **Consequences:** a pack with the same as-on date as the withheld one stays hidden; the per-tab "Download slide"
+  for the matrix is unreachable while the tab is gone; tests cover both states (`pptx_layout`, `labels_notes`,
+  `status_notes`).
+- **Source:** the owner's chat answers of 18-Dec-2026 to MOD-07; TASK-111.
 
 ### Process
 
