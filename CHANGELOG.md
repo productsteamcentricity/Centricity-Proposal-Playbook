@@ -18,6 +18,17 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-18 - Data: the two "Recent Market Updates" slides, native and editable (TASK-112; data/2026-12-market-recent)
+
+### Changed
+- `site/Centricity_ExtraSlides.js`: the Market Update section has 8 slides (was 6): the desk's six, then the owner's two "Recent Market
+  Updates" slides (data as on 11-Dec-2026), rebuilt in PowerPoint as native shapes on a copy of the desk deck (a 9 x 6 table with coloured
+  arrows and text boxes; a bulleted text box) and stored by `tools/update_market_slides.js --deck` (D135): every market slide is editable in
+  the downloaded deck; the pictures stay as the fallback. 3,068,692 -> 4,128,756 bytes. The owner's choices of 18-Dec-2026: after the six;
+  "6.09% in October 2026" where the picture said November. Other wording as supplied.
+- `tools/dev/rehearsal_cases.js`: the desk deck of the live `marketDeck` is the 8-slide deck.
+- `verify_page`: every count unchanged (EXTRA_SLIDES 7 keys); 0 script errors. `npm test` 24 of 24. Backup: `backups/2026-12-18_task-112/` (local).
+
 ## 2026-12-17 - Feature + data: the Portfolio Matrix from the MF Screener data pack, risk ratios as on 15-Oct-2026 (TASK-022, D136; feat/risk-matrix-datapack)
 
 PR #129, merge `7b019b3`, live 17-Dec-2026 (site content S40); records PR `docs/task-022-records`.
