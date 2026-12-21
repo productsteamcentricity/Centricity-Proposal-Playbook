@@ -2328,12 +2328,12 @@ and the entry says so. "—" means no date is recorded.
 - **Decision:** the owner: "Create an option for Regular and Direct plans for SIF Monitor like it has been created for MF Monitor".
   `REFRESH.parseSif(file, { asOn, plan })`: `plan: 'Direct'` writes `window.DIRECT_PERF` entries and `DATA_DATES.sifDirect` for the
   session; without it the parser works as before (the monthly tool runs it so).
-- **Rules (D130 kept):** returns only, percent / 100; a blank or missing period is a dash, never the Regular figure; the Regular AUM and
+- **Rules (D130 kept):** returns only, percent / 100; a period blank or missing in the uploaded Direct file is a dash, never the Regular figure (for the baked entries see C166); the Regular AUM and
   launch date stay; since inception by D123; names match exactly; no SIF is added. A SIF that the file does not name shows a dash when
   the date changes. Refused, with nothing changed: a file of the other plan, no date, no return figure, a SIF named twice. A SIF
   added by a Regular upload shows a dash in Direct mode.
 - **Consequences:** the header's data-dates line names "SIF Direct plans" when their date differs from the Regular SIF date. The pair test
-  of D130 is not run on an upload; the monthly bake (step 8b) stays the checked route. C128 and C153 updated; C164, C165 logged.
+  of D130 is not run on an upload; the monthly bake (step 8b) stays the checked route. C128, C142 and C153 updated; C164 to C166 logged.
 - **Source:** the owner's chat message of 21-Dec-2026 (MOD-07).
 
 ### Process
