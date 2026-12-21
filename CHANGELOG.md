@@ -18,6 +18,19 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-21 - Feature: Regular and Direct plans on the SIF Monitor card (TASK-116, D141; feat/sif-upload-plan)
+
+### Added
+- Data Refresh, SIF Monitor card: Regular/Direct buttons like the MF Monitor card. Direct fills the Direct SIF returns used by the
+  Regular/Direct switch (`REFRESH.parseSif`, `plan: 'Direct'`), for the session.
+- The header's data-dates line names "SIF Direct plans" when their date differs from the Regular SIF date.
+
+### Changed
+- A SIF added by a Regular upload shows a dash in Direct mode (before: its Regular figures). The message for a file of the other plan
+  says which button to choose.
+- Tests: `sif_direct.test.js` 50 checks, `labels_notes.test.js` +1; `npm test` 24 of 24; `verify_page` unchanged. The real 15-Dec Direct file
+  uploaded = the baked figures (155 of 155); both monthly SIF tools give the same output and data on the old and the new sibling.
+
 ## 2026-12-21 - Fix: the three logos at one size (TASK-115, D140; fix/logo-same-size)
 
 ### Changed

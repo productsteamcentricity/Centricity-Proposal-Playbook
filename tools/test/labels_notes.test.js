@@ -208,6 +208,8 @@ added.forEach(r => M.push(r));
       ['Performance as on 1st January 2027', 'analytics as on 2nd February 2027', 'shares as on 3rd March 2027', 'SIF as on 11th April 2027', 'PMS/AIF as on 22nd September 2027'].join(DOT), line());
     check('a date in another form is kept as written', at({ performance: 'Nov-2026', riskMatrix: '30.09.2026' }) === 'Performance as on Nov-2026' + DOT + 'risk ratios as on 30.09.2026', line());
     check('first group without "Performance" starts with a capital', at({ analytics: '30th November 2026', stocks: '' }) === 'Analytics as on 30th November 2026', line());
+    check('Direct SIF plans of the same date are not named (the page as shipped), of another date they are (D141)', at(Object.assign({}, base, { sifDirect: '30 Nov 2026' })) === at(base) &&
+      at(Object.assign({}, base, { sifDirect: '15th December 2026' })).includes('SIF as on 30th November 2026' + DOT + 'SIF Direct plans as on 15th December 2026'), line());
     check('no dates at all: an empty line', at({}) === '' && at({ sif: DASH }) === '');
     // withheld risk ratios (TASK-111, D137): shown again as soon as the risk date differs from the withheld one
     const keepW = sandbox.window.RISK_MATRIX_WITHHELD;

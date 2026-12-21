@@ -173,11 +173,39 @@ function book(rows, bench, file) {
   r = tool(good, '--regular', reg, '--as-on', '31st October 2026', '--nav-date', '2026-10-31');
   check('tool: an as-on other than DATA_DATES.sif stops the run', r.status === 1 && /as-on equals DATA_DATES\.sif.*FAIL/.test(r.stdout));
   check('tool: strict CLI (unknown flag, --clear with a workbook, bad --k)', tool(...args(good), '--html', 'x').status === 2 && tool('--clear', good).status === 2 && tool(...args(good), '--k', 'x').status === 2);
-  // the page upload keeps refusing a Direct SIF file (C128)
+  // the page upload (D141): Regular refuses a Direct file (C128), Direct loads it into DIRECT_PERF
   const w = runSib(sib, {}).W, buf = fs.readFileSync(good);
-  w.REFRESH.parseSif({ name: 'd.xlsx', arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }, { asOn: '30th November 2026' }).then(res => {
-    check('page upload: a Direct SIF file is still refused (C128)', res && res.ok === false && /Direct plans/.test(res.error || ''), JSON.stringify(res));
+  const up = (b, name) => ({ name, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }), load = (b, o, name) => w.REFRESH.parseSif(up(b, name || 'd.xlsx'), o);
+  const snap = () => JSON.stringify([w.MASTER, w.DIRECT_PERF, w.DATA_DATES]), A = 'ZZ Alpha Long-Short Fund', BB = 'ZZ Beta Long-Short Fund';
+  const refused = async (label, b, o, why) => { const was = snap(), res = await load(b, o); check('page upload refused, nothing changed: ' + label, !res.ok && why.test(res.error || '') && snap() === was, JSON.stringify(res)); };
+  (async () => {
+    await refused('a Direct file with Regular chosen (C128)', buf, { asOn: '30th November 2026' }, /holds Direct plans .*Choose Direct/);
+    await refused('a Regular file with Direct chosen', fs.readFileSync(reg), { asOn: '30th November 2026', plan: 'Direct' }, /holds Regular plans .*Choose Regular/);
+    await refused('a Direct file without any date', buf, { plan: 'Direct' }, /No date in the file/);
+    const stranger = fs.readFileSync(book([['ZZ Alpha Fund(G)-Direct Plan', '2026-05-01', 1, 2, 3, 4]], bench, path.join(TMP, 'stranger.xlsx')));
+    await refused('only a part of a page name (never matched)', stranger, { asOn: '2026-11-30', plan: 'Direct' }, /No Direct SIF plan matched/);
+    const bare = (rows, head) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['As on 30-Nov-2026'], head, ...rows]), 'S'); return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }); };
+    await refused('a Direct file without return figures', bare([[A + '(G)-Direct Plan', 500]], ['Scheme Name', 'AUM (Cr.)']), { plan: 'Direct' }, /No return figure found/);
+    w.DATA_DATES.sifDirect = '31st October 2026'; w.DATA_DATES.performance = '15th December 2026'; w.DIRECT_PERF['An MF'] = { r1y: 0.1 };
+    const rows = JSON.stringify(w.MASTER), sif = w.DATA_DATES.sif;
+    let res = await load(buf, { asOn: '2026-11-30', plan: 'Direct' }), dp = w.DIRECT_PERF;
+    check('page upload, Direct: percent to decimals, a blank is null (a dash), returns only', res.ok && near(dp[A].r1m, 0.0101) && near(dp[A].r6m, 0.0308) && near(dp[A].si, 0.041) && dp[A].si_abs === true && dp[BB].r3m === null && dp[BB].r6m === null
+      && dp[A].r1y === null && dp[BB].r10y === null && !('aum' in dp[A]) && !('inception' in dp[A]), JSON.stringify([res, dp[A], dp[BB]]));
+    check('page upload, Direct: the Regular rows and date and the mutual funds stay, only sifDirect moves', JSON.stringify(w.MASTER) === rows && w.DATA_DATES.sif === sif && w.DATA_DATES.sifDirect === '30th November 2026' && dp['An MF'].r1y === 0.1);
+    const one = fs.readFileSync(book([[A + '(G)-Direct Plan', '2026-05-01', 1.5, 2.5, 3.5, 4.5]], bench, path.join(TMP, 'one.xlsx')));
+    res = await load(one, { asOn: '2026-11-30', plan: 'Direct' });
+    check('page upload, Direct: same date, a SIF not in the file keeps its figures', res.ok && near(dp[A].r1m, 0.015) && near(dp[BB].r1m, 0.0102) && /figures kept: 1/.test(res.message), res.message);
+    check('page upload, Direct: a date other than the mutual fund date is pointed out', /print the mutual fund date, 15th December 2026/.test(res.message), res.message);
+    const G = 'ZZ Gamma Long-Short Fund', extra = bare([[G + '-Reg(G)', 100, 1.5, 9, 'Hybrid']], ['Scheme Name', 'AUM (Cr.)', '1 Month', '1 Year', 'Asset Type']);
+    res = await load(extra, { asOn: '2026-11-30' });
+    check('page upload, Regular: a new SIF gets a dash in Direct mode, never its Regular figure', res.ok && w.MASTER.some(f => f.name === G && near(f.r1y, 0.09)) && dp[G].r1m === null && dp[G].r1y === null, JSON.stringify([res, dp[G]]));
+    delete dp[G]; res = await load(one, { asOn: '2026-11-30', plan: 'Direct' });
+    check('page upload, Direct: a SIF without a Direct entry gets a dash, same date too', res.ok && dp[G].r1m === null && near(dp[BB].r1m, 0.0102), res.message);
+    res = await load(one, { asOn: '2026-12-15', plan: 'Direct' });
+    check('page upload, Direct: another date, a SIF not in the file shows a dash', res.ok && dp[BB].r1m === null && dp[BB].si === null && /now a dash: 2/.test(res.message), res.message);
+    res = await load(one, { asOn: '2027-06-01', plan: 'Direct' });
+    check('page upload, Direct: since inception a yearly rate from one year on (D123)', res.ok && dp[A].si_abs === false && dp[A].si < 0.045 && dp[A].si > 0.04, JSON.stringify(dp[A]));
     console.log(`${passed} passed, ${failed} failed`);
     process.exit(failed ? 1 : 0);
-  });
+  })();
 }

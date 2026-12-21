@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 21-Dec-2026 (TASK-115 released) - PR #141, merge `3869674`, live 7 of 7, S46; C163 closed (the owner confirmed the script font's licence). No open claim. Next free: TASK-116, D141, C164, EX-04, OPS-17, MOD-08._
+_Last updated: 21-Dec-2026 (TASK-116) - MOD-07, branch `feat/sif-upload-plan` from `origin/main` `e132257`: Regular/Direct buttons on the SIF Monitor upload card (D141; S47 when merged). Next free: TASK-117, D142, C166, EX-04, OPS-17, MOD-08._
+
+_Previous update: 21-Dec-2026 (TASK-115 released) - PR #141, merge `3869674`, live 7 of 7, S46; C163 closed (the owner confirmed the script font's licence). No open claim. Next free: TASK-116, D141, C164, EX-04, OPS-17, MOD-08._
 
 _Previous update: 21-Dec-2026 (TASK-115) - MOD-07: TASK-114 b released (PR #140, merge `cb8389a`, live 7 of 7, S45); the three logos at one size (TASK-115, D140, branch `fix/logo-same-size`, S46 when merged). Next free: TASK-116, D141, C164, EX-04, OPS-17, MOD-08._
 
