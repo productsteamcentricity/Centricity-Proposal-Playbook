@@ -155,7 +155,7 @@ async function upload() {
   const own = M.filter(f => H.isSIF(f) && f.sif_raw).slice(0, 2), line = (n, aum) => [n, aum, D('2031-06-02'), 1.25, 2.5, 3.75, 4.5, 'Hybrid'];
   const regular = aum => own.map(f => line(f.sif_raw, aum)), snap = () => JSON.stringify([W.MASTER.length, W.MASTER.filter(f => H.isSIF(f)), W.DATA_DATES]), NAME = 'SIF Monitor_31st December 2031.xlsx', ON = d => 'SIF Monitor_' + d + 'th December 2031.xlsx';
   const refused = async (name, file, why) => { const was = snap(), r = await W.REFRESH.parseSif(file, {}); check('SIF upload refused, nothing changed: ' + name, !r.ok && why.test(r.error) && snap() === was, (r.error || r.message) + (snap() === was ? '' : ' [the page changed]')); };
-  const DIRECT = /^This file holds Direct plans \(".+"\)\. The page needs the SIF Monitor of the Regular plans; nothing was changed\.$/;
+  const DIRECT = /^This file holds Direct plans \(".+"\)\. Choose Direct on the SIF Monitor card to load it; nothing was changed\.$/;
   await refused('Direct plans, written "(G)-Direct Plan"', fileOf(ON(11), sheet(own.map(f => line(f.sif_raw.replace(/-Reg\(G\)$/, '(G)-Direct Plan'), 1001)))), DIRECT);
   await refused('Direct plans, written "-Dir(G)"', fileOf(ON(12), sheet(own.map(f => line(f.sif_raw.replace(/-Reg\(G\)$/, '-Dir(G)'), 1002)))), DIRECT);
   await refused('one Direct plan on the second sheet', fileOf(ON(13), sheet(regular(1003)), sheet([line('ZZ New Long-Short Fund(G)-Direct Plan', 1003)])), DIRECT);

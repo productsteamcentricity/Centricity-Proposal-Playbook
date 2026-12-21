@@ -103,6 +103,7 @@
     //      Nothing is guessed: no AMC prefix and no IRR band is invented, so a
     //      new scheme reads under its workbook name until the desk pins one.
     //    - non-null merge: a blank cell never overwrites a stored value (for `si`: nor its si_abs flag).
+    //  opts.plan = 'Direct' (the card's Regular/Direct buttons, D141): the figures go to window.DIRECT_PERF, see writeDirect.
     //  opts.asOn = the "as on" date typed in the upload card (string or Date).
     //  opts.navDate = the file's NAV date, YYYY-MM-DD (merge_sif_monitor.js): the date of the yearly since-inception
     //  rates. An upload takes the as-on date it stamps. Without any date every since-inception figure stays absolute.
@@ -210,6 +211,70 @@
           return null;
         }
 
+        function resolveAsOn() {
+          // As-on precedence, same as the MF Monitor: the picker (explicit intent) beats the file
+          // name, which beats whatever the workbook says about itself.
+          var d = parseDateLite(opts.asOn);
+          var asOnStr = d ? fmtAsOnLite(d) : (typeof opts.asOn === 'string' && opts.asOn.trim() ? opts.asOn.trim() : null);
+          if (!asOnStr) {
+            // The whole file name is never a parseable date, so pull the date out of it first:
+            // "SIF Monitor_31st August 2026.xlsx" or "...2026-08-31.xlsx".
+            var stem = String((file && file.name) || '').replace(/\.[a-z]+$/i, '');
+            var dm = stem.match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/)
+                  || stem.match(/(\d{4})-(\d{2})-(\d{2})/);
+            var fd = dm ? parseDateLite(dm[0]) : null;
+            d = fd || fileDate;
+            if (d) asOnStr = fmtAsOnLite(d);
+          }
+          return { asOnStr: asOnStr, navIso: opts.navDate || (d ? isoDayLite(d) : null) };
+        }
+
+        // Direct plans (D141): one fresh window.DIRECT_PERF entry per SIF of the page that the file names, for the Regular/Direct
+        // switch (H.toDirect), as merge_sif_direct.js bakes them (D130): returns only, a blank is null (a dash), the Regular AUM
+        // and launch date stay, no new SIF is added. Names match exactly, never by a part of the name. A SIF the file does not
+        // name shows a dash when the file has another date than the Direct figures on the page, else it keeps its figures.
+        // noDirect: every return null, so that no Regular figure of any period shows as a Direct one.
+        function noDirect() { return { mtd: null, r1m: null, r3m: null, r6m: null, r1y: null, r2y: null, r3y: null, r5y: null, r10y: null, si: null }; }
+        function writeDirect(plans) {
+          var on = resolveAsOn(), entries = {}, off = [], yearly = 0, figures = 0, dates = window.DATA_DATES || {};
+          if (!on.navIso) throw new Error('No date in the file or its name. Choose the "As on" date and load the file again; nothing was changed.');
+          plans.forEach(function (p) {
+            for (var r = p.HR + 1; r <= p.range.e.r; r++) {
+              var nm = String(cv(p.sheet, r, p.nameCol) == null ? '' : cv(p.sheet, r, p.nameCol)).trim();
+              if (nm.length > 120 || !DIRECT_NAME.test(nm)) continue;
+              var rec = index[norm(nm.replace(/\bdir(ect)?\b/gi, ' '))];
+              if (!rec) { off.push(nm); continue; }
+              if (entries[rec.name]) throw new Error('This file names "' + rec.name + '" twice; nothing was changed.');
+              var e = entries[rec.name] = noDirect();
+              Object.keys(p.colMap).forEach(function (ci) {
+                var field = p.colMap[ci]; if (field === 'aum') return;
+                var v = pctToDec(cv(p.sheet, r, parseInt(ci, 10)));
+                if (v == null) return;
+                figures++;
+                if (field !== 'si') { e[field] = v; return; }
+                var t = { inception: rec.inception };
+                if (settleSi(t, v, on.navIso)) yearly++;
+                e.si = t.si; e.si_abs = t.si_abs !== false;
+              });
+            }
+          });
+          var names = Object.keys(entries);
+          if (!names.length) return { ok: false, error: 'No Direct SIF plan matched the SIFs on the page. Is this the SIF Monitor of the Direct plans?' + (off.length ? ' Unmatched sample: ' + off.slice(0, 4).join(' | ') : '') };
+          if (!figures) throw new Error('No return figure found for the SIFs in this file; nothing was changed.');
+          var dp = window.DIRECT_PERF = window.DIRECT_PERF || {}, otherDate = on.asOnStr !== dates.sifDirect;
+          var rest = sifRecs.filter(function (f) { return !entries[f.name]; });
+          rest.forEach(function (f) { if (otherDate || !dp[f.name]) dp[f.name] = noDirect(); });
+          names.forEach(function (k) { dp[k] = entries[k]; });
+          dates.sifDirect = on.asOnStr;
+          return { ok: true, message: 'Direct SIF plans loaded \u2014 ' + names.length + ' of ' + sifRecs.length + ' SIFs'
+            + ' \u00b7 as on ' + on.asOnStr + (dates.sif && dates.sif !== on.asOnStr ? ' (the Regular figures: ' + dates.sif + ')' : '')
+            + (yearly ? ' \u00b7 since inception as a yearly rate for ' + yearly + ' scheme(s) one year old or more' : '')
+            + (rest.length ? ' \u00b7 not in the file, ' + (otherDate ? 'now a dash' : 'figures kept') + ': ' + rest.length + ' (' + rest.slice(0, 3).map(function (f) { return f.name; }).join(', ') + ')' : '')
+            + (off.length ? ' \u00b7 not on the page: ' + off.length + ' (' + off.slice(0, 3).join(', ') + ')' : '')
+            + (dates.performance && dates.performance !== on.asOnStr ? ' \u00b7 note: the tables, deck and Excel print the mutual fund date, ' + dates.performance + ', for SIFs too' : '') };
+        }
+
+        var direct = opts.plan === 'Direct', DIRECT_NAME = /\bdir(ect)?\b/i;
         var matched = 0, updatedFields = 0, missed = [], added = [];
         var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
         var fileDate = null;   // an as-on date found inside the workbook
@@ -247,13 +312,14 @@
               return;
             }
           });
-          // The page holds the Regular plans. "(G)-Direct Plan" or "-Dir(G)" in a scheme name means the wrong file (C128).
+          // "(G)-Direct Plan" or "-Dir(G)" in a scheme name is a Direct plan, "-Reg(G)" a Regular one: a file of the other plan is refused (C128, D141).
           for (var dr = HR + 1; dr <= range.e.r; dr++) {
             var dn = String(cv(sheet, dr, nameCol) == null ? '' : cv(sheet, dr, nameCol)).trim();
-            if (dn.length <= 120 && /\bdir(ect)?\b/i.test(dn)) throw new Error('This file holds Direct plans ("' + dn + '"). The page needs the SIF Monitor of the Regular plans; nothing was changed.');
+            if (dn.length <= 120 && (direct ? /\breg(ular)?\b/i : DIRECT_NAME).test(dn)) throw new Error('This file holds ' + (direct ? 'Regular' : 'Direct') + ' plans ("' + dn + '"). Choose ' + (direct ? 'Regular' : 'Direct') + ' on the SIF Monitor card to load it; nothing was changed.');
           }
           plans.push({ sheet: sheet, range: range, HR: HR, nameCol: nameCol, colMap: colMap, metaMap: metaMap });
         });
+        if (direct) return writeDirect(plans);
         plans.forEach(function (p) {
           var sheet = p.sheet, range = p.range, HR = p.HR, nameCol = p.nameCol, colMap = p.colMap, metaMap = p.metaMap;
           for (var r = HR + 1; r <= range.e.r; r++) {
@@ -282,6 +348,7 @@
                 irr_low: null, irr_high: null, sif_amc: null, sif_raw: String(nm).trim()
               };
               window.MASTER.push(rec);
+              if (window.DIRECT_PERF && !window.DIRECT_PERF[rec.name]) window.DIRECT_PERF[rec.name] = noDirect();   // a dash in Direct mode, not its Regular figures
               sifRecs.push(rec);
               [rec.sif_raw, rec.name].forEach(function (k) { var nk = norm(k); if (nk && !index[nk]) index[nk] = rec; });
               added.push(rec.name);
@@ -309,21 +376,7 @@
 
         if (matched === 0) return { ok: false, error: 'No SIF schemes matched the file. Ensure it has a "Scheme Name" column and return columns (1M/3M/6M/SI). Unmatched sample: ' + missed.slice(0, 4).join(' | ') };
 
-        // As-on precedence, same as the MF Monitor: the picker (explicit intent) beats the file
-        // name, which beats whatever the workbook says about itself.
-        var d = parseDateLite(opts.asOn);
-        var asOnStr = d ? fmtAsOnLite(d) : (typeof opts.asOn === 'string' && opts.asOn.trim() ? opts.asOn.trim() : null);
-        if (!asOnStr) {
-          // The whole file name is never a parseable date, so pull the date out of it first:
-          // "SIF Monitor_31st August 2026.xlsx" or "...2026-08-31.xlsx".
-          var stem = String((file && file.name) || '').replace(/\.[a-z]+$/i, '');
-          var dm = stem.match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/)
-                || stem.match(/(\d{4})-(\d{2})-(\d{2})/);
-          var fd = dm ? parseDateLite(dm[0]) : null;
-          d = fd || fileDate;
-          if (d) asOnStr = fmtAsOnLite(d);
-        }
-        var navIso = opts.navDate || (d ? isoDayLite(d) : null);
+        var on = resolveAsOn(), asOnStr = on.asOnStr, navIso = on.navIso;
         var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
         if (asOnStr && window.DATA_DATES) window.DATA_DATES.sif = asOnStr;
 

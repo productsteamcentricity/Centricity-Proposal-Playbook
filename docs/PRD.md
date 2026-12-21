@@ -666,7 +666,7 @@ Three cards. The changes they make are **session-only**.
 |---|---|---|
 | MF Monitor (Performance), every 15 days | Regular/Direct segment, "As on date" picker, xlsx drop zone | `REFRESH.parseMfMonitor(file,{asOn})` / `parseMfMonitorDirect` |
 | Add PMS / AIF Holdings, as needed | PMS/AIF segment, SOA xlsx drop zone, "↓ Download blank template" (`PMS_AIF_Holdings_Template.xlsx`) | `REFRESH.parsePMSHoldings(file,{productClass})` |
-| SIF Monitor (Performance), monthly | "As on date" picker, xlsx drop zone | `REFRESH.parseSif` (from the SIF sibling) |
+| SIF Monitor (Performance), monthly | Regular/Direct segment (D141), "As on date" picker, xlsx drop zone | `REFRESH.parseSif(file,{asOn,plan})` (from the SIF sibling) |
 
 - `parseAnalytics` and `parseBonds` exist but have no card.
 - **As-on precedence:** picker → file name → in-file date.

@@ -174,6 +174,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D138 | 18-Dec-2026 | A PROVISIONAL MF Screener pack may feed the risk ratios when its only blocking failure is the stock-price 95% rule, through the owner-only `--accept-provisional-stock-prices` of step 10a; each use is recorded and makes the refresh High risk; the page shows the pack's date with no provisional mark; first used for the 15-Dec-2026 pack (TASK-113) | Risk | Active |
 | D139 | 18-Dec-2026 | The "Centricity Global Private Client" logo preset (the Centricity mark and wordmark with "Global Private Client" in a gold script); a white or black mark with a Centricity-gold accent takes the other ink on its neutral part and keeps the gold, with no plate; all white in the page header (TASK-114) | Brand | Active |
 | D140 | 21-Dec-2026 | All preset logos are drawn at the same width, so "Centricity" is one size in each; a logo with a line below may pass the box height by up to 40% (`H.logoFit`; TASK-115) | Brand | Active |
+| D141 | 21-Dec-2026 | The SIF Monitor upload card has Regular/Direct buttons like the MF Monitor card; Direct fills the Direct SIF returns of the plan switch for the session (TASK-116; reverses Q6 of D130) | UI / data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2319,6 +2320,20 @@ and the entry says so. "—" means no date is recorded.
 - **Consequences:** Centricity and OneDigital are unchanged on the slides; OneDigital is 200 px wide in the page header (was
   195). An upload of aspect about 3.3 to 5 is drawn wider than before. `check_pptx_bounds.js` allows the logo 0.132 to 0.748 in,
   above the cover's line (0.76) and inside the black band.
+- **Source:** the owner's chat message of 21-Dec-2026 (MOD-07).
+
+#### D141 - Regular and Direct plans on the SIF Monitor upload card
+`Active` - 21-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-116) - **owner decision**
+- **Context:** the page carries Direct SIF returns since D130, but the upload card took Regular files only (Q6 of D130, C128).
+- **Decision:** the owner: "Create an option for Regular and Direct plans for SIF Monitor like it has been created for MF Monitor".
+  `REFRESH.parseSif(file, { asOn, plan })`: `plan: 'Direct'` writes `window.DIRECT_PERF` entries and `DATA_DATES.sifDirect` for the
+  session; without it the parser works as before (the monthly tool runs it so).
+- **Rules (D130 kept):** returns only, percent / 100; a period blank or missing in the uploaded Direct file is a dash, never the Regular figure (for the baked entries see C166); the Regular AUM and
+  launch date stay; since inception by D123; names match exactly; no SIF is added. A SIF that the file does not name shows a dash when
+  the date changes. Refused, with nothing changed: a file of the other plan, no date, no return figure, a SIF named twice. A SIF
+  added by a Regular upload shows a dash in Direct mode.
+- **Consequences:** the header's data-dates line names "SIF Direct plans" when their date differs from the Regular SIF date. The pair test
+  of D130 is not run on an upload; the monthly bake (step 8b) stays the checked route. C128, C142 and C153 updated; C164 to C166 logged.
 - **Source:** the owner's chat message of 21-Dec-2026 (MOD-07).
 
 ### Process

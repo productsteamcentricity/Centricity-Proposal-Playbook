@@ -1497,9 +1497,10 @@ window.dataDatesLine = function() {
     return d + sfx + " " + MON[mi] + " " + m[3];
   };
   const groups = [];
-  [["performance", "Performance"], ["analytics", "analytics"], ["stocks", "shares"], ["sif", "SIF"], ["pms", "PMS/AIF"], ["riskMatrix", "risk ratios"]].forEach(([k, label]) => {
+  [["performance", "Performance"], ["analytics", "analytics"], ["stocks", "shares"], ["sif", "SIF"], ["sifDirect", "SIF Direct plans"], ["pms", "PMS/AIF"], ["riskMatrix", "risk ratios"]].forEach(([k, label]) => {
     const v = D[k] == null ? "" : String(D[k]).trim();
     if (!v || v === dash) return;
+    if (k === "sifDirect" && norm(v) === norm(D.sif)) return;   // named only after an upload of one plan (D141)
     if (k === "riskMatrix" && window.H && window.H.riskRatiosShown && !window.H.riskRatiosShown()) return;
     const date = norm(v), g = groups.find(x => x.date === date);
     if (g) g.labels.push(label); else groups.push({ date, labels: [label] });
@@ -7890,13 +7891,14 @@ function DataRefreshPanel({
   };
   // --- Refresh SIF performance (actual returns) as on a chosen date ---
   const [sifDate, setSifDate] = useState('');
+  const [sifPlan, setSifPlan] = useState('Regular');   // which plan the uploaded SIF Monitor holds, as mfPlan (D141)
   const [sifStatus, setSifStatus] = useState(null);
   const handleSifPerf = async (file) => {
     if (!file) return;
     setSifStatus({ state: 'loading', msg: 'Parsing ' + file.name + '...' });
     try {
       if (!window.REFRESH || !window.REFRESH.parseSif) throw new Error("SIF parser not loaded");
-      const result = await window.REFRESH.parseSif(file, { asOn: sifDate });
+      const result = await window.REFRESH.parseSif(file, { asOn: sifDate, plan: sifPlan });
       if (!result || !result.ok) throw new Error(result && result.error || "Parse failed");
       setSifStatus({ state: 'ok', msg: result.message || "Loaded successfully" });
       if (onDataChanged) onDataChanged();
@@ -7940,7 +7942,11 @@ function DataRefreshPanel({
     /*#__PURE__*/React.createElement("span", { className: "refresh-cadence" }, "Monthly")
   ), /*#__PURE__*/React.createElement("div", {
     className: "refresh-hint"
-  }, "Optional — the SIF Monitor shipped with this version is already loaded. Drop a later one to refresh returns (1M / 3M / 6M / SI), AUM, inception and exit load for the funds under Equity › SIF and Hybrid › SIF; a scheme the monitor carries but the dashboard does not is added. Schemes are matched by name. Set the “as on” date to the NAV date of the file: it stamps the data, and from one year after launch the since-inception figure becomes a yearly rate on that date. Left blank, the date comes from the file name; without any date the since-inception figures stay absolute (#) (currently as on " + ((window.DATA_DATES && window.DATA_DATES.sif) || "—") + ")."),
+  }, "Optional — the SIF Monitor shipped with this version is already loaded. Drop a later one to refresh returns (1M / 3M / 6M / SI), AUM, inception and exit load for the funds under Equity › SIF and Hybrid › SIF; a scheme the monitor carries but the dashboard does not is added. Pick the plan first: Regular updates these figures, Direct fills the Direct-plan returns used by the Regular/Direct switch. Upload either, or both one after the other. Schemes are matched by name. Set the “as on” date to the NAV date of the file: it stamps the data, and from one year after launch the since-inception figure becomes a yearly rate on that date. Left blank, the date comes from the file name; without any date the since-inception figures stay absolute (#) (currently as on " + ((window.DATA_DATES && window.DATA_DATES.sif) || "—") + "; Direct: " + ((window.DATA_DATES && window.DATA_DATES.sifDirect) || "—") + ")."),
+    /*#__PURE__*/React.createElement("div", { className: "soa-type" },
+      /*#__PURE__*/React.createElement("button", { type: "button", className: "soa-seg " + (sifPlan === 'Regular' ? 'on' : ''), onClick: () => setSifPlan('Regular') }, "Regular"),
+      /*#__PURE__*/React.createElement("button", { type: "button", className: "soa-seg " + (sifPlan === 'Direct' ? 'on' : ''), onClick: () => setSifPlan('Direct') }, "Direct")
+    ),
     /*#__PURE__*/React.createElement("label", { className: "refresh-drop", style: { paddingTop: 8, paddingBottom: 8 } }, "As on date",
       /*#__PURE__*/React.createElement("input", { type: "date", value: sifDate, onChange: e => setSifDate(e.target.value), style: { display: 'block', marginTop: 4 } })
     ),
