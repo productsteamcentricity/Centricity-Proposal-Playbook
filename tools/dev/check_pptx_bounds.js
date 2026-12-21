@@ -36,6 +36,7 @@ const FOOT = 7.08;
 // the header box 11.21, 0.22, 2.02 x 0.44, its height up to 40% more around the same centre (H.logoFit, TASK-115):
 // 0.132 to 0.748, inside the black band and above the cover's vertical line (0.76)
 const LOGO = { x: 11.21, y: 0.132, w: 2.02, h: 0.616 };
+const inLogoBox = p => inside(p, LOGO) && Math.abs(p.y + p.h / 2 - 0.44) <= 0.01;   // and centred on the box
 const PICTURE = [13, 28];                       // msoPicture, msoGraphic (an SVG logo)
 const MARKET_MARK = 'Logo (Market Update slide)';
 const inside = (s, b) => s.x >= b.x - 0.01 && s.y >= b.y - 0.01 && s.x + s.w <= b.x + b.w + 0.01 && s.y + s.h <= b.y + b.h + 0.01;
@@ -69,14 +70,14 @@ for (let n = 1; n <= head.slides; n++) {
   if (marked.length) {
     market++;
     if (marked.length !== 1 || pics.length) issues.push(`slide ${n} (Market Update): ${marked.length} marked logo(s) on the slide, ${pics.length} in its layout`);
-    else if (!inside(marked[0], LOGO)) issues.push(`slide ${n} (Market Update): logo at x ${marked[0].x} y ${marked[0].y}, outside the header box`);
+    else if (!inLogoBox(marked[0])) issues.push(`slide ${n} (Market Update): logo at x ${marked[0].x} y ${marked[0].y}, outside the header box`);
     continue;
   }
   if (!pics.length && picture && !rec.ownBg) { closing++; continue; }
   if (pics.length !== 1) { issues.push(`slide ${n} (${rec.layoutName || '?'}): ${pics.length} logo pictures in its layout`); continue; }
   logos++;
   const p = pics[0];
-  if (!inside(p, LOGO)) issues.push(`slide ${n} (${rec.layoutName}): logo at x ${p.x} y ${p.y} w ${p.w} h ${p.h}, outside the header box`);
+  if (!inLogoBox(p)) issues.push(`slide ${n} (${rec.layoutName}): logo at x ${p.x} y ${p.y} w ${p.w} h ${p.h}, outside the header box`);
   for (const s of shapes) if ((s.type === 1 || s.type === 9) && overlap(s, p)) issues.push(`slide ${n} shape ${s.shape} (type ${s.type}) overlaps the logo`);
 }
 console.log(`${head.slides} slides, ${tables} tables, deepest table bottom ${deepest.toFixed(3)}"; ${decoration.length} intended decoration shape(s) past the edge; ` +

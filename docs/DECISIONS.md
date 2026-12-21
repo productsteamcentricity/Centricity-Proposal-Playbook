@@ -2313,8 +2313,9 @@ and the entry says so. "—" means no date is recorded.
 - **Context:** each logo was fitted inside one box (2.02 x 0.44 in on a slide, 200 x 40 px in the page header). The Centricity
   Global Private Client logo is taller, so its height set the size and "Centricity" was drawn at 75% of the other two.
 - **Decision:** the owner: "All the three logos should be of the same size". The width sets the size: `H.logoFit` gives every
-  logo the box's full width while its height stays within 1.4 x the box (slide 0.553 in, page header 55 px, Thank You 1.11 in for
-  the new logo); a taller upload keeps the box height as before. The gold line also sits closer to the wordmark (1330 x 364).
+  logo the box's full width while its height stays within 1.4 x the box (slide 0.556 in, page header 55 px, Thank You 1.12 in for
+  the new logo); a taller upload keeps the box height as before. The gold line also sits closer to the wordmark, and the
+  tail of the "y", cut flat in the TASK-114 image, is whole again (1330 x 366; found at Gate B).
 - **Consequences:** Centricity and OneDigital are unchanged on the slides; OneDigital is 200 px wide in the page header (was
   195). An upload of aspect about 3.3 to 5 is drawn wider than before. `check_pptx_bounds.js` allows the logo 0.132 to 0.748 in,
   above the cover's line (0.76) and inside the black band.

@@ -621,8 +621,8 @@ dividers and Market Update slides never had one — their top-right is empty by 
 (`window.__SELECTED_LOGO_ASPECT`). An SVG and an image above about 25 megapixels are not trimmed: their aspect is the
 picture's own width / height, and their ink is measured on a copy whose longer side is 1600 px; they keep their own source where
 their own ink is used, and reach the deck as a PNG where they are redrawn in the other ink (corrected 3-Dec-2026, Gate B of PR #81). The trimmed view is keyed by its source, so a previous logo never shows. `logoParts` then
-places the mark "contain" in its box: the full width or the full height, whichever the aspect allows; right-aligned in
-`LOGO_HEADER`, centred in `LOGO_CLOSING`. The screen header shows it "contain" in 200 x 40 px. Without a measured aspect
+places the mark by `H.logoFit` (D140): the full width of its box while its height stays within 1.4 x the box, else the box height; right-aligned in
+`LOGO_HEADER`, centred in `LOGO_CLOSING`. The screen header uses the same rule on 200 x 40 px. Without a measured aspect
 (a vm, no canvas) the box is used as before. Why: a logo file can carry wide transparent margins, and the whole-image
 stretch made such a mark look half the size of the Centricity one.
 
