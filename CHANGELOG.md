@@ -18,6 +18,16 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-21 - Fix: the three logos at one size (TASK-115, D140; fix/logo-same-size)
+
+### Changed
+- `site/index.html`: `H.logoFit` (new) sizes the logo for the deck (`logoParts`) and the page header: full box width, height up to
+  1.4 x the box. "Centricity" is now the same size in Centricity, OneDigital and Centricity Global Private Client.
+- `LOGO_PRESETS["Centricity Global Private Client"]`: the gold line sits closer to the wordmark (1330 x 364, was 1330 x 386).
+- `tools/dev/check_pptx_bounds.js`: the allowed logo box is 0.132 to 0.748 in high (was 0.22 to 0.66).
+- Tests: `labels_notes.test.js` 84 -> 88 checks; `npm test` 24 of 24; `verify_page` unchanged, 0 script errors. Headless Edge: 200 px
+  wide in the page header for all three, a full deck for each; PowerPoint render of the new logo's deck, bounds check clean.
+
 ## 2026-12-18 - Fix: the gold line of the Centricity Global Private Client logo larger (TASK-114 b, D139; fix/gpc-logo-larger)
 
 ### Changed

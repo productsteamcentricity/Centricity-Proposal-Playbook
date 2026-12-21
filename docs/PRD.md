@@ -924,7 +924,7 @@ Other files:
 | 17 | `thankyou` image (falls back to a native disclaimer slide) |
 
 **Logo on EVERY slide, in one place** (16-Dec-2026, TASK-104, D131), held in the slide masters, native and image slides alike:
-- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}` on every slide but the Thank You: white ink on the black band and dark pictures, black ink on the cover, the dividers and light pictures (`LOGO_DIVIDER` is gone).
+- `LOGO_HEADER {x 11.21, y 0.22, w 2.02, h 0.44}` (full width, height up to 1.4 x: `H.logoFit`, D140) on every slide but the Thank You: white ink on the black band and dark pictures, black ink on the cover, the dividers and light pictures (`LOGO_DIVIDER` is gone).
 - `LOGO_CLOSING {x 8.47, y 4.33, w 4.06, h 0.89}` on the Thank-You slide, drawn on the slide (no master), black ink.
 - The ink of an image slide follows the ground measured under the box (`imageGround`).
 - Because of this, **slide images must never carry a baked-in logo**, or the deck shows two.

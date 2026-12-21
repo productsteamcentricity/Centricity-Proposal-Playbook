@@ -173,6 +173,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D137 | 18-Dec-2026 | The pack's risk ratios are withheld until the next MF Screener data pack: no Portfolio Matrix tab, no matrix slide, no risk date in the header while `DATA_DATES.riskMatrix` equals `window.RISK_MATRIX_WITHHELD`; the next pack goes through steps 10a and 10b, which show them again (TASK-111) | Risk & UI | Active |
 | D138 | 18-Dec-2026 | A PROVISIONAL MF Screener pack may feed the risk ratios when its only blocking failure is the stock-price 95% rule, through the owner-only `--accept-provisional-stock-prices` of step 10a; each use is recorded and makes the refresh High risk; the page shows the pack's date with no provisional mark; first used for the 15-Dec-2026 pack (TASK-113) | Risk | Active |
 | D139 | 18-Dec-2026 | The "Centricity Global Private Client" logo preset (the Centricity mark and wordmark with "Global Private Client" in a gold script); a white or black mark with a Centricity-gold accent takes the other ink on its neutral part and keeps the gold, with no plate; all white in the page header (TASK-114) | Brand | Active |
+| D140 | 21-Dec-2026 | All preset logos are drawn at the same width, so "Centricity" is one size in each; a logo with a line below may pass the box height by up to 40% (`H.logoFit`; TASK-115) | Brand | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2306,6 +2307,18 @@ and the entry says so. "—" means no date is recorded.
 - **Update 18-Dec-2026 (owner):** "Increase the font size of the text in gold so it becomes easily readable": the line now runs
   from under the mark to the end of the wordmark (about 25% larger) and its hairlines carry a 3 px gold outline; 1330 x 386.
 - **Source:** the owner's chat messages of 18-Dec-2026 (MOD-07); `monthly-updates/2026-12_Dec-2026/_review/TASK-114/` (previews, samples; local).
+
+#### D140 - The three logos are one size
+`Active` - 21-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-115) - **owner decision**
+- **Context:** each logo was fitted inside one box (2.02 x 0.44 in on a slide, 200 x 40 px in the page header). The Centricity
+  Global Private Client logo is taller, so its height set the size and "Centricity" was drawn at 75% of the other two.
+- **Decision:** the owner: "All the three logos should be of the same size". The width sets the size: `H.logoFit` gives every
+  logo the box's full width while its height stays within 1.4 x the box (slide 0.553 in, page header 55 px, Thank You 1.11 in for
+  the new logo); a taller upload keeps the box height as before. The gold line also sits closer to the wordmark (1330 x 364).
+- **Consequences:** Centricity and OneDigital are unchanged on the slides; OneDigital is 200 px wide in the page header (was
+  195). An upload of aspect about 3.3 to 5 is drawn wider than before. `check_pptx_bounds.js` allows the logo 0.132 to 0.748 in,
+  above the cover's line (0.76) and inside the black band.
+- **Source:** the owner's chat message of 21-Dec-2026 (MOD-07).
 
 ### Process
 

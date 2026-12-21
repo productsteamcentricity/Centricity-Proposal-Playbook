@@ -6,7 +6,7 @@
 //   - a text box whose laid-out text is taller than the box (not on full-bleed image slides: a slide
 //     picture or, since TASK-104, a picture background)
 //   - the logo (TASK-104, D131): every slide shows exactly one logo picture from its layout (slide master),
-//     inside the header box 11.21, 0.22, 2.02 x 0.44; only a closing slide (a full-bleed slide picture and
+//     inside the header box (LOGO below); only a closing slide (a full-bleed slide picture and
 //     no layout logo) is excepted; no shape of the slide itself overlaps the logo
 //   - a Market Update slide (TASK-108, D135: the desk's own slide, found by the alternative text of its logo,
 //     "Logo (Market Update slide)"): exactly one such logo, on the slide, inside the header box, and none in its
@@ -33,7 +33,9 @@ if (!Object.keys(slideRec).length) {
   process.exit(2);
 }
 const FOOT = 7.08;
-const LOGO = { x: 11.21, y: 0.22, w: 2.02, h: 0.44 };
+// the header box 11.21, 0.22, 2.02 x 0.44, its height up to 40% more around the same centre (H.logoFit, TASK-115):
+// 0.132 to 0.748, inside the black band and above the cover's vertical line (0.76)
+const LOGO = { x: 11.21, y: 0.132, w: 2.02, h: 0.616 };
 const PICTURE = [13, 28];                       // msoPicture, msoGraphic (an SVG logo)
 const MARKET_MARK = 'Logo (Market Update slide)';
 const inside = (s, b) => s.x >= b.x - 0.01 && s.y >= b.y - 0.01 && s.x + s.w <= b.x + b.w + 0.01 && s.y + s.h <= b.y + b.h + 0.01;

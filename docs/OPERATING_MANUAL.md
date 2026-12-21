@@ -599,7 +599,7 @@ Two boxes, defined once:
 
 | | |
 |---|---|
-| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the one place, used by all four masters |
+| `LOGO_HEADER` | `x 11.21, y 0.22, w 2.02, h 0.44` — the one place, used by all four masters; a logo with a line below may pass the height by up to 40%, centred (`H.logoFit`, D140) |
 | `LOGO_CLOSING` | `x 8.47, y 4.33, w 4.06, h 0.89` — the larger slot the Thank You slide's own design uses; same 4.6:1 aspect, so one image serves both |
 
 `LINE_TOP` (0.76 = the header box's bottom + 0.10) is where the vertical line of the cover and the
