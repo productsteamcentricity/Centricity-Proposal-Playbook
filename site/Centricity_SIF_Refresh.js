@@ -219,9 +219,9 @@
           if (!asOnStr) {
             // The whole file name is never a parseable date, so pull the date out of it first:
             // "SIF Monitor_31st August 2026.xlsx" or "...2026-08-31.xlsx".
-            // The monitor's own name has a two-digit year, "(15-December-26)": written in full first (C141).
+            // The monitor's own name has a two-digit year, "(15-December-26)": written in full first (C141). Only after a month, and only 24 to 39: "30-Nov_02" is a copy number.
             var stem = String((file && file.name) || '').replace(/\.[a-z]+$/i, '')
-              .replace(/(\d{1,2}(?:st|nd|rd|th)?[\s_.-]+[A-Za-z]{3,9}[\s_.-]+)(\d{2})(?!\d)/, function (m, a, y) { return a + '20' + y; });
+              .replace(/(?:^|[^\d])(\d{1,2}(?:st|nd|rd|th)?[\s_.-]+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s_.-]+)(2[4-9]|3\d)(?!\d)/i, function (m, a, y) { return ' ' + a + '20' + y; });
             var dm = stem.match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/)
                   || stem.match(/(\d{4})-(\d{2})-(\d{2})/);
             var fd = dm ? parseDateLite(dm[0]) : null;
@@ -354,13 +354,13 @@
               [rec.sif_raw, rec.name].forEach(function (k) { var nk = norm(k); if (nk && !index[nk]) index[nk] = rec; });
               added.push(rec.name);
             }
-            var got = false;
+            var got = false, ret = false;
             Object.keys(colMap).forEach(function (ci) {
               var field = colMap[ci], raw = cv(sheet, r, parseInt(ci, 10));
               var val = field === 'aum'
                 ? ((raw == null || raw instanceof Date || !isFinite(Number(raw))) ? null : Number(raw))
                 : pctToDec(raw);
-              if (val != null && !(typeof val === 'number' && isNaN(val))) { if (field === 'si') freshSi.push([rec, val]); else rec[field] = val; got = true; updatedFields++; }
+              if (val != null && !(typeof val === 'number' && isNaN(val))) { if (field === 'si') freshSi.push([rec, val]); else rec[field] = val; got = true; if (field !== 'aum') ret = true; updatedFields++; }
             });
             if (metaMap.inception != null) {
               var id = launchDay(cv(sheet, r, metaMap.inception));
@@ -371,7 +371,8 @@
               // "." / "NA" are placeholders for missing, not an exit load of nothing.
               if (ev != null && String(ev).trim() !== '' && !/^(\.|na|n\/a)$/i.test(String(ev).trim())) { rec.exit_load = String(ev).trim(); got = true; updatedFields++; }
             }
-            if (got) { matched++; named.push(rec); }
+            if (got) matched++;
+            if (ret) named.push(rec);
           }
         });
 
@@ -379,7 +380,7 @@
 
         var on = resolveAsOn(), asOnStr = on.asOnStr, navIso = on.navIso;
         var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
-        // A SIF the file does not name keeps its figures, so it keeps their date (D142).
+        // A SIF without a return in the file keeps its figures, so it keeps their date (D142).
         var was = window.DATA_DATES && window.DATA_DATES.sif, kept = sifRecs.filter(function (f) { return named.indexOf(f) < 0; });
         if (asOnStr && window.DATA_DATES) {
           window.DATA_DATES.sif = asOnStr;
@@ -392,7 +393,7 @@
           + (asOnStr ? ' \u00b7 as on ' + asOnStr : '')
           + (yearly ? ' \u00b7 since inception as a yearly rate for ' + yearly + ' scheme(s) one year old or more' : '')
           + (navIso ? '' : ' \u00b7 no date given: every since-inception figure stays absolute (#)' + (was ? ', and the page still shows ' + was + ' for SIFs: choose the "As on" date and load the file again' : ''))
-          + (kept.length ? ' \u00b7 not in the file, figures and date kept: ' + kept.length + ' (' + kept.slice(0, 3).map(function (f) { return f.name; }).join(', ') + ')' : '')
+          + (kept.length ? ' \u00b7 no return in the file, figures and date kept: ' + kept.length + ' (' + kept.slice(0, 3).map(function (f) { return f.name; }).join(', ') + ')' : '')
           + (missed.length ? (' \u00b7 ' + missed.length + ' unmatched') : '') };
       } catch (err) {
         console.error('parseSif error', err);

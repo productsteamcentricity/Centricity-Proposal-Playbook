@@ -2345,7 +2345,7 @@ and the entry says so. "—" means no date is recorded.
   `sifDirect` for a Direct plan) where it is not the mutual fund date; `H.perfName` puts it on the row, "Fund (as on 30th November 2026)", on
   screen, in the deck and in Excel. `perfDatesText(selected)` names it ("SIFs: ...") for a proposal that holds a SIF.
 - **Rules:** no date on a SIF without a figure, nor where the dates are equal (as in every bake so far). Index rows keep the table's date (they
-  come from the MF Monitor). A SIF that a Regular upload does not name keeps its figures and their date (`sif_as_on`, session only).
+  come from the MF Monitor). A SIF without a return in a Regular upload keeps its figures and their date (`sif_as_on`, session only); "some SIFs" where not all have the date.
 - **Consequences:** the file name's two-digit year is read (C141). An upload still without a date says which date the page keeps showing.
 - **Source:** the owner's chat message of 23-Dec-2026 (MOD-07).
 

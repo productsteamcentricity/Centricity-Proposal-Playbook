@@ -210,6 +210,7 @@ added.forEach(r => M.push(r));
   D.sif = 'S'; const none = Object.assign({}, HY); H.PERF_KEYS.forEach(k => { none[k] = null; });
   check('a SIF without a figure has no date; one with an older file keeps its own', nm(none) === HY.name && nm(Object.assign({}, HY, { sif_as_on: 'R' })) === HY.name + ' (as on R)');
   D.sifDirect = 'T'; check('two SIF dates in one proposal are both named', all([...one(dir(HY)), ...one(EQ)]) === 'A (SIFs: T and S)', all([...one(dir(HY)), ...one(EQ)]));
+  D.sif = 'A'; check('one SIF of two at the mutual fund date: "some SIFs"', all([...one(dir(HY)), ...one(EQ)]) === 'A (some SIFs: T)', all([...one(dir(HY)), ...one(EQ)]));
   D.sif = '\u2014'; delete D.sifDirect; check('a missing SIF date is never printed as another', nm(HY) === HY.name && nm(dir(HY)) === HY.name);
   // the portal header's data-dates line (TASK-104)
   const line = W.dataDatesLine, DOT = ' ' + String.fromCharCode(183) + ' ', DASH = String.fromCharCode(8212);

@@ -1482,10 +1482,10 @@ window.sifDateOf = function(fund) {
   return d && d !== "—" && d !== window.perfDateOf("") ? d : "";
 };
 // The performance date of the whole proposal, with the dates that differ: "X (PMS and AIF: Y; listed shares: Z; SIFs: W)".
-// SIFs are named only for a selection that holds one, plan applied.
+// SIFs are named only for a selection that holds one, plan applied; "some SIFs" when another has the first date.
 window.perfDatesText = function(selected) {
-  const sif = [...new Set((selected || []).map(s => window.sifDateOf(s.fund)).filter(Boolean))].join(" and ");
-  const p = window.perfDateOf(""), a = [["PMS and AIF", window.perfDateOf("PMS")], ["listed shares", window.perfDateOf("Listed Direct Equity")], ["SIFs", sif || p]].filter(x => x[1] !== p && x[1] !== "—");
+  const sd = (selected || []).filter(s => window.H.isSIF(s.fund)).map(s => window.sifDateOf(s.fund)), sif = [...new Set(sd.filter(Boolean))].join(" and ");
+  const p = window.perfDateOf(""), a = [["PMS and AIF", window.perfDateOf("PMS")], ["listed shares", window.perfDateOf("Listed Direct Equity")], [sd.every(Boolean) ? "SIFs" : "some SIFs", sif || p]].filter(x => x[1] !== p && x[1] !== "—");
   return p + (a.length ? " (" + a.map(x => x[0] + ": " + x[1]).join("; ") + ")" : "");
 };
 window.dataAsOf = function() {
