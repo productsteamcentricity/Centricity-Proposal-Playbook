@@ -18,6 +18,19 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-23 - Fix: SIF figures print their own date (TASK-117, D142; feat/sif-date)
+
+### Changed
+- Performance tables on screen, in the deck and in Excel: a SIF row says "(as on <date>)" where the SIF date, Regular or Direct plan on
+  show, is not the mutual fund date (`window.sifDateOf`, `H.perfName`). The tab texts and the native disclaimer name it too. With today's data
+  (one date) deck and Excel are identical to before, for both plans and all 31 SIFs. Excel's name column is wider on a sheet with such a row.
+- Regular SIF upload: a SIF that the file does not name keeps the date of its figures; the message lists these SIFs.
+
+### Fixed
+- The date in a SIF file name with a two-digit year, "(15-December-26)", is read (C141).
+- Tests: `labels_notes.test.js` 89 -> 101 checks, `sif_direct.test.js` 50 -> 53; `npm test` 24 of 24; `verify_page` unchanged, 0 script errors.
+  Browser run with the real 30-Nov Direct and 15-Dec Regular files; PowerPoint render, bounds check clean. C141 and C165 closed.
+
 ## 2026-12-21 - Feature: Regular and Direct plans on the SIF Monitor card (TASK-116, D141; feat/sif-upload-plan)
 
 ### Added

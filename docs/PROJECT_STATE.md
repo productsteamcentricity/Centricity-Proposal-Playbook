@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 21-Dec-2026 (TASK-116) - MOD-07, branch `feat/sif-upload-plan` from `origin/main` `e132257`: Regular/Direct buttons on the SIF Monitor upload card (D141; S47 when merged). Next free: TASK-117, D142, C167, EX-04, OPS-17, MOD-08._
+_Last updated: 23-Dec-2026 (TASK-117) - MOD-07, branch `feat/sif-date` from `origin/main` `550e831`: SIF rows print their own date where it differs from the mutual fund date (D142; S48 when merged); C141, C165 closed. TASK-116 released (PR #143, merge `550e831`, live 7 of 7, S47). Next free: TASK-118, D143, C167, EX-04, OPS-17, MOD-08._
+
+_Previous update: 21-Dec-2026 (TASK-116) - MOD-07, branch `feat/sif-upload-plan` from `origin/main` `e132257`: Regular/Direct buttons on the SIF Monitor upload card (D141; S47 when merged). Next free: TASK-117, D142, C167, EX-04, OPS-17, MOD-08._
 
 _Previous update: 21-Dec-2026 (TASK-115 released) - PR #141, merge `3869674`, live 7 of 7, S46; C163 closed (the owner confirmed the script font's licence). No open claim. Next free: TASK-116, D141, C164, EX-04, OPS-17, MOD-08._
 

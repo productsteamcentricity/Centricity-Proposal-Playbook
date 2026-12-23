@@ -190,6 +190,27 @@ added.forEach(r => M.push(r));
   const deck = JSON.stringify(Pptx.last.slides.flatMap(s => s.items.filter(i => i.type === 'table').map(i => i.r)));
   check('deck: the index rows of the unlisted share carry their date', deck.split('NIFTY 50 - TRI (as on B)').length === 2 && !deck.includes('"NIFTY 50 - TRI"'));
   D.pms = 'A'; check('one date: no date in the names', ix(UN.sub_category).every(n => / - TRI$/.test(n)));
+  // a SIF stands beside mutual funds, so its row carries the date of its own file, for the plan on show (C165, D142)
+  const sf = ac => M.find(f => f.product_class === ac + ' SIF' && !f.ret_note), dir = f => Object.assign({}, f, { __plan: 'Direct' }), MFD = M.find(f => f.product_class === 'Mutual Fund'), HY = sf('Hybrid'), EQ = sf('Equity');
+  Object.assign(D, { performance: 'A', pms: 'A', stocks: 'A', sif: 'S', sifDirect: 'T' });
+  const nm = W.H.perfName, one = f => [{ fund: f, pct: 100 }];
+  check('SIF row: the Regular date, or the Direct date for a Direct plan', nm(HY) === HY.name + ' (as on S)' && nm(dir(EQ)) === EQ.name + ' (as on T)', nm(HY) + ' | ' + nm(dir(EQ)));
+  check('SIF row: after another note', nm(Object.assign({}, HY, { ret_note: 'Note' })) === HY.name + ' (Note; as on S)');
+  check('a mutual fund row never carries the SIF date', nm(MFD) === MFD.name && nm(dir(MFD)) === MFD.name);
+  check('the proposal names the SIF date only when it holds a SIF', all() === 'A' && all(one(MFD)) === 'A' && all(one(HY)) === 'A (SIFs: S)' && all(one(dir(HY))) === 'A (SIFs: T)', all(one(HY)));
+  D.stocks = 'C'; check('SIFs after the other dates', all(one(HY)) === 'A (listed shares: C; SIFs: S)', all(one(HY))); D.stocks = 'A';
+  XLSX.writeFile = b => { wb = b; };
+  try { EX.exportXlsx([{ fund: HY, pct: 50 }, { fund: dir(EQ), pct: 50 }], 100, M); } finally { XLSX.writeFile = wf; }
+  check('Excel: a Hybrid SIF and an Equity SIF row carry their date', col('Hybrid MF').includes(HY.name + ' (as on S)') && col('Hybrid MF').includes('Performance as on A') && col('Other').includes(EQ.name + ' (as on T)'), col('Other').join(' | '));
+  check('Excel: the name column holds the date', wb.Sheets['Hybrid MF']['!cols'][0].wch === Math.max(40, HY.name.length + 10) && wb.Sheets['Other']['!cols'][0].wch === Math.max(40, EQ.name.length + 10) && wb.Sheets['Equity MF']['!cols'][0].wch === 40);
+  await EX.exportPpt([{ fund: HY, pct: 50 }, { fund: dir(EQ), pct: 50 }], 100, 'Cr');
+  const sd = JSON.stringify(Pptx.last.slides.flatMap(s => s.items.filter(i => i.type === 'table').map(i => i.r)));
+  check('deck: both SIF rows carry their date', sd.split(HY.name + ' (as on S)').length === 2 && sd.split(EQ.name + ' (as on T)').length === 2);
+  Object.assign(D, { sif: 'A', sifDirect: 'A' }); check('the mutual fund date: nothing is added', nm(HY) === HY.name && nm(dir(HY)) === HY.name && all(one(HY)) === 'A');
+  D.sif = 'S'; const none = Object.assign({}, HY); H.PERF_KEYS.forEach(k => { none[k] = null; });
+  check('a SIF without a figure has no date; one with an older file keeps its own', nm(none) === HY.name && nm(Object.assign({}, HY, { sif_as_on: 'R' })) === HY.name + ' (as on R)');
+  D.sifDirect = 'T'; check('two SIF dates in one proposal are both named', all([...one(dir(HY)), ...one(EQ)]) === 'A (SIFs: T and S)', all([...one(dir(HY)), ...one(EQ)]));
+  D.sif = '\u2014'; delete D.sifDirect; check('a missing SIF date is never printed as another', nm(HY) === HY.name && nm(dir(HY)) === HY.name);
   // the portal header's data-dates line (TASK-104)
   const line = W.dataDatesLine, DOT = ' ' + String.fromCharCode(183) + ' ', DASH = String.fromCharCode(8212);
   check('dataDatesLine is defined', typeof line === 'function');

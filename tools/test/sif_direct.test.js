@@ -186,7 +186,7 @@ function book(rows, bench, file) {
     await refused('only a part of a page name (never matched)', stranger, { asOn: '2026-11-30', plan: 'Direct' }, /No Direct SIF plan matched/);
     const bare = (rows, head) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['As on 30-Nov-2026'], head, ...rows]), 'S'); return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }); };
     await refused('a Direct file without return figures', bare([[A + '(G)-Direct Plan', 500]], ['Scheme Name', 'AUM (Cr.)']), { plan: 'Direct' }, /No return figure found/);
-    w.DATA_DATES.sifDirect = '31st October 2026'; w.DATA_DATES.performance = '15th December 2026'; w.DIRECT_PERF['An MF'] = { r1y: 0.1 };
+    w.DATA_DATES.sifDirect = w.DATA_DATES.sif = '31st October 2026'; w.DATA_DATES.performance = '15th December 2026'; w.DIRECT_PERF['An MF'] = { r1y: 0.1 };
     const rows = JSON.stringify(w.MASTER), sif = w.DATA_DATES.sif;
     let res = await load(buf, { asOn: '2026-11-30', plan: 'Direct' }), dp = w.DIRECT_PERF;
     check('page upload, Direct: percent to decimals, a blank is null (a dash), returns only', res.ok && near(dp[A].r1m, 0.0101) && near(dp[A].r6m, 0.0308) && near(dp[A].si, 0.041) && dp[A].si_abs === true && dp[BB].r3m === null && dp[BB].r6m === null
@@ -195,10 +195,17 @@ function book(rows, bench, file) {
     const one = fs.readFileSync(book([[A + '(G)-Direct Plan', '2026-05-01', 1.5, 2.5, 3.5, 4.5]], bench, path.join(TMP, 'one.xlsx')));
     res = await load(one, { asOn: '2026-11-30', plan: 'Direct' });
     check('page upload, Direct: same date, a SIF not in the file keeps its figures', res.ok && near(dp[A].r1m, 0.015) && near(dp[BB].r1m, 0.0102) && /figures kept: 1/.test(res.message), res.message);
-    check('page upload, Direct: a date other than the mutual fund date is pointed out', /print the mutual fund date, 15th December 2026/.test(res.message), res.message);
+    check('page upload, Direct: the message names the date and no other for the exports (D142)', /as on 30th November 2026/.test(res.message) && !/mutual fund date/.test(res.message), res.message);
     const G = 'ZZ Gamma Long-Short Fund', extra = bare([[G + '-Reg(G)', 100, 1.5, 9, 'Hybrid']], ['Scheme Name', 'AUM (Cr.)', '1 Month', '1 Year', 'Asset Type']);
     res = await load(extra, { asOn: '2026-11-30' });
     check('page upload, Regular: a new SIF gets a dash in Direct mode, never its Regular figure', res.ok && w.MASTER.some(f => f.name === G && near(f.r1y, 0.09)) && dp[G].r1m === null && dp[G].r1y === null, JSON.stringify([res, dp[G]]));
+    const recOf = n => w.MASTER.find(f => f.name === n);
+    check('page upload, Regular: a SIF not in the file keeps the date of its figures (D142)', recOf(BB).sif_as_on === sif && !('sif_as_on' in recOf(G)) && /figures and date kept: /.test(res.message), res.message);
+    const noDate = v => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Scheme Name', 'AUM (Cr.)', '1 Month'], [A + '-Reg(G)', 100, v]]), 'S'); return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }); };
+    res = await load(noDate(2), {}, 'SIF_Monitor_15-December-26(Final).xlsx');
+    check('page upload, Regular: a two-digit year in the file name is read (C141)', res.ok && w.DATA_DATES.sif === '15th December 2026' && !('sif_as_on' in recOf(A)) && recOf(BB).sif_as_on === sif && recOf(G).sif_as_on === '30th November 2026', JSON.stringify([res.message, recOf(BB).sif_as_on, recOf(G).sif_as_on]));
+    res = await load(noDate(3), {}, 'SIF 30 Nov Regular.xlsx');
+    check('page upload, Regular: without a date the message names the date still shown', res.ok && w.DATA_DATES.sif === '15th December 2026' && /still shows 15th December 2026 for SIFs/.test(res.message), res.message);
     delete dp[G]; res = await load(one, { asOn: '2026-11-30', plan: 'Direct' });
     check('page upload, Direct: a SIF without a Direct entry gets a dash, same date too', res.ok && dp[G].r1m === null && near(dp[BB].r1m, 0.0102), res.message);
     res = await load(one, { asOn: '2026-12-15', plan: 'Direct' });

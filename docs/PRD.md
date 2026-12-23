@@ -670,6 +670,7 @@ Three cards. The changes they make are **session-only**.
 
 - `parseAnalytics` and `parseBonds` exist but have no card.
 - **As-on precedence:** picker → file name → in-file date.
+- A SIF row in the performance tables carries "(as on ...)" where the SIF date is not the mutual fund date (D142).
 - Every successful upload re-renders through `setMaster(window.MASTER.slice())`.
 - The two in-flow Section 7 cards in the App tree are behind `false &&`. They are dead.
 

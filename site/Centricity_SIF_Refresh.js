@@ -219,7 +219,9 @@
           if (!asOnStr) {
             // The whole file name is never a parseable date, so pull the date out of it first:
             // "SIF Monitor_31st August 2026.xlsx" or "...2026-08-31.xlsx".
-            var stem = String((file && file.name) || '').replace(/\.[a-z]+$/i, '');
+            // The monitor's own name has a two-digit year, "(15-December-26)": written in full first (C141).
+            var stem = String((file && file.name) || '').replace(/\.[a-z]+$/i, '')
+              .replace(/(\d{1,2}(?:st|nd|rd|th)?[\s_.-]+[A-Za-z]{3,9}[\s_.-]+)(\d{2})(?!\d)/, function (m, a, y) { return a + '20' + y; });
             var dm = stem.match(/(\d{1,2})(?:st|nd|rd|th)?[\s_.-]+([A-Za-z]{3,9})[\s_.-]+(\d{4})/)
                   || stem.match(/(\d{4})-(\d{2})-(\d{2})/);
             var fd = dm ? parseDateLite(dm[0]) : null;
@@ -270,12 +272,11 @@
             + ' \u00b7 as on ' + on.asOnStr + (dates.sif && dates.sif !== on.asOnStr ? ' (the Regular figures: ' + dates.sif + ')' : '')
             + (yearly ? ' \u00b7 since inception as a yearly rate for ' + yearly + ' scheme(s) one year old or more' : '')
             + (rest.length ? ' \u00b7 not in the file, ' + (otherDate ? 'now a dash' : 'figures kept') + ': ' + rest.length + ' (' + rest.slice(0, 3).map(function (f) { return f.name; }).join(', ') + ')' : '')
-            + (off.length ? ' \u00b7 not on the page: ' + off.length + ' (' + off.slice(0, 3).join(', ') + ')' : '')
-            + (dates.performance && dates.performance !== on.asOnStr ? ' \u00b7 note: the tables, deck and Excel print the mutual fund date, ' + dates.performance + ', for SIFs too' : '') };
+            + (off.length ? ' \u00b7 not on the page: ' + off.length + ' (' + off.slice(0, 3).join(', ') + ')' : '') };
         }
 
         var direct = opts.plan === 'Direct', DIRECT_NAME = /\bdir(ect)?\b/i;
-        var matched = 0, updatedFields = 0, missed = [], added = [];
+        var matched = 0, updatedFields = 0, missed = [], added = [], named = [];
         var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
         var fileDate = null;   // an as-on date found inside the workbook
         // Two passes: every sheet is checked first, then the rows are written. A refused file leaves the page as it was (C127).
@@ -370,7 +371,7 @@
               // "." / "NA" are placeholders for missing, not an exit load of nothing.
               if (ev != null && String(ev).trim() !== '' && !/^(\.|na|n\/a)$/i.test(String(ev).trim())) { rec.exit_load = String(ev).trim(); got = true; updatedFields++; }
             }
-            if (got) matched++;
+            if (got) { matched++; named.push(rec); }
           }
         });
 
@@ -378,13 +379,20 @@
 
         var on = resolveAsOn(), asOnStr = on.asOnStr, navIso = on.navIso;
         var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
-        if (asOnStr && window.DATA_DATES) window.DATA_DATES.sif = asOnStr;
+        // A SIF the file does not name keeps its figures, so it keeps their date (D142).
+        var was = window.DATA_DATES && window.DATA_DATES.sif, kept = sifRecs.filter(function (f) { return named.indexOf(f) < 0; });
+        if (asOnStr && window.DATA_DATES) {
+          window.DATA_DATES.sif = asOnStr;
+          named.forEach(function (f) { delete f.sif_as_on; });
+          if (was && was !== asOnStr) kept.forEach(function (f) { f.sif_as_on = f.sif_as_on || was; });
+        }
 
         return { ok: true, freshSi: freshSi.map(function (x) { return { name: x[0].name, abs: x[1] }; }), message: 'SIF Monitor loaded \u2014 ' + matched + ' scheme(s), ' + updatedFields + ' value(s)'
           + (added.length ? (' (+' + added.length + ' new: ' + added.slice(0, 3).join(', ') + ')') : '')
           + (asOnStr ? ' \u00b7 as on ' + asOnStr : '')
           + (yearly ? ' \u00b7 since inception as a yearly rate for ' + yearly + ' scheme(s) one year old or more' : '')
-          + (navIso ? '' : ' \u00b7 no date given: every since-inception figure stays absolute (#)')
+          + (navIso ? '' : ' \u00b7 no date given: every since-inception figure stays absolute (#)' + (was ? ', and the page still shows ' + was + ' for SIFs: choose the "As on" date and load the file again' : ''))
+          + (kept.length ? ' \u00b7 not in the file, figures and date kept: ' + kept.length + ' (' + kept.slice(0, 3).map(function (f) { return f.name; }).join(', ') + ')' : '')
           + (missed.length ? (' \u00b7 ' + missed.length + ' unmatched') : '') };
       } catch (err) {
         console.error('parseSif error', err);
