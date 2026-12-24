@@ -175,6 +175,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D139 | 18-Dec-2026 | The "Centricity Global Private Client" logo preset (the Centricity mark and wordmark with "Global Private Client" in a gold script); a white or black mark with a Centricity-gold accent takes the other ink on its neutral part and keeps the gold, with no plate; all white in the page header (TASK-114) | Brand | Active |
 | D140 | 21-Dec-2026 | All preset logos are drawn at the same width, so "Centricity" is one size in each; a logo with a line below may pass the box height by up to 40% (`H.logoFit`; TASK-115) | Brand | Active |
 | D141 | 21-Dec-2026 | The SIF Monitor upload card has Regular/Direct buttons like the MF Monitor card; Direct fills the Direct SIF returns of the plan switch for the session (TASK-116; reverses Q6 of D130) | UI / data | Active |
+| D142 | 23-Dec-2026 | SIF figures print their own date, on the row, where it differs from the mutual fund date: screen, deck, Excel (TASK-117) | UI / data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2335,6 +2336,18 @@ and the entry says so. "—" means no date is recorded.
 - **Consequences:** the header's data-dates line names "SIF Direct plans" when their date differs from the Regular SIF date. The pair test
   of D130 is not run on an upload; the monthly bake (step 8b) stays the checked route. C128, C142 and C153 updated; C164 to C166 logged.
 - **Source:** the owner's chat message of 21-Dec-2026 (MOD-07).
+
+#### D142 - SIF figures print their own date
+`Active` - 23-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-117) - **owner decision**
+- **Context:** the performance tables print one date per table (D82, D114). SIFs have no table of their own: they stand beside mutual funds
+  in "Hybrid" and "Other", under the mutual fund date, which is wrong after an upload of a SIF or MF file of another date (C165).
+- **Decision:** the owner: "Add the SIF date". `window.sifDateOf(fund)` gives the date of the figures on show (`DATA_DATES.sif`, or
+  `sifDirect` for a Direct plan) where it is not the mutual fund date; `H.perfName` puts it on the row, "Fund (as on 30th November 2026)", on
+  screen, in the deck and in Excel. `perfDatesText(selected)` names it ("SIFs: ...") for a proposal that holds a SIF.
+- **Rules:** no date on a SIF without a figure, nor where the dates are equal (as in every bake so far). Index rows keep the table's date (they
+  come from the MF Monitor). A SIF without a return in a Regular upload keeps its figures and their date (`sif_as_on`, session only); "some SIFs" where not all have the date.
+- **Consequences:** the file name's two-digit year is read (C141). An upload still without a date says which date the page keeps showing.
+- **Source:** the owner's chat message of 23-Dec-2026 (MOD-07).
 
 ### Process
 

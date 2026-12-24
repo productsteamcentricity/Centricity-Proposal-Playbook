@@ -1472,9 +1472,20 @@ window.perfDateOf = function(bucket) {
   const D = window.DATA_DATES || {};
   return (/^(PMS|AIF)/.test(bucket) ? D.pms : bucket === "Listed Direct Equity" ? D.stocks : D.performance) || "—";
 };
-// The performance date of the whole proposal, with the dates that differ: "X (PMS and AIF: Y; listed shares: Z)".
-window.perfDatesText = function() {
-  const p = window.perfDateOf(""), a = [["PMS and AIF", window.perfDateOf("PMS")], ["listed shares", window.perfDateOf("Listed Direct Equity")]].filter(x => x[1] !== p && x[1] !== "—");
+// The date of the figures shown for a SIF, Regular or Direct plan. SIFs stand beside mutual funds in "Hybrid MF" and "Other", so the
+// row carries the date (H.perfName). Empty when it is the mutual fund date the table prints, for a SIF without a figure, or for no SIF
+// (D142). sif_as_on: the older date of a SIF that the last Regular upload did not name.
+window.sifDateOf = function(fund) {
+  const H = window.H, D = window.DATA_DATES || {};
+  if (!H.isSIF(fund) || !H.PERF_KEYS.some(k => H.perfValue(fund, k) != null)) return "";
+  const d = fund.__plan === "Direct" ? D.sifDirect : fund.sif_as_on || D.sif;
+  return d && d !== "—" && d !== window.perfDateOf("") ? d : "";
+};
+// The performance date of the whole proposal, with the dates that differ: "X (PMS and AIF: Y; listed shares: Z; SIFs: W)".
+// SIFs are named only for a selection that holds one, plan applied; "some SIFs" when another has the first date.
+window.perfDatesText = function(selected) {
+  const sd = (selected || []).filter(s => window.H.isSIF(s.fund)).map(s => window.sifDateOf(s.fund)), sif = [...new Set(sd.filter(Boolean))].join(" and ");
+  const p = window.perfDateOf(""), a = [["PMS and AIF", window.perfDateOf("PMS")], ["listed shares", window.perfDateOf("Listed Direct Equity")], [sd.every(Boolean) ? "SIFs" : "some SIFs", sif || p]].filter(x => x[1] !== p && x[1] !== "—");
   return p + (a.length ? " (" + a.map(x => x[0] + ": " + x[1]).join("; ") + ")" : "");
 };
 window.dataAsOf = function() {
@@ -2102,7 +2113,10 @@ window.linkIdcwToGrowth();
     if (fund.track) o.si_abs = fund.track.si_abs === true;
     return o;
   };
-  H.perfName = fund => fund.name + (fund.ret_note ? " (" + fund.ret_note + ")" : "");
+  H.perfName = fund => {
+    const d = window.sifDateOf(fund), notes = [fund.ret_note, d && "as on " + d].filter(Boolean);
+    return fund.name + (notes.length ? " (" + notes.join("; ") + ")" : "");
+  };
 
   // ===== Status and notes by fund (D121) =====
   // Lists kept by hand, by exact MASTER name: re-read them against every new Investment Reckoner (DESK_SOURCE names the last one).
@@ -4720,7 +4734,8 @@ window.mfBenchmarkPerfFor = function(sub) {
       const funds = buckets[name] || [];
       const aoa = funds.length > 0 ? perfRows(funds, kind).concat(name === "Other" ? [] : [[], ["Performance as on " + window.perfDateOf(name)]]) : [[name + " — no holdings"]];
       const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols'] = aoa[0].map((_,i)=>({wch: i===0 ? 40 : 11}));
+      const nameW = Math.max(40, ...funds.map(f => window.sifDateOf(f) ? H.perfName(f).length : 0));   // a SIF row with a date is read whole
+      ws['!cols'] = aoa[0].map((_,i)=>({wch: i===0 ? nameW : 11}));
       XLSX.utils.book_append_sheet(wb, ws, name);
     }
 
@@ -6174,7 +6189,7 @@ window.mfBenchmarkPerfFor = function(sub) {
         closingSlide(ES.thankyou);
       } else {
         const { s } = contentSlide("Important Disclaimer");
-        const body = "This proposal has been prepared by Centricity WealthTech Pvt. Ltd. for internal use and HNI / UHNI / Family Office client conversations. All performance numbers are as on " + window.perfDatesText() + " and " + window.DATA_DATES.analytics + " (Analytics). Indicative return ranges are post-expense and pre-tax" + (H.beforePerfFeeNames(selected) ? ", before the performance fee for " + H.beforePerfFeeNames(selected) : "") + ", and based on Centricity Products Team views. Past performance is not indicative of future results.\n\nInvestors are advised to read all scheme-related documents, including PMS offer documents, risk factors and disclosures, carefully before investing. Mutual fund, PMS and AIF investments are subject to market risks.\n\nDirect bond and FD allocations carry issuer credit risk and reinvestment risk on coupon receipts. Hybrid SIF, AIF Cat II / III, REITs / InvITs and unlisted equity investments carry liquidity and lock-in restrictions described in the respective offer documents.";
+        const body = "This proposal has been prepared by Centricity WealthTech Pvt. Ltd. for internal use and HNI / UHNI / Family Office client conversations. All performance numbers are as on " + window.perfDatesText(selected) + " and " + window.DATA_DATES.analytics + " (Analytics). Indicative return ranges are post-expense and pre-tax" + (H.beforePerfFeeNames(selected) ? ", before the performance fee for " + H.beforePerfFeeNames(selected) : "") + ", and based on Centricity Products Team views. Past performance is not indicative of future results.\n\nInvestors are advised to read all scheme-related documents, including PMS offer documents, risk factors and disclosures, carefully before investing. Mutual fund, PMS and AIF investments are subject to market risks.\n\nDirect bond and FD allocations carry issuer credit risk and reinvestment risk on coupon receipts. Hybrid SIF, AIF Cat II / III, REITs / InvITs and unlisted equity investments carry liquidity and lock-in restrictions described in the respective offer documents.";
         s.addText(body, {x:0.4, y:1.1, w:12.5, h:5.8, fontFace:"Cambria", fontSize:12, color:COL.black, valign:"top"});
       }
     }
@@ -10195,7 +10210,7 @@ function App() {
     id: "proposal",
     num: "6.1",
     label: "Investment Proposal",
-    desc: "Hierarchical proposal table. Performance as on " + window.perfDatesText() + ".",
+    desc: "Hierarchical proposal table. Performance as on " + window.perfDatesText(planSelected) + ".",
     Render: ProposalTab,
     takesCorpus: true
   }, {
@@ -10209,7 +10224,7 @@ function App() {
     id: "perf",
     num: "6.3",
     label: "Performance Sheet",
-    desc: "Returns by bucket with multi-benchmark rows. Performance as on " + window.perfDatesText() + ".",
+    desc: "Returns by bucket with multi-benchmark rows. Performance as on " + window.perfDatesText(planSelected) + ".",
     Render: PerformanceTab,
     takesCorpus: false
   }, {
