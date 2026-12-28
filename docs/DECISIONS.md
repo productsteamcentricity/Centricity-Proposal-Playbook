@@ -2358,7 +2358,8 @@ and the entry says so. "—" means no date is recorded.
   the proposal shows the range's mid-point with "*" (expected), as for any such record.
 - **The Moderator's choices:** asset class REIT/InvIT, product class PMS, new sub-category "REIT/InvIT PMS" with its own category text and
   the benchmark name of REIT/InvIT. `PMS_PERF_ALIAS` null: the November PMS file does not list it, and no other Nippon PMS may be matched
-  by a like name. Not in Centricity Select. Net Asset Allocation counts it as equity, by the REIT/InvIT rule (C49).
+  by a like name. Not in Centricity Select. Net Asset Allocation counts it as equity, by the REIT/InvIT rule (C49). The strategy starts
+  on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 
 ### Process
