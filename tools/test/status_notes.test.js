@@ -98,6 +98,10 @@ check('Live Output: a plain proposal has the plain sentence only', live([plain])
 // ---- 5. minimums ----
 const SIFS = M.filter(f => H.isSIF(f)), amc = f => W.getAMC(f.name), pair = (() => { for (const a of SIFS) { const b = SIFS.find(x => x !== a && amc(x) === amc(a)); if (b) return [a, b]; } return []; })(), lone = SIFS.find(f => !pair.length || amc(f) !== amc(pair[0]));
 for (const [n, v] of Object.entries(H.MIN_BY_NAME)) check(`minimum by name: ${n}`, get(n) && H.minInvestment(get(n)) === v && v >= 1);
+// the first PMS outside Equity and Debt: its own category text, and no monthly figure taken from another PMS by a like name (D143)
+{ const n = 'Nippon REITs & InvITs Income Portfolio', f = get(n) || {}, sc = f.sub_category;
+  check('REIT/InvIT PMS: range 10-12%, tenure, category text and benchmark', f.asset_class === 'REIT/InvIT' && f.product_class === 'PMS' && f.irr_low === 0.10 && f.irr_high === 0.12 && H.tenureFor(f) === '2-3 Years' && /minimum investment of Rs 1 crore/.test(W.RATIONALE[sc] || '') && W.benchmarksFor(sc).length === 1);
+  check('REIT/InvIT PMS: no return, and pinned so that none is matched by name', W.PMS_PERF_ALIAS[n] === null && !f._pms_source && H.PERF_KEYS.every(k => H.perfValue(f, k) == null)); }
 check('minimum of a SIF, with its words', SIFS.length > 10 && SIFS.every(f => H.minInvestment(f) === 0.1) && H.minText(pair[0]) === '\u20b910 L per fund house' && picker(pair[0]).includes('Min \u20b910 L per fund house'));
 check('minimum of a PMS and an AIF: no change in the words', H.minText({ name: 'ZZ', product_class: 'PMS' }) === '\u20b950 L' && H.minText({ name: 'ZZ', product_class: 'AIF' }) === '\u20b91 Cr' && H.minInvestment(plain) === 0);
 const br = (list, corpus) => H.minInvBreaches(list.map(([f, pct]) => ({ fund: f, pct })), corpus).map(b => b.fund.name);
