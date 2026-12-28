@@ -420,7 +420,7 @@ CENTRICITY_SELECT         185   (keys present in MASTER: 185)
 PMS_PERFORMANCE.pms       696
 PMS_PERFORMANCE.aif       11
 PMS_PERFORMANCE.benchmark 4
-PMS_PERF_ALIAS            30   (null pins: 2)
+PMS_PERF_ALIAS            29   (null pins: 1)
 EQUITY_ANALYTICS          1231
 RISK_MATRIX               1088
 PMS_AIF_TERMS             73
