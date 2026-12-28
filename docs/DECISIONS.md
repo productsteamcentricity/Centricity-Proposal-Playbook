@@ -176,6 +176,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D140 | 21-Dec-2026 | All preset logos are drawn at the same width, so "Centricity" is one size in each; a logo with a line below may pass the box height by up to 40% (`H.logoFit`; TASK-115) | Brand | Active |
 | D141 | 21-Dec-2026 | The SIF Monitor upload card has Regular/Direct buttons like the MF Monitor card; Direct fills the Direct SIF returns of the plan switch for the session (TASK-116; reverses Q6 of D130) | UI / data | Active |
 | D142 | 23-Dec-2026 | SIF figures print their own date, on the row, where it differs from the mutual fund date: screen, deck, Excel (TASK-117) | UI / data | Active |
+| D143 | 28-Dec-2026 | Nippon REITs & InvITs Income Portfolio (PMS) added, range 10-12%; asset class REIT/InvIT, sub-category "REIT/InvIT PMS" (TASK-118) | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2348,6 +2349,17 @@ and the entry says so. "—" means no date is recorded.
   come from the MF Monitor). A SIF without a return in a Regular upload keeps its figures and their date (`sif_as_on`, session only); "some SIFs" where not all have the date.
 - **Consequences:** the file name's two-digit year is read (C141). An upload still without a date says which date the page keeps showing.
 - **Source:** the owner's chat message of 23-Dec-2026 (MOD-07).
+
+#### D143 - Nippon REITs & InvITs Income Portfolio
+`Active` - 28-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-118) - **owner decision** (the fund and its range)
+- **Decision:** the owner: "Add the attached fund to the dashboard; take expected IRR as 10%-12%" (the manager's deck, October 2026).
+- **From the deck:** minimum Rs 1 crore (`MIN_BY_NAME`), exit load 1% within 12 months, redemption in 7-15 business days
+  (`LIQ_OVERRIDE`), horizon 2-3 years (the record's `tenure`). The deck gives no returns, AUM, launch date or manager: these stay empty, and
+  the proposal shows the range's mid-point with "*" (expected), as for any such record.
+- **The Moderator's choices:** asset class REIT/InvIT, product class PMS, new sub-category "REIT/InvIT PMS" with its own category text and
+  the benchmark name of REIT/InvIT. `PMS_PERF_ALIAS` null: the November PMS file does not list it, and no other Nippon PMS may be matched
+  by a like name. Not in Centricity Select. Net Asset Allocation counts it as equity, by the REIT/InvIT rule (C49).
+- **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 
 ### Process
 

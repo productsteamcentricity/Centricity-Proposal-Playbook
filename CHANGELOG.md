@@ -18,6 +18,15 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-28 - Data: Nippon REITs & InvITs Income Portfolio (TASK-118, D143; data/nippon-reit-pms)
+
+### Added
+- Nippon REITs & InvITs Income Portfolio, a PMS in REIT/InvIT (new sub-category "REIT/InvIT PMS"), indicative range 10-12% (the owner), from the manager's
+  October 2026 deck: minimum Rs 1 crore, 1% exit load within 12 months, redemption in about 7-15 business days, horizon 2-3 years. No returns:
+  the deck and the November PMS file give none.
+- MASTER 7,739 -> 7,740; `PMS_PERF_ALIAS` 29 -> 30 (2 null). `status_notes.test.js` 89 -> 92 checks; 24 of 24 test files pass; `verify_page` 0
+  script errors, 0 duplicates. Browser run, deck and Excel with the fund; PowerPoint render, bounds check clean.
+
 ## 2026-12-23 - Fix: SIF figures print their own date (TASK-117, D142; feat/sif-date)
 
 ### Changed
