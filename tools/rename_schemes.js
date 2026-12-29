@@ -201,7 +201,7 @@ if (priorMap.size) console.log(`already renamed: ${priorMap.size} (from prev_nam
 const incRenames = renames.filter(r => r.how === 'inception');
 console.log(`renames        : ${renames.length}  (${renames.filter(r => r.how === 'name').length} by name, ${incRenames.length} by inception+AMC, ${renames.filter(r => r.how === 'category').length} by AMC+category 1-to-1)`);
 console.log(`ambiguous      : ${ambiguous.length}`);
-console.log(`new to MASTER  : ${fresh.length}   (left for bake_month.js to add)\n`);
+console.log(`new to MASTER  : ${fresh.length}   (not all are added: the dry run of bake_month.js lists what it adds and what is refresh-only)\n`);
 for (const r of renames) console.log(`   ${r.from}   ->   ${r.to}      [${r.sub} · ${r.how}]`);
 if (ambiguous.length) {
   console.log('\n*** AMBIGUOUS — not renamed, resolve by hand: ***');

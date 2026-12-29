@@ -126,14 +126,17 @@ function groupHeading(a, h, col) {
   return null;
 }
 
-// MF Monitor: the group heading of every fund sheet, and the rows the NAV-date tests need.
+// MF Monitor: the group heading of every fund sheet, the rows the NAV-date tests need, and the fund sheets without one of the ten
+// return columns (`gaps`: a renamed heading would read as a blank return for every fund of the sheet).
+const RETURN_HEADS = ['MTD', '1 Month', '3 Months', '6 Months', '1 Year', '2 Years', '3 Years', '5 Years', '10 Years', 'SINCE INCEPTION'];
 function readBasis(file) {
-  const wb = XLSX.readFile(file, { cellDates: true }), heads = [], rows = new Map();
+  const wb = XLSX.readFile(file, { cellDates: true }), heads = [], rows = new Map(), gaps = [];
   for (const sn of wb.SheetNames) {
     const ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) continue;
     const a = gridOf(ws), h = a.findIndex(r => r && String(r[0] || '').trim().toLowerCase() === 'scheme name');
     if (h < 0 || h > 30) continue;
-    const H = a[h].map(v => v == null ? '' : String(v).trim()), si = H.indexOf('SINCE INCEPTION');
+    const H = a[h].map(v => v == null ? '' : String(v).trim()), si = H.indexOf('SINCE INCEPTION'), gap = RETURN_HEADS.filter(x => !H.includes(x));
+    if (gap.length) gaps.push(`"${sn.trim()}": ${gap.join(', ')}`);
     if (si < 0) continue;
     heads.push({ sheet: sn, group: groupHeading(a, h, si) });
     const nav = H.findIndex(x => /latest nav/i.test(x)), ic = H.indexOf('Inception Date');
@@ -147,13 +150,14 @@ function readBasis(file) {
       for (const [k, l] of [['r1m', '1 Month'], ['r3m', '3 Months'], ['r6m', '6 Months']]) { const j = H.indexOf(l), v = j < 0 ? null : num(r[j]); if (v != null) rec[k] = v / 100; }
     }
   }
-  return { heads, rows: [...rows.values()] };
+  return { heads, rows: [...rows.values()], gaps };
 }
 
 // Is the source a yearly rate on this NAV date? On eight monitors the median gap is 0.001 to 0.002 bp on the right date,
 // 1.2 bp or more one day out, and 110 bp or more when the source is already absolute.
 const MAX_BP = 0.5, MIN_NAV = 20, MIN_PERIOD = 5;
-function checkBasis(b, nav) {
+// When the NAV test fails, the message names the day within a week of `nav` that the figures do fit: the file's real NAV date (B10).
+function checkBasis(b, nav, probing) {
   const wrong = b.heads.filter(x => !/^cagr/i.test(x.group || '')), gNav = [], gPer = [];
   for (const r of b.rows) {
     if (r.inception > nav || !FL.isYoung(r.inception, nav) || !(r.cagr > -1)) continue;
@@ -170,7 +174,11 @@ function checkBasis(b, nav) {
   const mNav = median(gNav), mPeriod = median(gPer), fails = [];
   if (!b.heads.length || wrong.length) fails.push(`the group heading above SINCE INCEPTION is not "CAGR" on ${wrong.length} of ${b.heads.length} sheet(s)`);
   if (gNav.length < MIN_NAV) fails.push(`only ${gNav.length} young funds have a NAV to test (at least ${MIN_NAV})`);
-  else if (mNav > MAX_BP) fails.push(`NAV test: median gap ${mNav.toFixed(2)} bp on ${gNav.length} funds`);
+  else if (mNav > MAX_BP) {
+    const day = probing ? null : [...Array(15).keys()].map(i => new Date((dayNo(nav) + i - 7) * 86400000).toISOString().slice(0, 10))
+      .find(d => { const c = checkBasis(b, d, true); return c.nNav >= MIN_NAV && c.mNav <= MAX_BP; });
+    fails.push(`NAV test: median gap ${mNav.toFixed(2)} bp on ${gNav.length} funds` + (day ? `; the NAVs of this file are of ${day}, not ${nav}` : ''));
+  }
   if (gPer.length >= MIN_PERIOD && mPeriod > MAX_BP) fails.push(`period test: median gap ${mPeriod.toFixed(2)} bp on ${gPer.length} funds`);
   return { ok: !fails.length, fails, nNav: gNav.length, mNav, nPeriod: gPer.length, mPeriod, sheets: b.heads.length };
 }

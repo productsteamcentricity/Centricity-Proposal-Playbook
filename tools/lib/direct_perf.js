@@ -11,9 +11,9 @@
 // against its own Direct inception ("Inception Date" column) after all its rows have merged, and a
 // cleared field is DELETED (the store never holds nulls; H.toDirect then shows the Regular value).
 // Then the since-inception figure is settled (D116; tools/lib/si_basis.js) with the same Direct inception: a plan
-// under one year stores the absolute return and `si_abs: true`. Where the Direct launch date differs from the Regular
-// one and either plan is under one year old, the Direct date is stored too (`inception`), because an absolute figure is
-// read against its own launch date. The store is rebuilt each month, so both drop out with age.
+// under one year stores the absolute return and `si_abs: true`; the store is rebuilt each month, so the mark drops out with
+// age. Where the Direct launch date differs from the Regular one, the Direct date is stored too (`inception`), because a
+// since-inception figure is read against its own launch date (C121; the page's Direct upload stores the same).
 const XLSX = require('xlsx');
 const { isoDay } = require('./dates');
 const FL = require('./fund_life');
@@ -163,9 +163,9 @@ function buildDirectPerf(src, master, opts) {
     if (rec.si == null) delete rec.si;
     if (s.state === 'annualised') si.annualised++;
     else if (si[s.state]) si[s.state].push({ key, inception, ...s });
-    if (rec.si != null && reg.inception !== inception && (FL.isYoung(inception, navDate) || (FL.isIsoDate(reg.inception) && FL.isYoung(reg.inception, navDate)))) {
+    if (rec.si != null && reg.inception !== inception) {
       rec.inception = inception;
-      si.ownInception.push({ key, direct: inception, regular: reg.inception });
+      si.ownInception.push({ key, direct: inception, regular: reg.inception, young: FL.isYoung(inception, navDate) || (FL.isIsoDate(reg.inception) && FL.isYoung(reg.inception, navDate)) });
     }
   }
   return { store: out, matched, unmatched, sampleUnmatched, cleared, si, basis, inceptionIssues };

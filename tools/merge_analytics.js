@@ -13,6 +13,7 @@ const path = require('path');
 const vm = require('vm');
 const XLSX = require('xlsx');
 const B = require('./lib/blocklib');
+const { holdingTotals } = require('./lib/holding_totals');
 
 const USAGE = 'Usage: node tools/merge_analytics.js --hybrid "<xlsx>" --as-on "31st July 2026" [--equity <xlsx>] [--debt <xlsx>] [--html site/index.html] [--apply]';
 const argv = process.argv.slice(2);
@@ -81,8 +82,8 @@ const W = sandbox.window;
 if (!W.REFRESH || !W.REFRESH.parseAnalytics) { console.error('*** window.REFRESH.parseAnalytics not available'); process.exit(1); }
 console.log('sandbox: ran ' + ran + ' inline blocks\n');
 
-// The "Scheme Name" column of a workbook — what this month's file actually covers.
-function schemeNames(src) {
+// The "Scheme Name" column of a workbook — what this month's file actually covers — and the holdings total of each scheme.
+function readSchemes(src) {
   const wb = XLSX.readFile(src, { cellDates: false });
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rg = XLSX.utils.decode_range(ws['!ref']);
@@ -94,10 +95,11 @@ function schemeNames(src) {
       if (v && String(v).trim().toLowerCase() === 'scheme name') { hdr = r; col = c; break outer; }
     }
   }
-  const out = new Set();
-  if (hdr < 0) return out;
-  for (let r = hdr + 1; r <= rg.e.r; r++) { const v = cell(r, col); if (v) out.add(String(v).trim()); }
-  return out;
+  const covered = new Set();
+  if (hdr < 0) return { covered, totals: { ok: false, text: 'no "Scheme Name" header' } };
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, range: { s: { r: hdr, c: 0 }, e: rg.e } });
+  rows.slice(1).forEach(r => { if (r[col]) covered.add(String(r[col]).trim()); });
+  return { covered, totals: holdingTotals(rows[0], rows.slice(1), col) };
 }
 const fileOf = p => ({ name: path.basename(p), arrayBuffer: async () => fs.readFileSync(p) });
 
@@ -111,7 +113,7 @@ const fileOf = p => ({ name: path.basename(p), arrayBuffer: async () => fs.readF
   for (const k of KINDS) {
     const store = W[k.global];
     const before = new Set(Object.keys(store));
-    const covered = schemeNames(k.src);
+    const { covered, totals } = readSchemes(k.src);
 
     const r = await W.REFRESH.parseAnalytics(fileOf(k.src), k.kind);
     console.log('parseAnalytics(' + k.kind + '): ' + (r.ok ? r.message : 'FAILED ' + r.error));
@@ -134,15 +136,9 @@ const fileOf = p => ({ name: path.basename(p), arrayBuffer: async () => fs.readF
     if (added.length) added.slice(0, 12).forEach(n => console.log('      + ' + n));
     if (mfStale.length) mfStale.slice(0, 20).forEach(n => console.log('      ! ' + n));
 
-    // sanity: holdings should sum to something plausible, not 0 and not >>100
-    const bad = [];
-    for (const n of refreshed.slice(0, 400)) {
-      const v = store[n];
-      const tot = (v.eq_total || 0) + (v.db_total || 0);
-      if (tot > 0 && (tot < 30 || tot > 130)) bad.push(n + ' total=' + tot.toFixed(1) + '%');
-    }
-    console.log('    GATE holdings total in 30-130%: ' + (bad.length ? '*** ' + bad.slice(0, 4).join(' | ') : 'PASS'));
-    if (bad.length) fail = true;
+    // sanity: the holdings of every scheme in the workbook sum to something plausible (C147)
+    console.log('    GATE holdings total in 30-130%: ' + (totals.ok ? 'PASS' : '*** FAIL') + '   ' + totals.text);
+    if (!totals.ok) fail = true;
     if (!refreshed.length && !added.length) { console.log('    *** this workbook refreshed nothing — wrong file or wrong kind?'); fail = true; }
 
     writes.push(['window.' + k.global + ' = ', store]);

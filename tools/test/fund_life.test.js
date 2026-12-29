@@ -126,7 +126,7 @@ t('Direct: a non-ISO inception text on a row with returns FAILs', () => eq(/non-
 t('Direct: a missing inception on a row without returns is a WARN only', () => { eq(failOf('Blank'), []); eq(warns.some(w => w.key === KEY('Blank') && /missing/.test(w.reason)), true); });
 t('Direct: a future inception without any return (listed before allotment) is a WARN only', () => { eq(failOf('Prelaunch'), []); eq(warns.some(w => w.key === KEY('Prelaunch') && /before allotment/.test(w.reason)), true); eq(warns.length, 2); });
 t('Direct: an inception after the NAV date on a row with a return FAILs and is not ruled', () => { eq(/after the NAV date/.test(failOf('Future')[0]), true); eq(DP[KEY('Future')].mtd, 0.001); });
-t('Direct: the launch date is stored only beside a figure of a young plan that differs from the Regular date (here: no Regular date)', () => eq(Object.keys(DP).filter(k => 'inception' in DP[k]).sort(), ['Collapse', 'Extreme ETF', 'Old', 'Renamed', 'Young FOF'].filter(n => n !== 'Old').map(KEY).sort()));
+t('Direct: the launch date is stored beside a figure whenever it differs from the Regular date, at any age (C121; here: no Regular date)', () => eq(Object.keys(DP).filter(k => 'inception' in DP[k]).sort(), ['Collapse', 'Extreme ETF', 'Old', 'Renamed', 'Young FOF'].map(KEY).sort()));
 t('Direct: cleared entries carry the old value and the inception', () => { const c = rd.cleared.find(x => x.key === KEY('Renamed') && x.field === 'r1y'); eq(c.inception, '2026-08-17'); near(c.value, 0.064); });
 
 // ---------- CLI: --nav-date / --nav-date-direct exit 2 (no workbook is read) ----------

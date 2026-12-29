@@ -95,7 +95,7 @@ console.log(`desk ${DESK}   sheet "${sheetName}" (${wb.SheetNames.length} in wor
 // --- read ---
 const ws = wb.Sheets[sheetName];
 const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
-const C = { NAME: 1, RATING: 2, IRR_LO: 3, IRR_HI: 4, MAT: 5, TENOR: 7 };
+const C = { NAME: 1, RATING: 2, IRR_LO: 3, IRR_HI: 4, MAT: 5 };
 const hdr = (aoa[0] || []).map(clean);
 if (!(/^issuer$/i.test(hdr[C.NAME]) && /^rating$/i.test(hdr[C.RATING]) && /irr/i.test(hdr[C.IRR_LO]) && /^maturity/i.test(hdr[C.MAT]))) {
   console.error(`*** sheet "${sheetName}" row 1 is not the Bond List header (B Issuer, C Rating, D Expected Pre Tax IRR, F Maturity Date) — layout changed, aborting`);
@@ -111,7 +111,7 @@ for (let i = 2; i < aoa.length; i++) {
   if (/^(issuer|structure|total|grand total)$/i.test(nm)) continue;
   const lo = Number(r[C.IRR_LO]), hi = Number(r[C.IRR_HI]);
   if (!isFinite(lo)) { console.log(`  ! row ${i + 1} has no IRR, skipped: ${nm}`); continue; }
-  rows.push({ excelRow: i + 1, name: nm, rating: clean(r[C.RATING]), lo, hi: isFinite(hi) ? hi : lo, mat: r[C.MAT], tenor: r[C.TENOR] });
+  rows.push({ excelRow: i + 1, name: nm, rating: clean(r[C.RATING]), lo, hi: isFinite(hi) ? hi : lo, mat: r[C.MAT] });
 }
 console.log(`parsed ${rows.length} bond rows from ${path.basename(SRC)} [${sheetName}]\n`);
 

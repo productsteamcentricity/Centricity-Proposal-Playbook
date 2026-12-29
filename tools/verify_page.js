@@ -4,7 +4,9 @@
 // Exits 1 when a hard check fails: a missing sibling, duplicate MASTER names, an index.html that
 // does not end with </html>, a script error, a Centricity Select key missing from MASTER, or the SIF Direct store
 // out of line (a key that is no SIF row; while in force a SIF row without an entry or a date other than DATA_DATES.sif;
-// a SIF name in the inline DIRECT_PERF block; D130).
+// a SIF name in the inline DIRECT_PERF block; D130), a console.error while the page loads (a sibling catches its own exception
+// and only logs it, A30), a top-10 Direct Equity by market cap that is not "Large Cap", DATA_DATES.sif without a date (A31),
+// or a block below 95% of its BASELINE count (A23).
 // Exits 2 when the folder has no index.html.
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +23,8 @@ const el = () => new Proxy({ style: {}, classList: { add: noop, remove: noop, to
   querySelector: () => null, querySelectorAll: () => [] }, { get: (t, k) => (k in t ? t[k] : noop) });
 const documentShim = { createElement: el, getElementById: () => null, querySelector: () => null,
   querySelectorAll: () => [], addEventListener: noop, head: el(), body: el(), hidden: false, visibilityState: 'visible' };
-const sandbox = { console, setTimeout, clearTimeout, requestAnimationFrame: noop, document: documentShim,
+const logged = [];                                          // console.error calls: each one is a script error
+const sandbox = { console: Object.assign({}, console, { error: (...a) => logged.push(a.map(x => (x && x.message) || String(x)).join(' ')) }), setTimeout, clearTimeout, requestAnimationFrame: noop, document: documentShim,
   navigator: { userAgent: 'node' }, location: { href: 'http://localhost/' }, fetch: noop, alert: noop };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
@@ -31,6 +34,7 @@ const errors = [];
 function run(code, label) {
   try { vm.runInContext(code, sandbox, { filename: label }); }
   catch (e) { errors.push(`${label}: ${e.message}`); }
+  logged.splice(0).forEach(t => errors.push(`${label} logged: ${t}`));
 }
 
 // Walk <script> tags in document order; external ones load from disk (the CDNs are skipped).
@@ -41,7 +45,7 @@ while ((m = re.exec(html))) {
   const src = (attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i) || [])[1];
   n++;
   if (src) {
-    if (/^https?:/i.test(src)) continue;                    // CDN — not available offline
+    if (/^(https?:)?\/\//i.test(src)) continue;                    // CDN — not available offline
     const p = path.join(DIR, src);
     if (!fs.existsSync(p)) { errors.push(`MISSING SIBLING: ${src}`); continue; }
     run(fs.readFileSync(p, 'utf8'), src);
@@ -118,10 +122,23 @@ console.log('SIF Direct                ' + sifWithFig + ' of ' + sifRows.length 
 
 // Only the five CDN libraries are absent in the vm; hide exactly their "X is not defined" errors and
 // nothing else, so a real ReferenceError from a typo still counts (KNOWN_ISSUES A23).
-const CDN_GLOBAL = /: (React|ReactDOM|Chart|XLSX|PptxGenJS) is not defined$/;
+const CDN_GLOBAL = /^[^:]*: (React|ReactDOM|Chart|XLSX|PptxGenJS) is not defined$/;
 const real = errors.filter(e => !CDN_GLOBAL.test(e));
 console.log('\nscript errors (excluding the CDN globals): ' + real.length);
 real.slice(0, 8).forEach(e => console.log('   *** ' + e));
+
+// Two invariants of CLAUDE.md rule 9 (A31).
+const top10 = master.filter(r => r.product_class === 'Direct Equity' && r.mktcap != null).sort((a, b) => b.mktcap - a.mktcap).slice(0, 10);
+const notLarge = top10.filter(r => r.sebi_mcap !== 'Large Cap');
+const top10Ok = top10.length === 10 && !notLarge.length, sifDateOk = /\d{4}$/.test((W.DATA_DATES || {}).sif || '');
+console.log('top-10 Direct Equity      ' + (top10Ok ? 'all Large Cap' : '*** ' + (notLarge.map(r => r.name + ' (' + r.sebi_mcap + ')').join(' | ') || top10.length + ' records with a market cap')));
+if (!sifDateOk) console.log('DATA_DATES.sif            *** ' + JSON.stringify((W.DATA_DATES || {}).sif));
+
+// A block that collapsed (A23). Counts of 24-Dec-2026; they need an update only when a block really shrinks by 5%.
+const BASELINE = { MASTER: 7740, CENTRICITY_SELECT: 186, 'PMS_PERFORMANCE.pms': 696, EQUITY_ANALYTICS: 1238, HYBRID_ANALYTICS: 269, DEBT_ANALYTICS: 510, DIRECT_PERF: 1760, RISK_MATRIX: 1088, PMS_AIF_TERMS: 73 };
+const count = k => cnt(k.split('.').reduce((o, p) => (o || {})[p], W));
+const shrunk = Object.keys(BASELINE).filter(k => count(k) < BASELINE[k] * 0.95).map(k => k + ' ' + count(k) + ' (was ' + BASELINE[k] + ')');
+console.log('blocks below 95%          ' + (shrunk.length ? '*** ' + shrunk.join(' | ') : '0'));
 
 const failed = [];
 if (errors.some(e => e.startsWith('MISSING SIBLING'))) failed.push('missing sibling');
@@ -130,4 +147,7 @@ if (!html.trimEnd().endsWith('</html>')) failed.push('index.html does not end wi
 if (real.length) failed.push('script errors');
 if (inMaster !== cnt(select)) failed.push('Centricity Select keys missing from MASTER');
 if (sifDirectIssues.length) failed.push('SIF Direct store');
+if (!top10Ok) failed.push('a top-10 Direct Equity is not "Large Cap"');
+if (!sifDateOk) failed.push('DATA_DATES.sif has no date');
+if (shrunk.length) failed.push('a block shrank');
 if (failed.length) { console.log('\n*** VERIFY FAILED: ' + failed.join('; ')); process.exit(1); }

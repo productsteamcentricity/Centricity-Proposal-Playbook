@@ -15,7 +15,7 @@
 // The join is by normalised company name only (the file has no ISIN), and this tool never renames
 // a record. A renamed company therefore arrives as a "new listing" while its old record stays:
 // set the two lists side by side and rename by hand under D26 (in place, stamping prev_name, only
-// on strong evidence). A new listing that is an existing record's prev_name is flagged.
+// on strong evidence). A new listing that is an existing record's earlier name is listed and not added.
 //
 //   node tools/merge_de_universe.js "<Listed Direct Equity_<Month>.xlsx>" [--apply] [--html <index.html>]
 //
@@ -111,16 +111,17 @@ if (missing.length) console.log(`    sample: ${missing.slice(0, 6).join(' | ')}`
 
 // new listings
 const haveKeys = new Set(de.map(r => key(r.name)));
-const fresh = [...byName.values()].filter(v => !haveKeys.has(key(v.name)));
+const unknownNames = [...byName.values()].filter(v => !haveKeys.has(key(v.name)));
+// One that is a Direct Equity record's earlier name is a renamed company coming back under its old name: adding it would put
+// a second record beside the renamed one. It is reported for the owner (D26) and not added (A14).
+const prevOf = new Map(de.flatMap(r => [r.prev_name, ...(r.prev_names || [])].filter(Boolean).map(p => [key(p), r.name])));
+const oldNames = unknownNames.filter(v => prevOf.has(key(v.name)));
+const fresh = unknownNames.filter(v => !prevOf.has(key(v.name)));
 console.log(`  new listings in the file but not in MASTER: ${fresh.length}`);
 if (fresh.length) console.log(`    sample: ${fresh.slice(0, 6).map(f => f.name).join(' | ')}`);
-// A "new listing" that is a Direct Equity record's prev_name is a renamed company coming back under
-// its old name: it would be added beside the renamed record. Reported for the owner (D26), not resolved.
-const prevOf = new Map(de.filter(r => r.prev_name).map(r => [key(r.prev_name), r.name]));
-const oldNames = fresh.filter(v => prevOf.has(key(v.name)));
 if (oldNames.length) {
-  console.log(`  ! new listings that are a renamed record's prev_name: ${oldNames.length} — check before --apply`);
-  oldNames.slice(0, 6).forEach(v => console.log(`      ${v.name}  (now "${prevOf.get(key(v.name))}")`));
+  console.log(`  ! listed under a renamed record's earlier name, NOT added and not used: ${oldNames.length} — ask the owner`);
+  oldNames.forEach(v => console.log(`      ${v.name}  (now "${prevOf.get(key(v.name))}")`));
 }
 const lastDe = master.map(r => r.product_class).lastIndexOf('Direct Equity');
 const built = fresh.map(v => ({

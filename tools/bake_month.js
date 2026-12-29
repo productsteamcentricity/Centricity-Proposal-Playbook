@@ -15,9 +15,11 @@
 // store. Three gates guard the conversion (basis and NAV date of each workbook, plausibility, source at or
 // below -100%), and tools/data/si_checks.json holds the owner's recorded answers.
 // Both NAV dates set published figures, so both are required: --nav-date (Regular) and --nav-date-direct,
-// each the monitor's real NAV date, within 7 days of the as-on date (D91, D99).
+// each the monitor's real NAV date, within 7 days of the as-on date (D91, D99). The basis gate proves each date from the
+// workbook's own figures; the label gate stops when it is not the date of the label or the Friday before a weekend (B10).
+// --accept-nav-date <date> accepts one such date, only after the owner's answer.
 //
-//   node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--html site/index.html] [--apply]
+//   node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--accept-nav-date YYYY-MM-DD] [--html site/index.html] [--apply]
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -28,12 +30,12 @@ const { buildDirectPerf } = require('./lib/direct_perf');
 const SB = require('./lib/si_basis');
 const { labelsAbsoluteSi } = require('./lib/page_guard');
 
-const USAGE = 'Usage: node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--html site/index.html] [--apply]';
+const USAGE = 'Usage: node tools/bake_month.js --dir "<month folder>" --as-on "31st July 2026" [--as-on-analytics "..."] --nav-date YYYY-MM-DD --nav-date-direct YYYY-MM-DD [--accept-nav-date YYYY-MM-DD] [--html site/index.html] [--apply]';
 const argv = process.argv.slice(2);
-const unknown = argv.filter(a => a.startsWith('--') && !['--dir', '--as-on', '--as-on-analytics', '--nav-date', '--nav-date-direct', '--html', '--apply'].includes(a));
+const unknown = argv.filter(a => a.startsWith('--') && !['--dir', '--as-on', '--as-on-analytics', '--nav-date', '--nav-date-direct', '--accept-nav-date', '--html', '--apply'].includes(a));
 if (unknown.length) { console.error(`unknown option(s): ${unknown.join(' ')}\n${USAGE}`); process.exit(2); }
 // A value flag needs a value, and a word that belongs to no flag is a mistake, not something to ignore.
-const VALUED = ['--dir', '--as-on', '--as-on-analytics', '--nav-date', '--nav-date-direct', '--html'];
+const VALUED = ['--dir', '--as-on', '--as-on-analytics', '--nav-date', '--nav-date-direct', '--accept-nav-date', '--html'];
 for (const f of VALUED) { const i = argv.indexOf(f); if (i >= 0 && (argv[i + 1] == null || argv[i + 1].startsWith('--'))) { console.error(`${f} needs a value\n${USAGE}`); process.exit(2); } }
 const stray = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1]));
 if (stray.length) { console.error(`unexpected argument(s): ${stray.join(' ')}\n${USAGE}`); process.exit(2); }
@@ -175,14 +177,19 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
   const retBefore = new Map(W.MASTER.map(r => [r.name, FL.RETURN_KEYS.map(k => r[k])]));
   const answers = SB.resolveChecks(require('./data/si_checks.json').checks, W.MASTER);
   if (answers.problems.length) { console.error('*** tools/data/si_checks.json: ' + answers.problems.join('; ')); process.exit(2); }
-  const basisReg = SB.checkBasis(SB.readBasis(P.reg), NAV_DATE);
+  const readReg = SB.readBasis(P.reg), basisReg = SB.checkBasis(readReg, NAV_DATE);
   const stash = SB.takeSi(W.MASTER);                         // every si that is there after the parser came from this Monitor
+  const stashRet = FL.takeReturns(W.MASTER);                 // and so did every other return
   const r1 = await W.REFRESH.parseMfMonitor(fileOf(P.reg), { asOn: ASON, rawSi: true });
   console.log(`  parseMfMonitor(Regular): ${r1.ok ? r1.message : 'FAILED ' + r1.error}`);
   if (!r1.ok) process.exit(1);
+  const blanks = FL.settleReturns(W.MASTER, stashRet, stash);
   const siReg = SB.settleMaster(W.MASTER, stash, { nav: NAV_DATE, checks: answers.by });
   const added = W.MASTER.filter(r => !mBefore.has(r.name)).map(r => r.name);
   if (added.length) { console.log(`  NEW funds added to MASTER (${added.length}):`); added.forEach(n => console.log(`      + ${n}`)); }
+  console.log(`  older returns dropped, because this Monitor leaves the cell blank beside filled ones: ${blanks.length} on ${new Set(blanks.map(b => b.name)).size} fund(s)`);
+  blanks.slice(0, 40).forEach(b => console.log(`      - ${b.name}: ${b.field} ${b.value}`));
+  if (blanks.length > 40) console.log(`      ... +${blanks.length - 40} more`);
   // The parser alone knows which sheets are mapped and which only refresh (KNOWN_ISSUES C19, D80);
   // this tool reads what it reports and never keeps a second copy of the sheet lists.
   const skippedRows = Array.isArray(r1.skipped) ? r1.skipped : [];
@@ -247,8 +254,9 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
   fallback.forEach(c => console.log(`      - ${c.key}: ${c.field} (Regular ${masterByName.get(c.key)[c.field]})`));
   const dpAfter = new Set(Object.keys(W.DIRECT_PERF));
   const lostDp = [...dpBefore].filter(k => !dpAfter.has(k));
-  console.log(`  Direct plans that store their own launch date (it differs, and a plan is under one year old): ${rd.si.ownInception.length}`);
-  rd.si.ownInception.forEach(x => console.log(`      - ${x.key}: Direct ${x.direct}, Regular ${x.regular}`));
+  const youngOwn = rd.si.ownInception.filter(x => x.young);
+  console.log(`  Direct plans that store their own launch date (it differs from the Regular one): ${rd.si.ownInception.length}; with a plan under one year old: ${youngOwn.length}`);
+  youngOwn.forEach(x => console.log(`      - ${x.key}: Direct ${x.direct}, Regular ${x.regular}`));
   const listKept = (label, rows) => { console.log(`  WARN ${label}: ${rows.length}`); rows.forEach(r => console.log(`      ! ${r.name} [inception ${r.inception}]: ${r.si}`)); };
   listKept('kept absolute figures (marked #) of funds that are now over a year old and not in this file', siReg.keptAged);
   listKept('kept yearly figures (unmarked) of funds under a year old and not in this file (ask the owner; blank them in tools/data/si_checks.json once decided)', siReg.keptUnmarked);
@@ -296,11 +304,14 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
     ? '*** FAIL (this index.html predates the C19 parser fix and does not report them)'
     : unclRows ? `*** FAIL ${Object.entries(uncl).map(([s, n]) => `"${s}": ${n}`).join(', ')} — add each sheet to SHEET_MAP or REFRESH_ONLY_SHEETS in site/index.html` : 'PASS (0)'}`);
   if (!unclKnown || unclRows) fail = true;
+  console.log(`GATE every fund sheet of the Regular Monitor has the ten return columns: ${readReg.gaps.length ? '*** FAIL missing ' + readReg.gaps.join(' | ') + ' - a renamed heading would blank that return for the whole sheet' : 'PASS'}`);
+  if (readReg.gaps.length) fail = true;
   // ---- since-inception basis (D116) ----
   if (SB.report('Regular', basisReg, siReg, s => console.log(s))) fail = true;
   if (SB.report('Direct', rd.basis, rd.si, s => console.log(s))) fail = true;
   // ---- young-fund rule gates (D94; Q2 of the TASK-067 pre-check) ----
   console.log(`GATE fund-life NAV dates: Regular ${NAV_DATE}, Direct ${NAV_DATE_DIRECT}`);
+  if (FL.labelGate([['Regular', NAV_DATE], ['Direct', NAV_DATE_DIRECT]], ASON_ISO, flag('--accept-nav-date'), s => console.log(s))) fail = true;
   console.log(`GATE refreshed MF records report monitorNames: ${monitorKnown ? 'PASS' : '*** FAIL (this index.html does not report the Monitor names; the young-fund rule cannot run)'}`);
   if (!monitorKnown) fail = true;
   console.log(`GATE refreshed MF inception (missing or not YYYY-MM-DD, with a return): ${incFail.length ? `*** FAIL ${incFail.length}: ${incFail.slice(0, 8).map(r => `${r.name} (${JSON.stringify(r.inception)})`).join(' | ')}` : 'PASS (0)'}`);
