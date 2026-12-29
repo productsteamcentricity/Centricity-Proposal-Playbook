@@ -18,6 +18,24 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Fix: dates and figures of the performance tables (TASK-119, D144; data/performance-check)
+
+Every figure of the performance tables compared with its source: the 15-Dec-2026 MF monitors (2,126 Regular funds, 1,696 Direct plans, index rows),
+the 15-Dec SIF files (31 SIFs, both plans) and the November PMS/AIF file. All mutual fund, ETF, SIF, PMS and AIF returns were equal to the files.
+
+### Fixed
+- **Dates.** One upload moved the performance date of both plans. Regular and Direct now keep their own date; a fund the file does not name, a fund
+  without a Direct plan beside Direct figures, and the index rows of the Regular monitor carry their date on their row when it differs.
+- **Wrong file.** The MF Monitor card refuses a Regular file under Direct and a Direct file under Regular; nothing is changed. A SIF row on that card is not taken (C164).
+- **Hybrid, solution-oriented and fund-of-fund records:** YTM, average maturity and modified duration were those of an older month; now 15-Dec-2026. A blank
+  cell clears the old figure (C135, 56 cells). **Market caps:** a blank cell beside filled ones is zero, never last month's figure (C136).
+- **Launch dates:** 505 Direct plans carry their own (C121); 7 AIF have the full day, Neo Yield Enhancer has one (C125).
+- Returns of an older file removed: four unclaimed plans of Quantum Liquid, Motilal Oswal Asset Allocation Passive FoF - Conservative (C135).
+- Section 4: a missing return is an empty cell with a dash, not 0.00 (C131).
+
+### Changed
+- Nippon REITs & InvITs Income Portfolio: returns, AUM and launch date from APMI (30-Nov-2026), and it starts on Lump Sum (the owner).
+
 ## 2026-12-28 - Data: Nippon REITs & InvITs Income Portfolio (TASK-118, D143; data/nippon-reit-pms)
 
 ### Added
