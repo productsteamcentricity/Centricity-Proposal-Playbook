@@ -24,11 +24,12 @@ Every figure of the performance tables compared with its source: the 15-Dec-2026
 the 15-Dec SIF files (31 SIFs, both plans) and the November PMS/AIF file. All mutual fund, ETF, SIF, PMS and AIF returns were equal to the files.
 
 ### Fixed
+- **Average maturity** of a debt fund on the Performance Sheet tab: years, not a percentage (5.62 was printed as 562.00%; C67). The deck and Excel were right.
 - **Dates.** One upload moved the performance date of both plans. Regular and Direct now keep their own date; a fund the file does not name, a fund
   without a Direct plan beside Direct figures, and the index rows of the Regular monitor carry their date on their row when it differs.
 - **Wrong file.** The MF Monitor card refuses a Regular file under Direct and a Direct file under Regular; nothing is changed. A SIF row on that card is not taken (C164).
 - **Hybrid, solution-oriented and fund-of-fund records:** YTM, average maturity and modified duration were those of an older month; now 15-Dec-2026. A blank
-  cell clears the old figure (C135, 56 cells). **Market caps:** a blank cell beside filled ones is zero, never last month's figure (C136).
+  cell clears the old figure (C135, 56 cells, and the yields of 8 funds no monitor gives any more). An upload also clears a return that is blank beside filled ones. **Market caps:** a blank cell beside filled ones is zero, never last month's figure (C136).
 - **Launch dates:** 505 Direct plans carry their own (C121); 7 AIF have the full day, Neo Yield Enhancer has one (C125).
 - Returns of an older file removed: four unclaimed plans of Quantum Liquid, Motilal Oswal Asset Allocation Passive FoF - Conservative (C135).
 - Section 4: a missing return is an empty cell with a dash, not 0.00 (C131).
