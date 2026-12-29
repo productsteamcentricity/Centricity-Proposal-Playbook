@@ -476,7 +476,8 @@ The page has a sticky black-to-gold header, then a three-column layout:
     Forward") | "Custom (uploaded)" (upload any image). The choice is not stored: every page load starts on Centricity.
   - The logo shows top-right of the header (40px high, at most 200px wide).
   - It is mirrored to `window.__SELECTED_LOGO`, which **every PPT slide** shows (from the slide masters, §9.2).
-- Footer: "Performance as on {DATA_DATES.performance} & Analytics as on {DATA_DATES.analytics}".
+- Footer: "Performance as on {date of the plan shown} & Analytics as on {DATA_DATES.analytics}". Since D144 (`window.perfDateOf`) the
+  first date is that of the plan shown: in Direct mode after a Direct monitor upload, that file's date; else `DATA_DATES.performance`.
 
 ### 7.2 Section titles (exact)
 
