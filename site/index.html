@@ -1559,20 +1559,44 @@ window.linkIdcwToGrowth();
   function acIdx(a) { const i = AC_ORDER.indexOf(a); return i < 0 ? 99 : i; }
   function pcIdx(p) { const i = PC_ORDER.indexOf(p); return i < 0 ? 99 : i; }
 
-  function sortFundsByTaxonomy(funds) {
-    return [...funds].sort((a, b) => {
-      const da = acIdx(a.asset_class) - acIdx(b.asset_class);
-      if (da !== 0) return da;
-      const dp = pcIdx(a.product_class) - pcIdx(b.product_class);
-      if (dp !== 0) return dp;
-      // Manually-added bonds (sub_category "Added Bonds") always sort below the
-      // desk-sourced bond options (Invictus, OneDigital) within Debt › Bonds.
-      const dr = (a.sub_category === "Added Bonds" ? 1 : 0) - (b.sub_category === "Added Bonds" ? 1 : 0);
-      if (dr !== 0) return dr;
-      const dsc = (a.sub_category || "").localeCompare(b.sub_category || "");
-      if (dsc !== 0) return dsc;
-      return (a.name || "").localeCompare(b.name || "");
-    });
+  // The order of the categories inside a product class (the owner, 30-Dec-2026, D145): equity from large to small cap, then
+  // thematic and sectoral; debt from the shortest to the longest duration (the categories' typical modified duration in the
+  // 15-Dec-2026 monitor); hybrid from the least to the most equity. A category not named here follows, by name, and manually
+  // added bonds stay below the desk's bond options.
+  const SUB_ORDER = ["Large Cap", "Large & Mid Cap", "Focused", "Flexi Cap", "Multi Cap", "Value / Contra", "Dividend Yield", "ELSS", "Mid Cap", "Small Cap", "Thematic", "Sectoral", "Index Fund",
+    "Overnight", "Liquid", "Money Market", "Ultra Short Duration", "Low Duration", "Floating Rate", "Credit Risk", "Short Duration", "Banking & PSU", "Corporate Bond", "Medium Duration", "Gilt",
+    "Dynamic Bond", "Medium to Long Duration", "Short & Mid Term", "Gilt 10Y", "Long Duration",
+    "Arbitrage", "Equity Savings", "Conservative Hybrid", "Balanced Advantage", "Dynamic Asset Allocation", "Multi Asset Allocation", "Aggressive Hybrid", "Solution Oriented", "Hybrid Other"];
+  // PMS and debt AIF share one category each on the page; the Investment Reckoner (December 2026) heads them Large Cap, Multi Cap,
+  // Mid & Small Cap and Short, Medium, Medium-Long Term. 0 = first, 2 = last; a fund not named here is 1.
+  const DESK_RANK = { "ICICI Prudential Large Cap": 0, "Renaissance Opportunities Portfolio": 0, "Burman Capital Management PMS": 2, "ICICI Pru PIPE Strategy": 2, "Abakkus Emerging Opportunities Fund": 2,
+    "Carnelian Shift Strategy": 2, "SageOne Core Portfolio PMS": 2, "AlfAccurate Budding Beasts PMS": 2, "TCG Transformative Growth Portfolio": 2,
+    "Neo Yield Enhancer": 0, "Sundaram F.I.R.S.T. Debt PMS": 2, "Northern Arc Money Market Alpha Fund": 0, "Vivriti Short Term Debt Fund": 0 };
+  function subCmp(a, b) {
+    const rank = n => { const i = SUB_ORDER.indexOf(n); return n === "Added Bonds" ? 999 : i < 0 ? 900 : i; };
+    return rank(a) - rank(b) || (a || "").localeCompare(b || "");
+  }
+  // Years a debt holding runs: a bond's own maturity date, else the fund's modified duration; unknown sorts last.
+  function debtLength(f) {
+    if (f.product_class === "Bonds") {
+      const iso = /^(\d{4})-(\d{2})/.exec(f.bond_maturity || ""), m = /(\d{1,2})[- ]?([A-Z]{3})[A-Z]*[- ]?(20\d{2})/i.exec((f.name || "") + " " + (f.exit_load || ""));
+      if (iso) return +iso[1] + iso[2] / 12;
+      return m ? +m[3] + ("janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase()) / 3 + 1) / 12 + m[1] / 400 : 9999;
+    }
+    return f.mod_duration != null ? f.mod_duration : f.avg_maturity != null ? f.avg_maturity : 9999;
+  }
+  // byName: the picker's list, by name inside a category; a selection puts the shorter debt fund first.
+  function sortFundsByTaxonomy(funds, byName) {
+    const desk = f => { const r = DESK_RANK[(f.name || "").trim()]; return r == null ? 1 : r; };
+    return [...funds].sort((a, b) =>
+      acIdx(a.asset_class) - acIdx(b.asset_class) || pcIdx(a.product_class) - pcIdx(b.product_class) || subCmp(a.sub_category, b.sub_category) ||
+      (byName ? 0 : desk(a) - desk(b) || (a.asset_class === "Debt" ? debtLength(a) - debtLength(b) : 0)) ||
+      (a.name || "").localeCompare(b.name || ""));
+  }
+  // The selection in that order; an entry keeps its own allocation, strategy and coupon.
+  function sortSelected(selected) {
+    const at = new Map(sortFundsByTaxonomy(selected.map(s => s.fund)).map((f, i) => [f, i]));
+    return [...selected].sort((a, b) => at.get(a.fund) - at.get(b.fund));
   }
 
   // Build taxonomy tree from MASTER
@@ -1602,11 +1626,7 @@ window.linkIdcwToGrowth();
       ac.children = Object.values(ac.children).sort((a, b) => pcIdx(a.name) - pcIdx(b.name));
       ac.count = 0;
       for (const pc of ac.children) {
-        // "Added Bonds" (manual entries) sorts after the desk sub-categories.
-        pc.children = Object.values(pc.children).sort((a, b) => {
-          const dr = (a.name === "Added Bonds" ? 1 : 0) - (b.name === "Added Bonds" ? 1 : 0);
-          return dr !== 0 ? dr : a.name.localeCompare(b.name);
-        });
+        pc.children = Object.values(pc.children).sort((a, b) => subCmp(a.name, b.name));
         pc.count = 0;
         for (const sc of pc.children) pc.count += sc.count;
         ac.count += pc.count;
@@ -2028,7 +2048,7 @@ window.linkIdcwToGrowth();
   // expose
   window.H = {
     fmtPct, fmtPctRaw, fmtCr, fmtNum,
-    AC_ORDER, PC_ORDER, acIdx, pcIdx, sortFundsByTaxonomy, buildTree, displayPC,
+    AC_ORDER, PC_ORDER, SUB_ORDER, DESK_RANK, acIdx, pcIdx, sortFundsByTaxonomy, sortSelected, buildTree, displayPC,
     classifyLiquidity, parseIssuer,
     computeKPIs, aggEquity, aggDebt, aggAMC, aggLiquidity,
     normCo, isNonStockName, eligibleOverlapFunds, computeOverlap, overlapClass
@@ -3059,23 +3079,26 @@ window.linkIdcwToGrowth();
   };
 
   // ===== Selected ordering by asset class (taxonomy) =====
-  // Returns array of {s, realIdx} ordered by AC → product class → sub-category,
-  // preserving original insertion order within a group. realIdx points back into the
-  // unsorted `selected` state so edits/removals stay correct.
+  // Returns array of {s, realIdx} in the order of H.sortSelected; realIdx points back into
+  // the `selected` state so edits/removals stay correct.
   H.orderSelected = function(selected) {
-    return selected
-      .map(function(s, realIdx){ return { s: s, realIdx: realIdx }; })
-      .sort(function(a, b){
-        var f = a.s.fund, g = b.s.fund;
-        var d = H.acIdx(f.asset_class) - H.acIdx(g.asset_class);
-        if (d) return d;
-        d = (H.pcIdx ? H.pcIdx(f.product_class) - H.pcIdx(g.product_class) : 0);
-        if (d) return d;
-        d = (f.sub_category||'').localeCompare(g.sub_category||'');
-        if (d) return d;
-        return a.realIdx - b.realIdx;
-      });
+    return H.sortSelected(selected).map(function(s){ return { s: s, realIdx: selected.indexOf(s) }; });
   };
+
+  // ===== Coupon / distribution of the debt investments (D145) =====
+  // The debt holdings of the proposal with the coupon the analyst entered (s.coupon, a decimal per year). Amounts in rupees;
+  // taxed at one rate. `all` lists every debt holding (the tab), `rows` those with a coupon (the slide and the sheet).
+  H.distribution = function(selected, corpus, tax) {
+    var all = H.sortSelected(selected).filter(function(s){ return s.fund.asset_class === 'Debt'; }).map(function(s){
+      var amount = corpus * s.pct / 100 * 1e7, pre = s.coupon > 0 ? amount * s.coupon : null, post = pre == null ? null : pre * (1 - tax);
+      return { name: s.fund.name, amount: amount, coupon: s.coupon > 0 ? s.coupon : null, yPre: pre, yPost: post, mPre: pre == null ? null : pre / 12, mPost: post == null ? null : post / 12 };
+    });
+    var rows = all.filter(function(r){ return r.coupon != null; }), total = {};
+    ['amount', 'yPre', 'yPost', 'mPre', 'mPost'].forEach(function(k){ total[k] = rows.reduce(function(a, r){ return a + r[k]; }, 0); });
+    return { all: all, rows: rows, total: total, tax: tax,
+      notes: ['Effective tax rate is assumed at ' + (+(tax * 100).toFixed(2)) + '%.', 'Coupon and distribution rates are indicative; actual payouts can differ in amount and timing.'] };
+  };
+  H.fmtRs = function(v) { return v == null ? '\u2014' : Math.round(v).toLocaleString('en-IN'); };
 
   // ===== Net equity / debt split =====
   // Equity fraction of a fund (0..1). Hybrids are split using HYBRID_ANALYTICS eq_mcap
@@ -4591,6 +4614,7 @@ window.mfBenchmarkRows = function(sub) {
 
   // ===== Excel export =====
   function exportXlsx(selected, corpus, master) {
+    selected = H.sortSelected(selected);
     try {
     if (typeof XLSX === 'undefined') {
       alert('Excel library failed to load — please check your internet connection (SheetJS is loaded from CDN).');
@@ -4676,6 +4700,23 @@ window.mfBenchmarkRows = function(sub) {
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws['!cols'] = [{wch: 45}, {wch: 10}, {wch: 12}, {wch: 12}, {wch: 10}, {wch: 10}, {wch: 10}, {wch: 14}, {wch: 16}, {wch: 38}];
       XLSX.utils.book_append_sheet(wb, ws, "Investment Proposal");
+    }
+
+    // --- Distribution of the debt investments, once a coupon is entered (D145) ---
+    const dist = H.distribution(selected, corpus, window.DIST_TAX == null ? 0.39 : window.DIST_TAX);
+    if (dist.rows.length) {
+      const f = (v, x) => ({ t: 'n', v: v, f: x, z: '#,##0' }), n = dist.rows.length, last = 4 + n;
+      const aoa = [["Tax rate", { t: 'n', v: dist.tax, z: '0.00%' }], [],
+        ["", "", "", "Yearly Distribution (₹)", "", "Monthly Distribution (₹)", ""],
+        ["Instrument", "Investment Amount (₹)", "Coupon Payout Rate p.a.", "Pre-Tax", "Post-Tax", "Pre-Tax", "Post-Tax"]];
+      dist.rows.forEach((r, i) => { const k = 5 + i; aoa.push([r.name, { t: 'n', v: r.amount, z: '#,##0' }, { t: 'n', v: r.coupon, z: '0.00%' },
+        f(r.yPre, `B${k}*C${k}`), f(r.yPost, `D${k}*(1-$B$1)`), f(r.mPre, `D${k}/12`), f(r.mPost, `E${k}/12`)]); });
+      const sum = (c, k) => f(dist.total[k], `SUM(${c}5:${c}${last})`);
+      aoa.push(["GRAND TOTAL", sum('B', 'amount'), "", sum('D', 'yPre'), sum('E', 'yPost'), sum('F', 'mPre'), sum('G', 'mPost')], []);
+      dist.notes.forEach(t => aoa.push([t]));
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [{wch: 45}, {wch: 22}, {wch: 24}, {wch: 16}, {wch: 16}, {wch: 16}, {wch: 16}];
+      XLSX.utils.book_append_sheet(wb, ws, "Distribution");
     }
 
     // --- Sheet 2: Rationale ---
@@ -5332,6 +5373,7 @@ window.mfBenchmarkRows = function(sub) {
   // Section-6 tab's slide(s) — used by the per-tab "Download slide" buttons. When null the full
   // deck is produced (unchanged behaviour). Filename + empty-view fallback are handled at the end.
   async function buildDeck(selected, corpus, corpusUnit, only) {
+    selected = H.sortSelected(selected);
     try {
     only = only || null;
     if (typeof PptxGenJS === 'undefined') {
@@ -5767,6 +5809,32 @@ window.mfBenchmarkRows = function(sub) {
       });
       plan.pages.forEach((page, idx) => {
         const { s, bottom } = contentSlide(pageTitle("Investment Option", idx, plan.pages.length), notes);
+        drawTable(s, page, plan.colW, DS.X, DS.TOP);
+        place(s, "table", DS.X, DS.TOP, DS.CW, page.height, bottom);
+      });
+    }
+
+    // -- Slide: coupon / distribution of the debt investments, after the Investment Option slides, once a coupon is entered (D145) --
+    const dist = H.distribution(selected, corpus, window.DIST_TAX == null ? 0.39 : window.DIST_TAX);
+    if ((!only || only === 'distribution') && dist.rows.length) {
+      const notes = dist.notes, fb = footerBlock(notes, null);
+      const plan = planTable({
+        cols: [{wrap:true, min:3.2, prefer:4.6}, {}, {}, {}, {}, {}, {}],
+        build: pt => {
+          const cell = (t, o) => ({ text: String(t), options: { fontFace: "Cambria", fontSize: pt, fill: { color: COL.white }, color: COL.black, align: "center", valign: "middle", ...o } });
+          const black = { bold: true, fill: { color: COL.black }, color: COL.white }, left = { align: "left", margin: [0.04, 0.05, 0.04, 0.1] };
+          return {
+            header: [[cell("Instrument", {...black, rowspan: 2}), cell("Investment Amount (₹)", {...black, rowspan: 2}), cell("Coupon Payout Rate p.a.", {...black, rowspan: 2}),
+              cell("Yearly Distribution (₹)", {...black, colspan: 2}), cell("Monthly Distribution (₹)", {...black, colspan: 2})],
+              ["Pre-Tax", "Post-Tax", "Pre-Tax", "Post-Tax"].map(t => cell(t, black))],
+            body: dist.rows.map(r => ({ level: 1, cells: [cell(r.name, left), cell(H.fmtRs(r.amount)), cell(fmtPct(r.coupon)), cell(H.fmtRs(r.yPre)), cell(H.fmtRs(r.yPost)), cell(H.fmtRs(r.mPre)), cell(H.fmtRs(r.mPost))] })),
+            sticky: [[cell("GRAND TOTAL", {...black, ...left}), cell(H.fmtRs(dist.total.amount), black), cell("", black)].concat(['yPre', 'yPost', 'mPre', 'mPost'].map(k => cell(H.fmtRs(dist.total[k]), black)))]
+          };
+        },
+        width: DS.CW, avail: fb.bottom - DS.TOP, sizes: [13, 12, 11, 10, 9], pagePt: 10, leaf: 1
+      });
+      plan.pages.forEach((page, idx) => {
+        const { s, bottom } = contentSlide(pageTitle("Debt Investments — Distribution", idx, plan.pages.length), notes);
         drawTable(s, page, plan.colW, DS.X, DS.TOP);
         place(s, "table", DS.X, DS.TOP, DS.CW, page.height, bottom);
       });
@@ -6267,7 +6335,7 @@ window.mfBenchmarkRows = function(sub) {
     window.__PPTX_LAYOUT = { slides: _slideCount, blocks: LAYOUT, warnings };
     warnings.forEach(w => console.warn('[pptx layout] ' + w));
     const SLIDE_FILES = {
-      proposal: "Investment_Proposal", rationale: "Category_Rationale", perf: "Performance_Sheet",
+      proposal: "Investment_Proposal", distribution: "Distribution", rationale: "Category_Rationale", perf: "Performance_Sheet",
       matrix: "Portfolio_Matrix",
       equity: "Equity_Analytics", debt: "Debt_Analytics", amc: "AMC_Liquidity",
       overlap: "Overlap_Matrix", netalloc: "Net_Asset_Allocation"
@@ -6286,8 +6354,9 @@ window.mfBenchmarkRows = function(sub) {
     return buildDeck(selected, corpus, corpusUnit, null);
   }
   // One Section-6 tab → a single branded slide (.pptx).
-  // tabId ∈ proposal | rationale | perf | equity | debt | amc | overlap | netalloc
+  // tabId ∈ proposal | distribution | rationale | perf | equity | debt | amc | overlap | netalloc
   async function exportTabSlide(tabId, selected, corpus, corpusUnit) {
+    if (tabId === 'distribution' && !H.distribution(selected, corpus, 0).rows.length) { alert('Enter the coupon of at least one debt investment first.'); return; }
     return buildDeck(selected, corpus, corpusUnit, tabId);
   }
 
@@ -6815,7 +6884,7 @@ function PickFundsPane({
       const s = dFundSearch.toLowerCase();
       list = list.filter(f => f.name.toLowerCase().includes(s));
     }
-    const sorted = H.sortFundsByTaxonomy(list);
+    const sorted = H.sortFundsByTaxonomy(list, true);
     // Stable secondary sort: Centricity Select funds rise to the top within
     // each (asset_class, product_class, sub_category) group. We do this in two
     // passes so taxonomy ordering is preserved and selects bubble up within.
@@ -8169,6 +8238,27 @@ const {
   useRef: useR2,
   useEffect: useE2
 } = React;
+
+// ===== Tab 2: coupon / distribution of the debt investments (D145) =====
+function DistributionTab({ selected, corpus, tax, setTax, setCoupon }) {
+  const d = H.distribution(selected, corpus, tax), E = React.createElement;
+  if (!d.all.length) return E("div", { className: "hint", style: { margin: 0 } }, "Add a debt investment in Section 3 to work out its distribution.");
+  const num = (v, k) => E("td", { className: "num", key: k }, H.fmtRs(v));
+  return E("div", null,
+    E("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 10 } }, E("b", null, "Tax rate"), E(PctInput, { value: tax, onCommit: setTax }), "%",
+      E("span", { className: "hint", style: { margin: 0 } }, "The slide follows the Investment Option slide in the deck and lists the investments with a coupon.")),
+    E("table", { className: "htable" },
+      E("thead", null,
+        E("tr", null, E("th", { rowSpan: 2, style: { textAlign: "left" } }, "Instrument"), E("th", { rowSpan: 2 }, "Investment Amount (\u20B9)"), E("th", { rowSpan: 2 }, "Coupon Payout Rate p.a. (%)"),
+          E("th", { colSpan: 2 }, "Yearly Distribution (\u20B9)"), E("th", { colSpan: 2 }, "Monthly Distribution (\u20B9)")),
+        E("tr", null, ["Pre-Tax", "Post-Tax", "Pre-Tax", "Post-Tax"].map((t, i) => E("th", { key: i }, t)))),
+      E("tbody", null,
+        d.all.map(r => E("tr", { className: "fund-row", key: r.name }, E("td", { className: "l" }, r.name), num(r.amount), E("td", { className: "c" }, E(PctInput, { value: r.coupon, onCommit: v => setCoupon(r.name, v) })),
+          num(r.yPre), num(r.yPost), num(r.mPre), num(r.mPost))),
+        d.rows.length > 0 && E("tr", { className: "tot-row" }, E("td", { className: "l" }, d.rows.length < d.all.length ? "GRAND TOTAL (investments with a coupon)" : "GRAND TOTAL"), num(d.total.amount), E("td", { className: "c" }, "\u2014"),
+          num(d.total.yPre), num(d.total.yPost), num(d.total.mPre), num(d.total.mPost)))),
+    d.notes.map((n, i) => E("div", { key: i, style: { fontSize: 11, fontStyle: "italic", color: "var(--ink-soft)", marginTop: i ? 2 : 8 } }, n)));
+}
 
 // ===== Tab 1: Investment Proposal hierarchical table =====
 function ProposalTab({
@@ -10132,7 +10222,11 @@ function App() {
     });
     return out;
   }, []);
-  const [selected, setSelected] = useS3(() => hashPick.sel);
+  // Kept in the proposal's order (H.sortSelected), so every table, slide and sheet lists the funds alike (D145).
+  const [selected, setSelectedRaw] = useS3(() => H.sortSelected(hashPick.sel));
+  const setSelected = next => setSelectedRaw(arr => H.sortSelected(typeof next === 'function' ? next(arr) : next));
+  const [taxRate, setTaxRate] = useS3(0.39);   // the distribution slide's tax rate; the owner's example (D145)
+  window.DIST_TAX = taxRate;
 
   // Bump to force re-render of children after master/analytics refresh
   const [dataVer, setDataVer] = useS3(0);
@@ -10277,57 +10371,64 @@ function App() {
     Render: ProposalTab,
     takesCorpus: true
   }, {
-    id: "rationale",
+    id: "distribution",
     num: "6.2",
+    label: "Distribution",
+    desc: "Yearly and monthly payout of the debt investments, before and after tax. Enter each coupon and the tax rate.",
+    Render: DistributionTab,
+    takesCorpus: true
+  }, {
+    id: "rationale",
+    num: "6.3",
     label: "Category Rationale",
     desc: "Plain-English rationale per Asset Class / Sub-Category.",
     Render: RationaleTab,
     takesCorpus: false
   }, {
     id: "perf",
-    num: "6.3",
+    num: "6.4",
     label: "Performance Sheet",
     desc: "Returns by bucket with multi-benchmark rows. Performance as on " + window.perfDatesText(planSelected) + ".",
     Render: PerformanceTab,
     takesCorpus: false
   }, {
     id: "matrix",
-    num: "6.4",
+    num: "6.5",
     label: "Portfolio Matrix",
     desc: "Risk-reward ratios + 3Y rolling return per selected fund, with allocation-blended returns. Risk data as on " + ((window.DATA_DATES && window.DATA_DATES.riskMatrix) || "30 Jun 2026") + ".",
     Render: PortfolioMatrixTab,
     takesCorpus: true
   }, {
     id: "equity",
-    num: "6.5",
+    num: "6.6",
     label: "Equity Analytics",
     desc: "Scoped to Equity MF + Index + ETF + Equity SIF + Hybrid equity portion + Equity PMS + Listed Direct Equity. Analytics as on " + window.DATA_DATES.analytics + ".",
     Render: EquityTab,
     takesCorpus: true
   }, {
     id: "debt",
-    num: "6.6",
+    num: "6.7",
     label: "Debt Analytics",
     desc: "Scoped to Debt MF + Index + ETF + Hybrid SIF debt portion + direct Bonds + MLD. Analytics as on " + window.DATA_DATES.analytics + ".",
     Render: DebtTab,
     takesCorpus: true
   }, {
     id: "amc",
-    num: "6.7",
+    num: "6.8",
     label: "AMC & Liquidity",
     desc: "AMC concentration (MF/Index/ETF only) and portfolio liquidity profile.",
     Render: AMCTab,
     takesCorpus: true
   }, {
     id: "overlap",
-    num: "6.8",
+    num: "6.9",
     label: "Overlap Matrix",
     desc: "Complete holdings overlap across MF/PMS with stock-level data.",
     Render: OverlapTab,
     takesCorpus: false
   }, {
     id: "netalloc",
-    num: "6.9",
+    num: "6.10",
     label: "Net Asset Allocation",
     desc: "Net equity vs debt by allocated amount — hybrid funds split via their analytics equity holding.",
     Render: NetAllocTab,
@@ -10490,6 +10591,11 @@ function App() {
     // can toggle funds out of the analytics view without touching the proposal.
     if (T.id === 'equity') { props.exclude = eqExclude; props.setExclude = setEqExclude; }
     if (T.id === 'debt') { props.exclude = dbExclude; props.setExclude = setDbExclude; }
+    if (T.id === 'distribution') {
+      props.tax = taxRate;
+      props.setTax = v => setTaxRate(Math.min(1, Math.max(0, v)));
+      props.setCoupon = (name, v) => setSelected(arr => arr.map(s => s.fund.name === name ? Object.assign({}, s, { coupon: v }) : s));
+    }
     return /*#__PURE__*/React.createElement(R, props);
   })())), false && /*#__PURE__*/React.createElement(SectionCard, {
     num: "7",
