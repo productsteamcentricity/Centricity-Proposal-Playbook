@@ -179,8 +179,8 @@ function book(rows, bench, file) {
   const snap = () => JSON.stringify([w.MASTER, w.DIRECT_PERF, w.DATA_DATES]), A = 'ZZ Alpha Long-Short Fund', BB = 'ZZ Beta Long-Short Fund';
   const refused = async (label, b, o, why) => { const was = snap(), res = await load(b, o); check('page upload refused, nothing changed: ' + label, !res.ok && why.test(res.error || '') && snap() === was, JSON.stringify(res)); };
   (async () => {
-    await refused('a Direct file with Regular chosen (C128)', buf, { asOn: '30th November 2026' }, /holds Direct plans .*not Regular ones, so nothing was changed\. The Regular SIF figures stay as on 30th November 2026\. To load this file, choose Direct on/);
-    await refused('a Regular file with Direct chosen', fs.readFileSync(reg), { asOn: '30th November 2026', plan: 'Direct' }, /holds Regular plans .*not Direct ones, so nothing was changed\. The Direct SIF figures stay as on .* choose Regular on/);
+    await refused('a Direct file with Regular chosen (C128)', buf, { asOn: '30th November 2026' }, /holds Direct plans .*Choose Direct above .*nothing was changed\. The Regular SIF figures stay as on 30th November 2026\.$/);
+    await refused('a Regular file with Direct chosen', fs.readFileSync(reg), { asOn: '30th November 2026', plan: 'Direct' }, /holds Regular plans .*Choose Regular above .*nothing was changed\. The Direct SIF figures stay as on .+\.$/);
     await refused('a Direct file without any date', buf, { plan: 'Direct' }, /No date in the file/);
     const stranger = fs.readFileSync(book([['ZZ Alpha Fund(G)-Direct Plan', '2026-05-01', 1, 2, 3, 4]], bench, path.join(TMP, 'stranger.xlsx')));
     await refused('only a part of a page name (never matched)', stranger, { asOn: '2026-11-30', plan: 'Direct' }, /No Direct SIF plan matched/);

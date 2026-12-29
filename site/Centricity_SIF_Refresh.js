@@ -292,8 +292,8 @@
         // The user may take a refused file for a wrong date, so the message names the date that stays and the button to choose.
         function refuseOtherPlan(nm) {
           var mine = direct ? 'Direct' : 'Regular', theirs = direct ? 'Regular' : 'Direct', at = (window.DATA_DATES || {})[direct ? 'sifDirect' : 'sif'];
-          throw new Error('This file holds ' + theirs + ' plans ("' + nm + '"), not ' + mine + ' ones, so nothing was changed. The ' + mine + ' SIF figures stay '
-            + (/\d/.test(at || '') ? 'as on ' + at : 'as they were') + '. To load this file, choose ' + theirs + ' on the SIF Monitor card and upload it again.');
+          throw new Error('This file holds ' + theirs + ' plans ("' + nm + '"). Choose ' + theirs + ' above the upload box and drop it again; nothing was changed. The ' + mine + ' SIF figures stay '
+            + (/\d/.test(at || '') ? 'as on ' + at : 'as they were') + '.');
         }
         var matched = 0, updatedFields = 0, missed = [], added = [], named = [];
         var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
