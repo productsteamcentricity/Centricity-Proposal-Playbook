@@ -210,7 +210,7 @@ const sifBook = (rows, o) => bookOf(['Sheet1', [['SIF Monitor'], (o && o.dates |
     r = await W.REFRESH.parseMfMonitorDirect(fileOf(dir, 'Daily MF Monitor_Direct.xlsx'), { asOn: '30th November 2026' });
     check('Direct upload: "no figure" in Direct mode, Regular untouched, and the message', r.ok && H.toDirect(m1).si === null && !A(H.toDirect(m1)) && m1.si === 0.04 && A(m1) && /1 funds under one year show "—"/.test(r.message), r.message || r.error);
     check('Direct upload: an older plan is yearly, a blank cell keeps figure, mark and date', H.toDirect(m2).si === 0.09 && !A(H.toDirect(m2)) && [H.toDirect(m3).si, A(H.toDirect(m3)), H.toDirect(m3).inception].join() === '0.07,true,2026-05-01');
-    W.MASTER = keepM; W.DIRECT_PERF = keepDP; Object.assign(W.DATA_DATES, keepD);
+    W.MASTER = keepM; W.DIRECT_PERF = keepDP; delete W.DATA_DATES.performanceDirect; delete W.MF_BENCHMARK_DATE; Object.assign(W.DATA_DATES, keepD);
 
     // --- SIF Monitor, through parseSif with real workbooks ---
     const old = o => Object.assign({ name: 'ZZ Old Long-Short Fund', sif_raw: 'ZZ Old Long-Short Fund-Reg(G)', product_class: 'Hybrid SIF', asset_class: 'Hybrid', inception: '2025-10-20', si: 0.05 }, o), RAW = 'ZZ Old Long-Short Fund-Reg(G)';

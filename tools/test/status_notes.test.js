@@ -101,7 +101,8 @@ for (const [n, v] of Object.entries(H.MIN_BY_NAME)) check(`minimum by name: ${n}
 // the first PMS outside Equity and Debt: its own category text, and no monthly figure taken from another PMS by a like name (D143)
 { const n = 'Nippon REITs & InvITs Income Portfolio', f = get(n) || {}, sc = f.sub_category;
   check('REIT/InvIT PMS: range 10-12%, tenure, category text and benchmark', f.asset_class === 'REIT/InvIT' && f.product_class === 'PMS' && f.irr_low === 0.10 && f.irr_high === 0.12 && H.tenureFor(f) === '2-3 Years' && /minimum investment of Rs 1 crore/.test(W.RATIONALE[sc] || '') && W.benchmarksFor(sc).length === 1);
-  check('REIT/InvIT PMS: no return, and pinned so that none is matched by name', W.PMS_PERF_ALIAS[n] === null && !f._pms_source && H.PERF_KEYS.every(k => H.perfValue(f, k) == null)); }
+  check('REIT/InvIT PMS: its returns are its own APMI row, with the source named', W.PMS_PERF_ALIAS[n] === n && f._pms_source === n && f.r1m === W.PMS_PERFORMANCE.pms[n].r1m && f.r1m != null && f.aum > 0 && H.APMI_SOURCED.has(n) && (H.apmiNote([f]) || '').includes(n));
+  check('REIT/InvIT PMS starts on Lump Sum, another PMS on STP Route', H.defaultStrategy(f) === 'Lump Sum' && H.defaultStrategy({ name: 'ZZ', product_class: 'PMS' }) === 'STP Route'); }
 check('minimum of a SIF, with its words', SIFS.length > 10 && SIFS.every(f => H.minInvestment(f) === 0.1) && H.minText(pair[0]) === '\u20b910 L per fund house' && picker(pair[0]).includes('Min \u20b910 L per fund house'));
 check('minimum of a PMS and an AIF: no change in the words', H.minText({ name: 'ZZ', product_class: 'PMS' }) === '\u20b950 L' && H.minText({ name: 'ZZ', product_class: 'AIF' }) === '\u20b91 Cr' && H.minInvestment(plain) === 0);
 const br = (list, corpus) => H.minInvBreaches(list.map(([f, pct]) => ({ fund: f, pct })), corpus).map(b => b.fund.name);
@@ -205,6 +206,80 @@ const words = s => s.items.filter(i => i.t).map(i => Array.isArray(i.t) ? i.t.ma
     check('shown: the Portfolio Matrix tab and the risk date are back', on.includes('Portfolio Matrix') && on.includes('risk ratios as on'));
     W.RISK_MATRIX_WITHHELD = keepW;
   } catch (e) { check('the app renders', false, e.stack); }
+
+  // ---- dates and figures of a one-plan upload (D144) ----
+  const D = W.DATA_DATES, keep = [W.MASTER, W.DIRECT_PERF, Object.assign({}, D), W.MF_BENCHMARK_PERF];
+  try {
+    const day = s => s, fund = (name, o) => Object.assign({ name, asset_class: 'Equity', product_class: 'Mutual Fund', sub_category: 'Large Cap', r1m: 0.01, si: 0.1, inception: '2010-01-01' }, o);
+    const file = (name, sheets) => { const wb = XLSX.utils.book_new(); for (const n in sheets) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['x']].concat(sheets[n]), { cellDates: true }), n); const b = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx', cellDates: true });
+      return { name, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; };
+    const EQ = ['Scheme Name', 'AUM (Cr.)', '1 Month', '1 Year', 'SINCE INCEPTION', 'Inception Date', 'Large Cap', 'Mid Cap', 'Small Cap', 'Others'], HY = EQ.concat('YTM (%)', 'Average Maturity Years', 'Modified Duration Years');
+    const a = fund('ZZ Alpha Fund-Reg(G)', { mcap_large: 0.5, mcap_mid: 0.4, mcap_small: 0.3 }), b = fund('ZZ Beta Fund-Reg(G)'), hy = fund('ZZ Hybrid Fund-Reg(G)', { asset_class: 'Hybrid', sub_category: 'Arbitrage', ytm: 0.05, avg_maturity: 9, mod_duration: 8 });
+    const sif = Object.assign({}, SIFS[0]), pms = { name: 'ZZ PMS', product_class: 'PMS', asset_class: 'Equity', r1m: 0.02 };
+    const reset = () => { W.MASTER = [a, b, hy, sif, pms]; W.MASTER.forEach(f => delete f.perf_as_on); W.DIRECT_PERF = { [a.name]: { r1m: 0.02, si: 0.12 }, [b.name]: { r1m: 0.03, si: 0.13 } }; Object.assign(D, { performance: '15th December 2026', sif: '15th December 2026', sifDirect: '15th December 2026' }); delete D.performanceDirect; W.MF_BENCHMARK_DATE = {}; W.PLAN_SHOWN = 'Regular'; };
+    reset(); W.MF_BENCHMARK_PERF = {};
+    const reg = file('m.xlsx', { 'Large Cap Fund': [EQ, [a.name, 5, 2, 7, 8, day('2010-01-01'), 70, 30, null, null], ['BenchMark'], ['NIFTY 50 - TRI', null, 3, 4, 5]], 'Arbitrage Fund': [HY, [hy.name, 6, 1, 7, 7, day('2010-01-01'), 60, 5, null, 35, 7.4, 0.27, null]] });
+    let r = await W.REFRESH.parseMfMonitor(reg, { asOn: '28th December 2026' });
+    check('Regular upload: only the Regular date moves', r.ok && D.performance === '28th December 2026' && D.performanceDirect === '15th December 2026', r.error || JSON.stringify(D));
+    check('Regular upload: the heading follows the plan shown', W.perfDateOf('Equity MF') === '28th December 2026' && (W.PLAN_SHOWN = 'Direct', W.perfDateOf('Equity MF')) === '15th December 2026' && /^Performance as on 15th/.test(W.dataAsOf()));
+    check('Direct shown: index rows of the Regular monitor carry their date', W.mfBenchmarkPerfFor('Large Cap').length > 0 && W.mfBenchmarkPerfFor('Large Cap').every(x => x.name.endsWith('(as on 28th December 2026)')));
+    check('Direct shown: a fund without a Direct entry carries the Regular date, one with an entry none', H.perfName(H.toDirect(hy)).endsWith('(as on 28th December 2026)') && H.perfName(H.toDirect(a)) === a.name && /some mutual funds: 28th December 2026/.test(W.perfDatesText([{ fund: H.toDirect(hy) }])));
+    W.PLAN_SHOWN = 'Regular';
+    check('Regular shown: a fund the file does not name keeps its date, index rows are plain', H.perfName(b) === b.name + ' (as on 15th December 2026)' && H.perfName(a) === a.name && W.mfBenchmarkPerfFor('Large Cap').every(x => !/as on/.test(x.name)), H.perfName(b));
+    W.MF_BENCHMARK_PERF['Mid Cap Fund'] = [{ name: 'NIFTY Midcap 150 - TRI', r1y: 0.1 }];
+    r = await W.REFRESH.parseMfMonitor(file('m2.xlsx', { 'Large Cap Fund': [EQ, [a.name, 5, null, 7, 8, '2010-01-01', 70, 30, null, null], [b.name, 5, null, null, null, '2010-01-01']] }), { asOn: '29th December 2026' });
+    const tag = n => (W.mfBenchmarkPerfFor(n)[0] || {}).name;
+    check('a blank return beside filled ones clears, a row with no return keeps figure and date', a.r1m === null && a.r1y === 0.07 && b.r1m === 0.01 && H.perfName(b).endsWith('(as on 15th December 2026)') && H.perfName(a) === a.name, [a.r1m, a.r1y, b.r1m, H.perfName(b)].join());
+    check('index rows of a sheet the file does not hold keep their date', tag('Mid Cap') === 'NIFTY Midcap 150 - TRI (as on 28th December 2026)' && W.MF_BENCHMARK_DATE['Large Cap Fund'] === '28th December 2026', [tag('Mid Cap'), JSON.stringify(W.MF_BENCHMARK_DATE)].join());
+    D.performance = '28th December 2026'; a.r1m = 0.02;
+    check('a PMS and a SIF are not touched by the mutual fund file', H.perfName(pms) === pms.name && !('perf_as_on' in sif));
+    check('the header line names the Direct date while it differs', /mutual fund Direct plans/.test(W.dataDatesLine()), W.dataDatesLine());
+    check('market caps are one split: a blank cell is zero', [a.mcap_large, a.mcap_mid, a.mcap_small, a.mcap_other].join() === '0.7,0.3,0,0', [a.mcap_large, a.mcap_mid, a.mcap_small, a.mcap_other].join());
+    check('a hybrid fund gets its yield figures, a blank one clears', Math.abs(hy.ytm - 0.074) < 1e-9 && hy.avg_maturity === 0.27 && hy.mod_duration === null, [hy.ytm, hy.avg_maturity, hy.mod_duration].join());
+    r = await W.REFRESH.parseMfMonitorDirect(file('d.xlsx', { 'Large Cap Fund': [EQ, ['ZZ Alpha Fund-Direct Plan(G)', 5, 4, 7, 9, day('2013-01-01'), 70, 30, null, null], [sif.name + ' - Direct Plan', 5, 4, null, 9, day('2026-01-01')]] }), { asOn: '28th December 2026' });
+    const da = H.toDirect(a), db = H.toDirect(b); W.PLAN_SHOWN = 'Direct';
+    check('Direct upload: only the Direct date moves, and the Direct launch date is stored', r.ok && D.performanceDirect === '28th December 2026' && da.inception === '2013-01-01' && a.inception === '2010-01-01', r.error || da.inception);
+    check('Direct upload: a plan the file does not name keeps its date', H.perfName(db) === b.name + ' (as on 15th December 2026)' && H.perfName(da) === a.name, H.perfName(db));
+    check('Direct upload: a SIF row is not taken on the mutual fund card (C164)', !W.DIRECT_PERF[sif.name]);
+    check('one date again: the header line is short', !/mutual fund Direct plans/.test(W.dataDatesLine()));
+    reset();
+    const many = Array.from({ length: 30 }, (_, i) => ['ZZ F' + i + ' Fund(G)-Direct Plan', 5, 1, 2, 3]);
+    r = await W.REFRESH.parseMfMonitor(file('Daily MF monitor.xlsx', { 'Large Cap Fund': [EQ].concat(many) }), { asOn: '28th December 2026' });
+    check('a Direct file on the Regular choice is refused and nothing changes', !r.ok && /holds Direct plans/.test(r.error) && W.MASTER.length === 5 && D.performance === '15th December 2026', r.error);
+    r = await W.REFRESH.parseMfMonitorDirect(file('d.xlsx', { 'Large Cap Fund': [EQ].concat(many.map((x, i) => ['ZZ F' + i + ' Fund-Reg(G)'].concat(x.slice(1))), [['ZZ Alpha Fund-Direct Plan(G)', 5, 4, 7, 9]]) }), { asOn: '28th December 2026' });
+    check('a Regular file on the Direct choice is refused and nothing changes', !r.ok && /holds Regular plans/.test(r.error) && !('performanceDirect' in D) && W.DIRECT_PERF[a.name].r1m === 0.02, r.error || r.message);
+    r = await W.REFRESH.parseMfMonitor(reg, { asOn: '28th December 2026', rawSi: true });
+    check('the monthly bake gets no session field', r.ok && !('performanceDirect' in D) && W.MASTER.every(f => !('perf_as_on' in f)));
+    const inp = v => W.PctInput({ value: v, onCommit: noop }).props;
+    check('a missing return is an empty cell with a dash, not 0.00 (C131)', inp(null).value === '' && inp(null).placeholder === '\u2014' && inp(0).value === '0.00' && inp(0.1).value === '10.00');
+  } catch (e) { check('one-plan uploads', false, e.stack); }
+  [W.MASTER, W.DIRECT_PERF, , W.MF_BENCHMARK_PERF] = keep; delete D.performanceDirect; Object.assign(D, keep[2]); W.PLAN_SHOWN = 'Regular';
+  // ---- every printed column holds the figure its heading names: five tables and their index rows, on screen, in the deck and in Excel (C67) ----
+  {
+    const KEY = { '1M': 'r1m', '3M': 'r3m', '6M': 'r6m', '1Y': 'r1y', '2Y': 'r2y', '3Y': 'r3y', '5Y': 'r5y', '10Y': 'r10y', 'S.I.': 'si', SI: 'si', Large: 'mcap_large', Mid: 'mcap_mid', Small: 'mcap_small', Others: 'mcap_other', YTM: 'ytm', 'Avg Mat': 'avg_maturity', 'Mod Dur': 'mod_duration' };
+    const keyOf = h => KEY[String(h).trim().replace(/ %$/, '')], YEARS = ['avg_maturity', 'mod_duration'], val = {}; [...new Set(Object.values(KEY))].forEach((k, i) => { val[k] = YEARS.includes(k) ? i + 1.25 : (i * 1.11 + 1.37) / 100; });
+    const shown = k => YEARS.includes(k) ? val[k].toFixed(2) : (val[k] * 100).toFixed(2) + '%', RETS = Object.values(KEY).filter(k => /^r\d|^si$/.test(k)), ix = { name: 'ZZ Index' }; RETS.forEach(k => { ix[k] = val[k]; });
+    const mk = (n, ac, pc, sc) => Object.assign({ name: 'ZZ ' + n, asset_class: ac, product_class: pc, sub_category: sc, aum: 100, inception: '2010-01-01', irr_low: 0.1, irr_high: 0.12 }, val);
+    const list = [mk('Eq Fund', 'Equity', 'Mutual Fund', 'Large Cap'), mk('Hy Fund', 'Hybrid', 'Mutual Fund', 'Arbitrage'), mk('Debt Fund', 'Debt', 'Mutual Fund', 'Corporate Bond'), mk('My PMS', 'Equity', 'PMS', 'Equity PMS'), mk('My AIF', 'Equity', 'AIF', 'AIF CAT III - Listed Equity')];
+    const kMf = W.mfBenchmarkPerfFor, kPms = W.pmsBenchmarkPerfFor; W.mfBenchmarkPerfFor = s => /PMS|AIF/.test(s) ? [] : [ix]; W.pmsBenchmarkPerfFor = s => /PMS|AIF/.test(s) ? [ix] : [];
+    const wrong = []; let cells = 0;
+    const grid = (where, rows) => { let head = null; for (const r of rows) { if (r.filter(c => keyOf(c)).length > 5) { head = r; continue; } const idx = r[0] === ix.name; if (!head || !idx && !list.some(f => f.name === r[0])) continue;
+      head.forEach((h, j) => { const k = keyOf(h); if (!k) return; const want = idx && !RETS.includes(k) ? null : k, got = r[j + r.length - head.length]; if (want === null ? got == null || got === '' || got === '\u2014' : typeof got === 'number' ? Math.abs(got - val[k]) < 0.00006 : got === shown(k)) cells++; else if (!(idx && (got == null || got === '\u2014'))) wrong.push([where, r[0], h, got].join(' ')); }); } };
+    const trs = (n, out) => { if (n == null || typeof n !== 'object') return out; if (Array.isArray(n)) { n.forEach(x => trs(x, out)); return out; } if (typeof n.type === 'function') return trs(n.type(Object.assign({}, n.props, { children: n.kids })), out); if (n.type === 'tr') out.push(n.kids.flat(Infinity).filter(x => x && x.type).map(text)); else trs(n.kids, out); return out; };
+    try {
+      grid('screen', trs(W.PerformanceTab({ selected: sel(list) }), [])); const s1 = cells;
+      await EX.exportPpt(sel(list), 100, 'Cr'); Pptx.last.slides.forEach(s => s.items.filter(i => i.r).forEach(i => grid('deck', i.r.map(r => r.map(c => String(c.text)))))); const s2 = cells;
+      let wb = null; const wf = XLSX.writeFile; XLSX.writeFile = b => { wb = b; }; try { EX.exportXlsx(sel(list), 100, M); } finally { XLSX.writeFile = wf; }
+      for (const n of ['Equity MF', 'Hybrid MF', 'Debt MF', 'PMS', 'AIF']) grid('Excel ' + n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null }));
+      check('performance tables: every column holds the figure its heading names', !wrong.length, wrong.slice(0, 12).join(' | '));
+      check('... on screen, in the deck and in Excel', s1 > 80 && s2 - s1 > 60 && cells - s2 > 80, [s1, s2 - s1, cells - s2].join());
+    } catch (e) { check('the performance tables render', false, e.stack); }
+    W.mfBenchmarkPerfFor = kMf; W.pmsBenchmarkPerfFor = kPms;
+  }
+  // the shipped figures: every market-cap split of a fund adds up, and no return stands without a file behind it (C135, C136)
+  const cap = f => ['mcap_large', 'mcap_mid', 'mcap_small', 'mcap_other'].map(k => f[k]), bad = M.filter(f => W.isMfRow(f) && f.mcap_large != null && Math.abs(cap(f).reduce((x, v) => x + (v || 0), 0) - 1) > 0.02);
+  check('equity market-cap splits of the mutual funds and ETFs add up to 100%', bad.length === 0, bad.slice(0, 5).map(f => f.name).join(' | '));
+  check('unclaimed plans show no return', M.filter(f => /unclaimed/i.test(f.name)).every(f => H.PERF_KEYS.every(k => H.perfValue(f, k) == null)));
   console.log(`  ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();
