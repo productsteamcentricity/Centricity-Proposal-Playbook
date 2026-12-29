@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 28-Dec-2026 (TASK-118) - MOD-07, branch `data/nippon-reit-pms` from `origin/main` `e9b4daa`: Nippon REITs & InvITs Income Portfolio added (D143; MASTER 7,740; S49 when merged). TASK-117 released (PR #144, merge `e9b4daa`, live 7 of 7, S48). Next free: TASK-119, D144, C167, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (TASK-119) - MOD-07, branch `data/performance-check` from `origin/main` `0feb317`: every performance figure compared with its source file; dates per plan and per row, hybrid debt figures, launch dates and market-cap cells corrected, APMI returns and Lump Sum for the Nippon REIT PMS (D144; S50 when merged). TASK-118 released (PR #145, merge `f572e65`, live 7 of 7, S49). The open issues run in three parallel sessions: TASK-120 (tools), TASK-121 (sibling files), TASK-122 (documents, the owner's question list). Next free: TASK-123, D145, C168, EX-04, OPS-17, MOD-08._
+
+_Previous update: 28-Dec-2026 (TASK-118) - MOD-07, branch `data/nippon-reit-pms` from `origin/main` `e9b4daa`: Nippon REITs & InvITs Income Portfolio added (D143; MASTER 7,740; S49 when merged). TASK-117 released (PR #144, merge `e9b4daa`, live 7 of 7, S48). Next free: TASK-119, D144, C167, EX-04, OPS-17, MOD-08._
 
 _Previous update: 23-Dec-2026 (TASK-117) - MOD-07, branch `feat/sif-date` from `origin/main` `550e831`: SIF rows print their own date where it differs from the mutual fund date (D142; S48 when merged); C141, C165 closed. TASK-116 released (PR #143, merge `550e831`, live 7 of 7, S47). Next free: TASK-118, D143, C167, EX-04, OPS-17, MOD-08._
 

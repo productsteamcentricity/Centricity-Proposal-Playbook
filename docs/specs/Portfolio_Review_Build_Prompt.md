@@ -4,6 +4,8 @@
 > **Note (16-Oct-2026):** this is the spec for the separate Portfolio Review project, kept here for
 > reference. Client names and the sample portfolio's figures have been removed from this public copy
 > (`docs/DECISIONS.md` D64); the expected values live in the privately held sample workbook.
+> Where it describes this dashboard's name matcher, overlap calculation and issuer parser, it describes
+> them as they used to be: for the dashboard, the code wins (`docs/ARCHITECTURE.md` §5).
 
 > Paste this entire document into a **new Claude project chat ("Portfolio Review")** as the first message. Then, separately, upload (a) the monthly/weekly **reference data files** (analytics + performance) and (b) one **client base file** to generate from. The agent must produce a single self-contained `Portfolio_Review.html` dashboard that ingests a client's existing-holdings Excel and outputs a downloadable PowerPoint (and matching Excel) of the **6 core review slides + an Observations slide**, in Centricity's exact design language.
 >

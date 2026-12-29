@@ -19,19 +19,18 @@
 > D60–D69 in `docs/DECISIONS.md`. The in-force data dates are in `docs/PROJECT_STATE.md` (note: §11.3's
 > "fund managers 31 Aug" is no longer true — the Sep bake replaced that roster).
 >
-> **Corrections to the text below (KNOWN_ISSUES E2):** §2.1 "`merge_*.js` (15 scripts)" — there are 12.
-> §11.2 / §13 "every tool defaults to `index.html` beside the script" — 18 tools default to
-> `site/index.html`, three default their own sibling in `site/` (`merge_sif_monitor.js --sibling`,
-> `update_market_slides.js --js`, `update_closing_slides.js --sibling`), three need
-> `--html site/index.html`, and `verify_page.js` takes the folder (default `site`). §5 Pages
-> "main / (root)" — superseded by D63 (Actions publishes `site/`).
-> §11.1 omits `Exit Load & Expected IRR Return Range.xlsx`, the source of the expected-IRR bands.
-> §13 used to list `add_reckoner_funds.js --pms`, which never did anything (the row is now
-> corrected). §14 item 8: Mirae Asset Platinum Hybrid now has a look-through, and SBI Magnum Equity
-> Ex-Top 100 Long-Short does not.
-> §14 item 12: `parseAnalytics` is not dead — the tools run it offline. Tool behaviour has since been
-> hardened (dry runs exit 1 on a failed gate, atomic writes, strict `--as-on` labels; D72); the current CLI
-> reference is `tools/README.md`.
+> **Corrections to the text below (KNOWN_ISSUES E2, brought up to date 30-Dec-2026):** §2.1
+> "`merge_*.js` (15 scripts)": there were 12 at the handover and there are 13 now. §11.2 / §13 "every tool
+> defaults to `index.html` beside the script": the tools default to `site/index.html` (the SIF and slide
+> tools to their own sibling in `site/`), except `merge_pms_performance.js`, `pin_pms_alias.js` and
+> `merge_reckoner.js`, which need `--html site/index.html`; `verify_page.js` takes the folder. §5 Pages
+> "main / (root)": superseded by D63 (Actions publishes `site/`). §11.1 omits
+> `Exit Load & Expected IRR Return Range.xlsx`, the source of the expected-IRR bands. §13 used to list
+> `add_reckoner_funds.js --pms`, which never did anything (the row is corrected). §14 items 2, 3, 8 and 12
+> are marked in place. Tool behaviour has since been hardened (dry runs exit 1 on a failed gate, atomic
+> writes, strict `--as-on` labels; D72). The current CLI reference is `tools/README.md`, the current monthly
+> procedure `docs/MONTHLY_UPDATE_PROCESS.md`. §3 and §6 to §10 describe the product as on 14-Oct-2026:
+> later changes are in `docs/DECISIONS.md` and `CHANGELOG.md`.
 >
 > **Since 19-Oct-2026 (PRs #7–#14):** hand pins (§11.4, §12) live in `tools/data/pins.json` (D75);
 > `merge_sif_monitor.js` requires `--as-on`; the §13 table was updated in place for the new flags.
@@ -144,10 +143,10 @@ The zip is the git repo, so it contains only the **46 tracked files**. The `.git
 | **Deploy set (6, ship together)** | `index.html`, `Centricity_ExtraSlides.js`, `Centricity_PMS_AIF_Terms.js`, `Centricity_June_Refresh.js`, `Centricity_IRR_Offshore.js`, `Centricity_SIF_Refresh.js` |
 | Site extras | `robots.txt` (Disallow all), `.gitignore` |
 | Docs | `CLAUDE.md`, `README.md` (**stale, do not follow it**), `*_Prompt.md` runbooks and build specs, `HANDOVER_PRD.md` (this file, once committed) |
-| Monthly tools (Node) | `rename_schemes.js`, `bake_month.js`, `fill_variant_analytics.js`, `rekey_sif_analytics.js`, `merge_*.js` (15 scripts), `pin_pms_alias.js`, `add_reckoner_funds.js`, `fold_duplicate_names.js`, `rebuild_directperf.js`, `update_market_slides.js`, `update_closing_slides.js`, `verify_page.js` |
+| Monthly tools (Node) | `rename_schemes.js`, `bake_month.js`, `fill_variant_analytics.js`, `rekey_sif_analytics.js`, `merge_*.js` (12 scripts in the zip; 13 in `tools/` today), `pin_pms_alias.js`, `add_reckoner_funds.js`, `fold_duplicate_names.js`, `rebuild_directperf.js`, `update_market_slides.js`, `update_closing_slides.js`, `verify_page.js` |
 | One-off / idempotent tools | `fold_index_funds.js`, `split_sif_add_mld.js` |
 | Libraries | `blocklib.js` (brace-matching block splicer, required by most tools), `pptx.js`, `reck_parse.js`, `reck_narrative.js` (zero-dependency .pptx readers) |
-| Python (optional) | `build_risk_matrix.py` (the canonical RISK_MATRIX derivation; needs pandas, numpy and openpyxl) |
+| Python (optional) | `build_risk_matrix.py` (an older RISK_MATRIX derivation, not validated for production; the route in use is Node, D43 and D136; needs pandas, numpy and openpyxl) |
 | Unused artefact | `Centricity_Risk_Matrix.js`. It is tracked but **not loaded**: its content is baked inline. Do not add a `<script>` tag for it. |
 
 ### 2.2 NOT in the zip: recreate these
@@ -359,6 +358,10 @@ http.createServer((req, res) => {
 
 ## 5. New repository and hosting
 
+> **Superseded (D60, D63). Do not follow this section.** GitHub Actions publishes `site/` from `main` of
+> `productsteamcentricity/Centricity-Proposal-Playbook`: see `docs/DEPLOYMENT.md`. The text below describes
+> the outgoing owner's hosting and the one-time transfer.
+
 The current production site is **GitHub Pages**, served from branch `main`, root folder, of `magazineishita1108-boop/Centricity-Proposal-Playbook`. The site path is `https://magazineishita1108-boop.github.io/Centricity-Proposal-Playbook/`, and it currently returns HTTP 200.
 
 ### Steps to stand up the new home
@@ -403,7 +406,7 @@ The current production site is **GitHub Pages**, served from branch `main`, root
 | `MF_BENCHMARK_PERF` | 47 sheets | `{sheet: [{name, mtd, r1m … r10y}]}` |
 | `PMS_PERFORMANCE` | pms 692, aif 12, benchmarks 4 | per-scheme returns and risk stats |
 | `PMS_PERF_ALIAS` | 27 (4 null) | MASTER name → PMS performance name. `null` blocks a match. |
-| `RISK_MATRIX` | 1,088 (966 with metrics, 433 with `rr`) | `{be, sd, al, so, sh, co, ir, dc, rr, bm}` |
+| `RISK_MATRIX` | 1,088 (966 with metrics, 433 with `rr`) | `{be, sd, al, so, sh, co, ir, dc, rr, bm, fl?}` (`fl`: reliability note, on a flagged fund only, D74) |
 | `PMS_AIF_TERMS` | 73 | `{name: [exit_load, irr_low, irr_high]}` |
 | `EXTRA_SLIDES` | 6 keys, 11 images | `{marketDivider, portfolioDivider, annexureDivider, market:[6], disclaimer, thankyou}` |
 | `DATA_DATES` | 5 keys | performance, analytics, sif, pms, riskMatrix |
@@ -473,7 +476,8 @@ The page has a sticky black-to-gold header, then a three-column layout:
     Forward") | "Custom (uploaded)" (upload any image). The choice is not stored: every page load starts on Centricity.
   - The logo shows top-right of the header (40px high, at most 200px wide).
   - It is mirrored to `window.__SELECTED_LOGO`, which **every PPT slide** shows (from the slide masters, §9.2).
-- Footer: "Performance as on {DATA_DATES.performance} & Analytics as on {DATA_DATES.analytics}".
+- Footer: "Performance as on {date of the plan shown} & Analytics as on {DATA_DATES.analytics}". Since D144 (`window.perfDateOf`) the
+  first date is that of the plan shown: in Direct mode after a Direct monitor upload, that file's date; else `DATA_DATES.performance`.
 
 ### 7.2 Section titles (exact)
 
@@ -1031,6 +1035,13 @@ Breakpoints:
 
 ## 11. Monthly update runbook
 
+> **Superseded. Follow `docs/MONTHLY_UPDATE_PROCESS.md` (Part B), not the commands below.** Since this was
+> written the tools moved to `tools/` (run from the repository root), several need new flags (for example
+> `--nav-date` for the bake and `--ratio base` for the expense ratio, D129), and steps were added (stock
+> returns, Direct SIF, debt fund ranges). The risk ratios are no longer a desk file: they come from the MF
+> Screener data pack (D86, D136; steps 10a and 10b). The expected-IRR bands come from
+> `Exit Load & Expected IRR Return Range.xlsx`, which §11.1 does not list.
+
 ### 11.1 Inputs (the desk sends these each cycle)
 
 The outgoing owner kept them in `Desktop\AI Dashboard Updates\For Centricity Proposal Playbook Portal\<Mon YYYY>\`, with an `Analytics\` subfolder.
@@ -1084,7 +1095,7 @@ node merge_pms_aif_analytics.js "<PMS & AIF Analytics ....xlsx>" --as-on "..." -
 node verify_page.js .
 ```
 
-Each tool also accepts `--html <path>`; it defaults to `index.html` beside the script. `merge_sif_monitor.js` takes `--sibling`, and `update_market_slides.js` takes `--js`.
+Each tool also accepts `--html <path>` (default `site/index.html`; three tools have no default, see the note at the top). `merge_sif_monitor.js` takes `--sibling`, and `update_market_slides.js` takes `--js`.
 
 ### 11.3 Cycle status at handover: what is due next
 
@@ -1182,7 +1193,9 @@ These are carried over from the outgoing owner's working notes.
 
 ## 13. Tools reference (CLI)
 
-All tools are dry-run unless `--apply` is passed. All default to `index.html` beside the script.
+All tools are dry-run unless `--apply` is passed. They default to `site/index.html`, except
+`merge_pms_performance.js`, `pin_pms_alias.js` and `merge_reckoner.js`, which need `--html site/index.html`.
+Not every newer tool and flag is in this table: `tools/README.md` is the reference.
 
 | Tool | CLI |
 |---|---|
@@ -1194,7 +1207,7 @@ All tools are dry-run unless `--apply` is passed. All default to `index.html` be
 | rebuild_directperf.js | `<Direct monitor.xlsx> [--apply]` |
 | merge_de_universe.js | `<Analytics/Listed Direct Equity_<Month>.xlsx> [--apply]` |
 | merge_direct_equity_returns.js | `<Listed Direct Equity_<date>.xlsx> [--allow-coverage-drop] [--apply]` |
-| merge_expense_exitload.js | `--expense <xlsx> --exitload <xlsx> [--apply]` |
+| merge_expense_exitload.js | `--expense <xlsx> --ratio base --month-end YYYY-MM-DD [--apply]`, then `--exitload <xlsx> [--apply]` (D129) |
 | merge_sif_monitor.js | `<SIF Monitor.xlsx> --as-on "<date>" --nav-date YYYY-MM-DD [--sibling] [--apply]` (both dates required; the Regular file only) |
 | merge_fund_managers.js | `<Fund Manager Data.xlsx> [--apply]` |
 | merge_risk_matrix.js | `<Fund Risk Ratios ....xlsx> --as-on "31 Oct 2026" [--apply]` |
@@ -1217,13 +1230,13 @@ All tools are dry-run unless `--apply` is passed. All default to `index.html` be
 ## 14. Known gaps, debt and open items (inherited; do not fix during transfer)
 
 1. Fold siblings 3–5 into the embedded blocks (six-file deploy → fewer files). This is standing intent, not urgent.
-2. `README.md` is stale. It describes `tools/*.py` and cdnjs, and neither exists. Rewrite it after the transfer.
-3. **45 funds show risk stats that their own source flags as unreliable** (NAV split or β < 0.30). The `Data Flags` tab is not surfaced in the UI. Fixing this is a feature, not a refresh.
+2. ~~`README.md` is stale. It describes `tools/*.py` and cdnjs, and neither exists.~~ Rewritten since the transfer.
+3. **45 funds show risk stats that their own source flags as unreliable** (NAV split or β < 0.30). The `Data Flags` tab is not surfaced in the UI. Fixing this is a feature, not a refresh. (Fixed since: a flagged fund carries a dagger and a footnote, D74.)
 4. `Mosaic Multiyield Fund Series I` carries a Select badge, but the deck now recommends Series II, which MASTER lacks.
 5. `Motilal Oswal Gift City India Equity Fund – Inbound` (deck) has no MASTER record.
 6. `Prism Hybrid Long-Short Fund` has no AMC prefix.
 7. `360 ONE Balanced Hybrid Fund` is absent from the Monitor, so it is not in MASTER.
-8. Five SIFs have no look-through upstream: Kotak Infinity Hybrid, Mirae Platinum Hybrid, Quants Qsif Sector Rotation, Franklin Sapphire Equity, Tata Titanium Equity.
+8. Five SIFs have no look-through upstream: Kotak Infinity Hybrid, Mirae Platinum Hybrid, Quants Qsif Sector Rotation, Franklin Sapphire Equity, Tata Titanium Equity. (On 30-Dec-2026 the six SIFs without a look-through are Kotak Infinity Hybrid, Quants Qsif Sector Rotation, Franklin Sapphire Equity, Tata Titanium Equity, SBI Magnum Equity Ex-Top 100 and Tata Titanium Active Asset Allocator.)
 9. ~~The debt rating chart covers only the top-20 holdings.~~ Fixed 14-Oct-2026 (`72e1f1e`); see §8. The Top 20 Issuers table is still top-20 by design.
 10. There is no Python on the outgoing machine, so `RISK_MATRIX` has no `c` field and `RISK_MATRIX_BENCH_SD` is stale. Neither is read by the UI.
 11. Rf = 4.5% in the risk matrix is the desk convention. Re-confirm it with the desk.
@@ -1234,12 +1247,15 @@ All tools are dry-run unless `--apply` is passed. All default to `index.html` be
     - the L1238 `BENCHMARKS` description map
     - `aggEquity` / `aggDebt` (legacy)
     - `BONDS` / `PMS_HOLDINGS` empty globals
-    - `parseAnalytics` / `parseBonds` (no upload card)
+    - `parseAnalytics` / `parseBonds` (no upload card; `parseAnalytics` is not dead, the tools run it offline)
 13. Cosmetic inconsistencies to keep for parity: the Master Editor says "Section 6"; Portfolio Matrix and Equity tabs both carry the internal number 6.4. Several frozen-pane classes have no CSS.
 
 ---
 
 ## 15. Parity checklist: definition of done for the transfer
+
+> **Historical: the transfer is done.** The counts below are those of 14-Oct-2026. Today's are in
+> `docs/PROJECT_STATE.md`, "Latest verification".
 
 Run `node verify_page.js .` in the new repo. **It must print exactly:**
 

@@ -177,6 +177,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D141 | 21-Dec-2026 | The SIF Monitor upload card has Regular/Direct buttons like the MF Monitor card; Direct fills the Direct SIF returns of the plan switch for the session (TASK-116; reverses Q6 of D130) | UI / data | Active |
 | D142 | 23-Dec-2026 | SIF figures print their own date, on the row, where it differs from the mutual fund date: screen, deck, Excel (TASK-117) | UI / data | Active |
 | D143 | 28-Dec-2026 | Nippon REITs & InvITs Income Portfolio (PMS) added, range 10-12%; asset class REIT/InvIT, sub-category "REIT/InvIT PMS" (TASK-118) | Data | Active |
+| D144 | 30-Dec-2026 | A performance figure prints under its own date, per plan and per row; a blank monitor cell clears a debt figure and is zero in a market-cap split; Nippon REIT PMS on Lump Sum with APMI returns (TASK-119) | Data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2361,6 +2362,23 @@ and the entry says so. "—" means no date is recorded.
   by a like name. Not in Centricity Select. Net Asset Allocation counts it as equity, by the REIT/InvIT rule (C49). The strategy starts
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
+- **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D144 - Every performance figure under its own date; what a blank monitor cell means
+`Active` - 30-Dec-2026 (the owner's messages to the Moderator MOD-07; TASK-119) - **owner decision** (Lump Sum, the full check, the APMI returns); the rules are the Moderator's
+- **Decision:** the owner: "Use Lump Sum" (the Nippon REIT PMS); "check each and every data point in the performance sheet for correctness, fetch the
+  returns for Nippon India Reits & Invits Income Portfolio on APMI".
+- **Dates:** `perfDateOf` follows the plan shown (`PLAN_SHOWN`). `DATA_DATES.performanceDirect` and `perf_as_on` exist only after an upload in the browser
+  and are never baked: every bake loads both plans of one day. `rowDateOf` (was `sifDateOf`) gives the date a SIF or mutual fund row carries.
+- **Blank cells of the Regular monitor:** YTM, average maturity and modified duration are read on every sheet that has the columns, and a blank clears
+  the older figure. The four market-cap cells are one split and a blank beside filled ones is zero: in all 545 such rows of 15-Dec-2026 the filled
+  cells total 98-102%. All four blank: the split is kept.
+- **Blank returns in an upload:** beside filled cells of the row a blank clears the older return; a row without any return keeps its figures and their
+  date. Index rows of a sheet the file does not hold keep their date (`MF_BENCHMARK_DATE`). The monthly bake does not clear returns yet (TASK-120);
+  no baked return differed from the 15-Dec files.
+- **APMI:** "REITs and InvITs Income Portfolio" of Nippon Life India Asset Management (Multi Asset, discretionary), as on Nov-2026: 1M 1.94, 3M 0.65,
+  6M 7.14, since launch (1-Jan-2026) 7.02 absolute, AUM Rs 318.82 Cr. The 11 monthly returns on the page compound to 7.02.
+- **Source:** the owner's chat messages of 30-Dec-2026 (MOD-07); https://www.apmiindia.org/apmi/IaInsight.htm?IAID=2347.
 
 ### Process
 
