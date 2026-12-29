@@ -65,3 +65,4 @@ tracked files). Two precautions:
 | `verify_page.js` reports 0 script errors but the browser console shows an error | it runs the page in a Node vm without a DOM or the CDN libraries, so browser-only errors do not show there — always load the page in the browser too (`KNOWN_ISSUES.md` A23) |
 | A write fails with `EPERM` | OneDrive was syncing the file (`KNOWN_ISSUES.md` R6) for longer than the 6.3 s of retries (one `(rename of … blocked …)` line per retry); the atomic write left that file untouched, but a two-file tool may already have written its other file: check against the backup (`tools/README.md` §1 rule 4), then re-run the step |
 | `Filename too long` from git in temp folders | use a short path, or `git -c core.longpaths=true` |
+| A git, `gh`, PowerPoint or Git Bash command behaves oddly on this Windows setup | the known procedures and traps are in `project-control/REPOSITORY_AND_ENVIRONMENT_STATE.md` sections 14.4 and 15 |
