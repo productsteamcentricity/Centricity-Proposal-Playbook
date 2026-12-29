@@ -73,18 +73,16 @@ on 20-Aug and 28-Sep.)
 | 7 | Nothing: Claude calculates the 3M…5Y returns itself (step 6a, since November 2026, D125). A vendor file `Listed Direct Equity_<date>.xlsx` (with ISINs) still works and is the check | Listed stock returns |
 | 8 | `Expense Ratio_<Month>.xlsx` | Expense ratios |
 | 9 | `Exit Load_<Month>.xlsx` | Exit loads |
-| 10 | `SIF Monitor_<date>.xlsx` | SIF returns |
+| 10 | `SIF Monitor_<date>.xlsx` (Regular plans), and the Direct-plan SIF file when the desk sends it | SIF returns, Regular and Direct |
 | 11 | `Fund Manager Data_<date>.xlsx` | Fund manager names |
-| 12 | `Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx` — **not sent by the desk** (see below) | Portfolio Matrix (Beta, Sharpe, Sortino, …) |
+| 12 | The MF Screener data pack: you share it, **the desk does not send it** (see below) | Portfolio Matrix (Beta, Sharpe, Sortino, …) |
 | 13 | `Monthly Outlook Pagers_<Month>.pptx` — **the final issue** | The Market Update slides in every exported PowerPoint |
 | 17 (opt.) | `NAV Data as on <date>.xlsx` — **not sent by the desk** (see below) | Alternative way to compute the risk matrix |
 
-#12 and #17 were made in-house by the outgoing owner with a PowerShell + C# toolchain, from AMFI NAV
-history and Nifty index files downloaded by hand. Nobody sends them, and nobody builds them now. The
-owner's answer of 2-Nov-2026 (D86) is to get them from the MF dashboard (the Moderator reads that as its
-monthly data pack, which the owner shares: INFERRED); the tool that turns the pack into this layout is not
-built yet (TASK-022, `KNOWN_ISSUES.md` B8), so until it is the Portfolio Matrix cannot be refreshed. Do
-not ask the desk for them.
+#12 and #17 were made in-house by the outgoing owner with a PowerShell + C# toolchain; nobody sends them.
+Since 17-Dec-2026 (D86, D136) Claude makes the #12 risk-ratio workbook from the MF Screener data pack that
+you share (steps 10a and 10b). Without a new pack the Portfolio Matrix keeps its date. Do not ask the desk
+for either file.
 
 **When the monthly Reckoner is released (the "Reckoner cycle"; the deck is titled one month ahead of
 its data)**
