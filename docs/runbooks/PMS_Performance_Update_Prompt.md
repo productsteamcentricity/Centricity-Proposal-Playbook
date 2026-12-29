@@ -2,6 +2,9 @@
 > `tools/merge_pms_performance.js` then `tools/pin_pms_alias.js` (steps 12–13 of
 > `docs/MONTHLY_UPDATE_PROCESS.md` B4; details in `tools/README.md`). Keep this file for its units and
 > exit-load grammar reference only; its AUM rule, Top-Sector parsing and deploy steps are superseded.
+> Also out of date (30-Dec-2026): the template it names is not in the repository, the tool reads one
+> `Exit Load` column, and a run with a vendor file drops the rows that came from the Reckoner
+> (`docs/KNOWN_ISSUES.md` C57: read it before any PMS run).
 
 # Monthly PMS Scheme Performance Update — Prompt & Spec
 
@@ -54,7 +57,7 @@ Join key = **Scheme Name** (`AMC - Strategy`). Renames must be flagged in chat, 
 4. Spot-check ≥3 schemes raw→backend (AUM ÷1e7, one exit-load merge, one SD/alpha fraction, mcap_other derivation).
 5. Diff scheme names vs previous month: report new / dropped / likely-renamed (similar name, similar AUM) to the user.
 6. Verify edits via **Read tool** on index.html (bash mount can be stale mid-session — see memory note; if bash mount is stale, use a runtime override sibling instead of baking).
-7. Remind: deploy = upload `index.html` to GitHub Pages repo (magazineishita1108-boop/Centricity-Proposal-Playbook). `Centricity_Dashboard.html` sister copy has drifted (Jun-2026) — do not sync unless asked.
+7. Publish only through a branch and a pull request, all six files (`docs/DEPLOYMENT.md`). (This step used to say to upload `index.html` to the outgoing owner's repository, which is no longer used.)
 
 ## KNOWN DATA GAPS (Jun 2026)
 

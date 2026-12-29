@@ -518,6 +518,18 @@ They are now recorded here; TASK-071 moves them into the operator docs (DEVELOPM
 
 ---
 
+### 15.3 Later traps (added 30-Dec-2026; the three Git Bash ones re-tested that day)
+
+- `git show <ref>:.claude/...` (any `ref:path` whose path starts with a dot) is rewritten by Git Bash into a
+  Windows path and fails. Set `MSYS_NO_PATHCONV=1` for that command only, give other paths as `C:/...`, and
+  check that a variable holding a ref is not empty before any `git push`.
+- `grep -c $'\r'` counts every line of an LF file. Count carriage returns with `tr -cd '\r' < file | wc -c`.
+- `sha256sum <Windows path>` prints a leading `\` before the hash. Hash from standard input:
+  `sha256sum < file`.
+- Browser acceptance (recorded 2-Nov-2026, not re-tested): the built-in browser pane refused `localhost`, so the
+  run used headless Edge over DevTools with Excel and PowerPoint COM. `Browser.setDownloadBehavior` needs a
+  `downloadPath` written with backslashes. Those scripts are local only.
+
 ## 16. Local-only items that are sensitive or the only copy
 
 **Risk:** OneDrive.exe is not running, so nothing under `<repo>` is being synced: whether OneDrive's cloud holds

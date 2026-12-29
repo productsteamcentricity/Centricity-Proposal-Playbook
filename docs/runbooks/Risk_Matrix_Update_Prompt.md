@@ -1,7 +1,9 @@
-> **Status (16-Oct-2026):** historical runbook for the *Python* route. The route in use is
-> `node tools/merge_risk_matrix.js "<M>/Fund Risk Ratios & 3Y Rolling - All Funds (as on <date>).xlsx" --as-on "31 Oct 2026"`
-> (step 10 of `docs/MONTHLY_UPDATE_PROCESS.md` B4). Paths below predate the move: the page is
-> `site/index.html`, the script is `tools/build_risk_matrix.py` (see `tools/README.md` §5, unvalidated on pandas 3).
+> **Status (30-Dec-2026):** historical runbook for the *Python* route, which is not validated for production.
+> The route in use (steps 10a and 10b of `docs/MONTHLY_UPDATE_PROCESS.md` B4, D136): the owner shares the MF
+> Screener data pack, `node tools/datapack_risk_workbook.js` makes the
+> `Fund Risk Ratios & 3Y Rolling` workbook from it, and `node tools/merge_risk_matrix.js` writes it into
+> `site/index.html`. No desk file is needed. The steps below are kept for the method they describe; do not
+> follow them to publish.
 
 # Portfolio Matrix — Monthly Risk Matrix Refresh
 
@@ -17,13 +19,14 @@ dashboard reads the inline copy.
 ## Steps
 1. Generate the matrix JS:
    ```
-   python3 build_risk_matrix.py  "NAV Data as on <date>.xlsx"  "index.html"  "<AS_ON e.g. 31 Jul 2026>"  "Centricity_Risk_Matrix.js"
+   python -I tools/build_risk_matrix.py "NAV Data as on <date>.xlsx" site/index.html "<AS_ON e.g. 31 Jul 2026>" "<a .js path outside site/>"
    ```
 2. **Bake it into `index.html`** — replace the existing inline block (the `<script>` element that contains
    `window.RISK_MATRIX = {…}` … `window.RISK_MATRIX_BENCH_SD = {…}`) with the freshly generated content.
    (First time it replaced the old `<script src="Centricity_Risk_Matrix.js">` tag.) Back up index.html first
    (`index.html.bak_matrixbake_<date>`).
-3. Deploy `index.html`. The Portfolio Matrix tab and its PPT slide both read `window.RISK_MATRIX` at runtime.
+3. Publish only through a branch and a pull request, all six files (`docs/DEPLOYMENT.md`). The Portfolio Matrix
+   tab and its PPT slide both read `window.RISK_MATRIX` at runtime.
 
 ## Output schema (per fund, keyed by exact MASTER name)
 `c`=3Y CAGR%, `be`=Beta, `sd`=StdDev%, `so`=Sortino, `sh`=Sharpe, `ir`=Info Ratio, `dc`=Down Capture% (1dp),

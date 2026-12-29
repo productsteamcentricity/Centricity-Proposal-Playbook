@@ -43,10 +43,9 @@ overlap, tenure, liquidity, name matching), parsers under `window.REFRESH`, expo
 Monthly workbooks from the desk and vendors (MF Monitor, analytics, expense/exit load, SIF monitor,
 fund managers, market deck, PMS performance, the Reckoner deck...). They are sensitive and
 never committed; they live in `monthly-updates/` on the owner's machine. The two Portfolio Matrix inputs
-(Fund Risk Ratios, NAV Data) are not desk files and are not built in-house any more (KNOWN_ISSUES B8). The
-owner's answer of 2-Nov-2026 (D86) is to get them from the MF dashboard; the Moderator reads that as its
-monthly data pack, which the owner shares (INFERRED), and the tool that would turn the pack into the
-workbook layout is not built (TASK-022, KNOWN_ISSUES C46). Each refresh is recorded in
+(Fund Risk Ratios, NAV Data) are not desk files and are not built in-house any more (KNOWN_ISSUES B8). Since
+17-Dec-2026 (D86, D136) the Fund Risk Ratios workbook is made by `tools/datapack_risk_workbook.js` from the
+MF Screener data pack, which the owner shares. Each refresh is recorded in
 `docs/update-log/<YYYY-MM>_<Mon-YYYY>.md` with file names, as-on dates and SHA-256 fingerprints.
 Specification: [`INPUT_FILES.md`](INPUT_FILES.md).
 

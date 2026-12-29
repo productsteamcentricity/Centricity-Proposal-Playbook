@@ -402,7 +402,7 @@ exceptions are noted under their files:
 - **Who makes it (25-Oct-2026, handover export):** nobody sends this file. The outgoing owner
   computed it in-house from #17 with a PowerShell + C# toolchain (export
   `05_project_working_folder/_nav_risk_toolchain/`): Rf 4.5% (C11) and, since August, the textbook
-  Sortino (C35). On 2-Nov-2026 the owner decided (D86) that the inputs come from the MF dashboard (the Moderator reads this as its monthly data pack, INFERRED), and on 9-Nov-2026 accepted its definitions (D92, D93: the dashboard's Sortino with a note; date, coverage, benchmark and alpha, daggers and wording); until the tool that turns the pack into this layout (TASK-022) is merged, the October risk matrix has no producer
+  Sortino (C35). On 2-Nov-2026 the owner decided (D86) that the inputs come from the MF dashboard (the Moderator reads this as its monthly data pack, INFERRED), and on 9-Nov-2026 accepted its definitions (D92, D93: the dashboard's Sortino with a note; date, coverage, benchmark and alpha, daggers and wording); the tool that turns the pack into this layout is `tools/datapack_risk_workbook.js` (TASK-022, D136, 17-Dec-2026)
   (`KNOWN_ISSUES.md` B8).
 
 ### 13. Market Update deck ("Monthly Outlook Pagers")
@@ -746,7 +746,7 @@ first written 16-Oct-2026, updated 25-Oct-2026 with the handover export):
 | Bond lists name the desk only by sheet; the 06-Aug list names none | The desk depends on the owner's instruction | The current Bond List for both desks, with the desk named in the file |
 | The latest `Exit Load & Expected IRR Return Range` is the 23-Jun-2026 file | 99 MF/ETF/SIF records have no IRR band (C24) | The current version |
 | The GIFT City list dates from June-2026 | — | Confirmation that it is unchanged, or a new list |
-| #12 Fund Risk Ratios and #17 NAV Data were made in-house by the outgoing owner | No producer for the Oct-2026 risk matrix (B8) | Not a desk request: the owner answered on 2-Nov-2026 (D86) that they come from the MF dashboard; the bridge (TASK-022) is not built |
+| #12 Fund Risk Ratios and #17 NAV Data were made in-house by the outgoing owner | No producer for the Oct-2026 risk matrix (B8) | Not a desk request: the owner answered on 2-Nov-2026 (D86) that they come from the MF dashboard; the bridge was built on 17-Dec-2026 (TASK-022, D136) |
 
 **Next regular cycle (data as on 31-Oct-2026).** Ask for inputs #1–#11 and #13 after month-end; #12
 and #17 are not sent by anyone (B8). Ask for the "November 2026" Reckoner cycle (#14–#16) when it is
