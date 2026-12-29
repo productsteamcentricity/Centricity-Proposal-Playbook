@@ -124,11 +124,22 @@
         // Returns only. A Date cell reads as epoch milliseconds through Number(), and an absurd
         // magnitude means the column was mis-identified — reject rather than store 1760898590000%.
         function pctToDec(v) {
-          if (v == null || v === '') return null;
+          if (v == null || String(v).trim() === '') return null;
           if (v instanceof Date) return null;
           var n = Number(v); if (!isFinite(n)) return null;
           var d = n / 100;
           return Math.abs(d) > 10 ? null : d;   // beyond 1000% is a mis-mapped column, not a return
+        }
+        // The value of a cell of a mapped column: a return as a decimal, an AUM as it stands; null = no figure.
+        function cellVal(field, v) {
+          if (field !== 'aum') return pctToDec(v);
+          return v == null || String(v).trim() === '' || v instanceof Date || !isFinite(Number(v)) ? null : Number(v);
+        }
+        // What a row holds beside its name: 2 = a figure (a return or an AUM), 1 = only a launch date, exit load or asset
+        // type, 0 = nothing: a category heading or a footnote.
+        function rowKind(p, r) {
+          if (Object.keys(p.colMap).some(function (ci) { return cellVal(p.colMap[ci], cv(p.sheet, r, parseInt(ci, 10))) != null; })) return 2;
+          return Object.keys(p.metaMap).some(function (k) { var v = cv(p.sheet, r, p.metaMap[k]); return v != null && String(v).trim() !== ''; }) ? 1 : 0;
         }
         function norm(s) { return _normSif(s); }
         function fmtAsOnLite(d) { var M = ['January','February','March','April','May','June','July','August','September','October','November','December']; var day = d.getDate(), j = day % 10, k = day % 100; var s = (j === 1 && k !== 11) ? 'st' : (j === 2 && k !== 12) ? 'nd' : (j === 3 && k !== 13) ? 'rd' : 'th'; return day + s + ' ' + M[d.getMonth()] + ' ' + d.getFullYear(); }
@@ -172,9 +183,11 @@
           var keys = [f.sif_raw, f.name, (f.sif_amc ? f.name.slice(String(f.sif_amc).length) : '')];
           keys.forEach(function (k) { var nk = norm(k); if (nk && !index[nk]) index[nk] = f; });
         });
-        function matchRec(nm) {
+        // By the whole name; by a part of the name only for a row with figures, so a category heading never matches a SIF (C90).
+        function matchRec(nm, kind) {
           var nk = norm(nm); if (!nk) return null;
           if (index[nk]) return index[nk];
+          if (kind !== 2) return null;
           var hits = sifRecs.filter(function (f) {
             var a = norm(f.sif_raw), b = norm(f.name);
             return (a && (a.indexOf(nk) >= 0 || nk.indexOf(a) >= 0)) || (b && (b.indexOf(nk) >= 0 || nk.indexOf(b) >= 0));
@@ -275,7 +288,13 @@
             + (off.length ? ' \u00b7 not on the page: ' + off.length + ' (' + off.slice(0, 3).join(', ') + ')' : '') };
         }
 
-        var direct = opts.plan === 'Direct', DIRECT_NAME = /\bdir(ect)?\b/i;
+        var direct = opts.plan === 'Direct', DIRECT_NAME = /\bdir(ect)?\b/i, NOT_A_SCHEME = /benchmark|average|^total|nifty|^index\b/i;
+        // The user may take a refused file for a wrong date, so the message names the date that stays and the button to choose.
+        function refuseOtherPlan(nm) {
+          var mine = direct ? 'Direct' : 'Regular', theirs = direct ? 'Regular' : 'Direct', at = (window.DATA_DATES || {})[direct ? 'sifDirect' : 'sif'];
+          throw new Error('This file holds ' + theirs + ' plans ("' + nm + '"), not ' + mine + ' ones, so nothing was changed. The ' + mine + ' SIF figures stay '
+            + (/\d/.test(at || '') ? 'as on ' + at : 'as they were') + '. To load this file, choose ' + theirs + ' on the SIF Monitor card and upload it again.');
+        }
         var matched = 0, updatedFields = 0, missed = [], added = [], named = [];
         var freshSi = [];      // [record, absolute figure]: written after the rows, once the date is known
         var fileDate = null;   // an as-on date found inside the workbook
@@ -313,12 +332,21 @@
               return;
             }
           });
-          // "(G)-Direct Plan" or "-Dir(G)" in a scheme name is a Direct plan, "-Reg(G)" a Regular one: a file of the other plan is refused (C128, D141).
+          var plan = { sheet: sheet, range: range, HR: HR, nameCol: nameCol, colMap: colMap, metaMap: metaMap };
+          // "(G)-Direct Plan" or "-Dir(G)" in a scheme name is a Direct plan, "-Reg(G)" a Regular one: a file of the other plan is
+          // refused (C128, D141). The scheme rows decide: a heading or footnote that names the other plan counts only where a
+          // scheme row does not name its own plan (C142).
+          var REG_NAME = /\breg(ular)?\b/i, own = direct ? DIRECT_NAME : REG_NAME, other = direct ? REG_NAME : DIRECT_NAME;
+          var note = '', ownRows = 0, unnamed = 0;
           for (var dr = HR + 1; dr <= range.e.r; dr++) {
-            var dn = String(cv(sheet, dr, nameCol) == null ? '' : cv(sheet, dr, nameCol)).trim();
-            if (dn.length <= 120 && (direct ? /\breg(ular)?\b/i : DIRECT_NAME).test(dn)) throw new Error('This file holds ' + (direct ? 'Regular' : 'Direct') + ' plans ("' + dn + '"). Choose ' + (direct ? 'Regular' : 'Direct') + ' on the SIF Monitor card to load it; nothing was changed.');
+            var dn = String(cv(sheet, dr, nameCol) == null ? '' : cv(sheet, dr, nameCol)).trim(), kind = rowKind(plan, dr);
+            if (!dn || dn.length > 120) continue;
+            if (other.test(dn)) { if (kind) refuseOtherPlan(dn); note = note || dn; }
+            else if (own.test(dn)) { if (kind === 2) ownRows++; }
+            else if (kind === 2 && !NOT_A_SCHEME.test(dn)) unnamed++;
           }
-          plans.push({ sheet: sheet, range: range, HR: HR, nameCol: nameCol, colMap: colMap, metaMap: metaMap });
+          if (note && (unnamed || !ownRows)) refuseOtherPlan(note);
+          plans.push(plan);
         });
         if (direct) return writeDirect(plans);
         plans.forEach(function (p) {
@@ -326,12 +354,13 @@
           for (var r = HR + 1; r <= range.e.r; r++) {
             var nm = cv(sheet, r, nameCol);
             if (nm == null || String(nm).trim() === '') continue;
-            var low = String(nm).toLowerCase();
-            if (/benchmark|average|^total|nifty|^index\b/.test(low)) continue;
+            if (NOT_A_SCHEME.test(String(nm).trim())) continue;
             // Accord's disclaimer paragraph sits in the name column below the data. A scheme
             // name is short and a footnote is not \u2014 this also drops any other stray prose.
             if (String(nm).trim().length > 120) continue;
-            var rec = matchRec(nm);
+            var kind = rowKind(p, r);
+            if (!kind) continue;   // a category heading or a footnote
+            var rec = matchRec(nm, kind);
             if (!rec) {
               // New scheme: file it from the workbook's own "Asset Type" rather than guessing.
               // Needs a numeric AUM, the same bar parseMfMonitor sets for a fund row.
@@ -357,10 +386,8 @@
             var got = false, ret = false;
             Object.keys(colMap).forEach(function (ci) {
               var field = colMap[ci], raw = cv(sheet, r, parseInt(ci, 10));
-              var val = field === 'aum'
-                ? ((raw == null || raw instanceof Date || !isFinite(Number(raw))) ? null : Number(raw))
-                : pctToDec(raw);
-              if (val != null && !(typeof val === 'number' && isNaN(val))) { if (field === 'si') freshSi.push([rec, val]); else rec[field] = val; got = true; if (field !== 'aum') ret = true; updatedFields++; }
+              var val = cellVal(field, raw);
+              if (val != null) { if (field === 'si') freshSi.push([rec, val]); else rec[field] = val; got = true; if (field !== 'aum') ret = true; updatedFields++; }
             });
             if (metaMap.inception != null) {
               var id = launchDay(cv(sheet, r, metaMap.inception));
@@ -380,6 +407,9 @@
 
         var on = resolveAsOn(), asOnStr = on.asOnStr, navIso = on.navIso;
         var yearly = freshSi.filter(function (x) { return settleSi(x[0], x[1], navIso); }).length;
+        // A period that the Direct entry does not carry shows a dash in Direct mode, never this file's Regular figure (C166).
+        var dp = window.DIRECT_PERF || {}, periods = Object.keys(noDirect());
+        named.forEach(function (f) { var e = dp[f.name]; if (e) periods.forEach(function (k) { if (f[k] != null && !(k in e)) e[k] = null; }); });
         // A SIF without a return in the file keeps its figures, so it keeps their date (D142).
         var was = window.DATA_DATES && window.DATA_DATES.sif, kept = sifRecs.filter(function (f) { return named.indexOf(f) < 0; });
         if (asOnStr && window.DATA_DATES) {

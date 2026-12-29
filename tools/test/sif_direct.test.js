@@ -179,8 +179,8 @@ function book(rows, bench, file) {
   const snap = () => JSON.stringify([w.MASTER, w.DIRECT_PERF, w.DATA_DATES]), A = 'ZZ Alpha Long-Short Fund', BB = 'ZZ Beta Long-Short Fund';
   const refused = async (label, b, o, why) => { const was = snap(), res = await load(b, o); check('page upload refused, nothing changed: ' + label, !res.ok && why.test(res.error || '') && snap() === was, JSON.stringify(res)); };
   (async () => {
-    await refused('a Direct file with Regular chosen (C128)', buf, { asOn: '30th November 2026' }, /holds Direct plans .*Choose Direct/);
-    await refused('a Regular file with Direct chosen', fs.readFileSync(reg), { asOn: '30th November 2026', plan: 'Direct' }, /holds Regular plans .*Choose Regular/);
+    await refused('a Direct file with Regular chosen (C128)', buf, { asOn: '30th November 2026' }, /holds Direct plans .*not Regular ones, so nothing was changed\. The Regular SIF figures stay as on 30th November 2026\. To load this file, choose Direct on/);
+    await refused('a Regular file with Direct chosen', fs.readFileSync(reg), { asOn: '30th November 2026', plan: 'Direct' }, /holds Regular plans .*not Direct ones, so nothing was changed\. The Direct SIF figures stay as on .* choose Regular on/);
     await refused('a Direct file without any date', buf, { plan: 'Direct' }, /No date in the file/);
     const stranger = fs.readFileSync(book([['ZZ Alpha Fund(G)-Direct Plan', '2026-05-01', 1, 2, 3, 4]], bench, path.join(TMP, 'stranger.xlsx')));
     await refused('only a part of a page name (never matched)', stranger, { asOn: '2026-11-30', plan: 'Direct' }, /No Direct SIF plan matched/);
@@ -219,6 +219,42 @@ function book(rows, bench, file) {
     check('page upload, Direct: another date, a SIF not in the file shows a dash', res.ok && dp[BB].r1m === null && dp[BB].si === null && /now a dash: 2/.test(res.message), res.message);
     res = await load(one, { asOn: '2027-06-01', plan: 'Direct' });
     check('page upload, Direct: since inception a yearly rate from one year on (D123)', res.ok && dp[A].si_abs === false && dp[A].si < 0.045 && dp[A].si > 0.04, JSON.stringify(dp[A]));
+
+    // ---- 5. the rows of a monitor beside the schemes: headings and footnotes (C90, C142), and a new period (C166) ----
+    const page5 = async (rows, o) => { const p = runSib(sib, {}).W; p.DIRECT_PERF[A] = { r1m: 0.011, r3m: null, r6m: null, si: null };
+      const b = bare(rows, ['Scheme Name', 'AUM (Cr.)', '1 Month', '1 Year', 'Remark']), before = JSON.stringify([p.MASTER, p.DIRECT_PERF, p.DATA_DATES]);
+      const r = await p.REFRESH.parseSif(up(b, 'm.xlsx'), o || {}); return { p, r, a: p.MASTER.find(f => f.name === A), same: JSON.stringify([p.MASTER, p.DIRECT_PERF, p.DATA_DATES]) === before }; };
+    const RA = [A + '-Reg(G)', 500, 2, null, '1% for 1 year'], DA = [A + '(G)-Direct Plan', 500, 2, null, ''];
+    let q = await page5([['Alpha Long-Short Fund', null, null, null, 'a heading, no scheme'], RA.slice(0, 4)]);
+    check('C90: a heading row whose text is a part of a SIF name writes nothing to that SIF', q.r.ok && q.a.r1m === 0.02 && q.a.exit_load !== 'a heading, no scheme', q.a.exit_load);
+    q = await page5([['Equity Long Short Fund'], ['Alpha Long-Short Fund', '', ' ', ''], RA]);
+    check('C90: heading rows (blank text cells too) are not counted as unmatched and are no figure', q.r.ok && !/unmatched/.test(q.r.message) && q.a.aum === 500 && q.a.r1m === 0.02, q.r.message || q.r.error);
+    q = await page5([['Alpha Long-Short Fund', 500, 2]]);
+    check('C90: a row with figures still matches by a part of the name', q.r.ok && q.a.r1m === 0.02, q.r.error);
+    const note = w => ['Returns of the ' + w + ' plans are published in another file.'];
+    q = await page5([RA, note('direct')]);
+    check('C142: a footnote with the word "direct" does not refuse a Regular file', q.r.ok && q.a.r1m === 0.02, q.r.error);
+    q = await page5([DA, note('regular')], { plan: 'Direct' });
+    check('C142: a footnote with the word "regular" does not refuse a Direct file', q.r.ok && q.p.DIRECT_PERF[A].r1m === 0.02, q.r.error);
+    for (const [label, rows] of [['a heading "Direct plans" above names without a plan', [['Direct plans'], [A, 500, 2]]], ['a footnote about Direct plans below names without a plan', [[A, 500, 2], note('direct')]],
+      ['one Direct row between Regular rows', [RA, [BB + '(G)-Direct Plan', 100, 3]]], ['a Direct row with an exit load only', [RA, [BB + '(G)-Direct Plan', null, null, null, 'Nil']]]]) {
+      q = await page5(rows);
+      check('C142: still refused with Regular chosen, nothing changed: ' + label, !q.r.ok && /holds Direct plans/.test(q.r.error || '') && q.same, JSON.stringify(q.r));
+    }
+    q = await page5([[A + '-Reg(G)', 500, 2, 9]]);
+    W.DIRECT_PERF = q.p.DIRECT_PERF; const inDirect = H.toDirect(q.a);
+    check('C166: a period that only the Regular upload has is a dash in Direct mode; the Direct figures stay', q.r.ok && near(q.a.r1y, 0.09) && inDirect.r1y === null && inDirect.r1m === 0.011, JSON.stringify(inDirect.r1y));
+
+    // ---- 6. the shipped stores ----
+    const RET = ['mtd', 'r1m', 'r3m', 'r6m', 'r1y', 'r2y', 'r3y', 'r5y', 'r10y', 'si'], shipped = blocklib.locate(sibSrc, 'var SIF_DIRECT = ').value;
+    const gaps = (rows, store) => rows.flatMap(f => RET.filter(k => f[k] != null && !(k in (store[f.name] || {}))).map(k => f.name + ' ' + k));
+    check('C155: every return a shipped SIF row carries has its key in SIF_DIRECT (a figure or null)', gaps(sifRows, shipped).length === 0 && gaps([{ name: 'X', r1y: 0.1, r1m: 0.1 }], { X: { r1m: null } }).join() === 'X r1y', gaps(sifRows, shipped).slice(0, 3).join(' | '));
+    // the page with its siblings in load order; ExtraSlides only holds pictures
+    const P = PG.evalPage(html), ctx = vm.createContext({ window: P, console: { log: noop, warn: noop, error: noop } });
+    for (const m of html.matchAll(/<script[^>]+src="(?:\.\/)?(Centricity_[^"?]+)/g)) if (!/ExtraSlides/.test(m[1])) vm.runInContext(fs.readFileSync(path.join(DIR, m[1]), 'utf8'), ctx);
+    const terms = P.PMS_AIF_TERMS || {}, own = P.MASTER.filter(f => /^(PMS|AIF)$/.test(f.product_class) && terms[f.name.trim()]);
+    const stale = own.filter(f => { const t = terms[f.name.trim()]; return t[1] !== f.irr_low || t[2] !== f.irr_high || t[0] !== f.exit_load; }).map(f => f.name.trim());
+    check('C75: PMS_AIF_TERMS carries the page\'s own range and exit load for every PMS/AIF of the page (after a change of a range, copy it there)', own.length > 40 && !stale.length, stale.length + ' of ' + own.length + ': ' + stale.slice(0, 3).join(' | '));
     console.log(`${passed} passed, ${failed} failed`);
     process.exit(failed ? 1 : 0);
   })();
