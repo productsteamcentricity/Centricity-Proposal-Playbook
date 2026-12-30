@@ -18,6 +18,27 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Feature: funds in category order; debt distribution slide; November APMI figures (TASK-123, D145; feat/order-distribution)
+
+### Added
+- **Distribution** tab, slide and Excel sheet: a coupon per debt investment and one tax rate (39% to start) give the yearly and monthly payout before
+  and after tax. The amounts come from the proposal. The slide follows the Investment Option slides and appears once a coupon is entered.
+
+### Changed
+- **Order.** The funds of a proposal stand together by category in the owner's order, on screen, in the deck, in Excel and in every analytics tab:
+  equity from Large Cap to Sectoral, debt from the shortest to the longest, PMS and debt AIF in the order of the Reckoner.
+
+### Fixed
+- **PMS from APMI.** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha showed their October returns
+  under the November date: now 30-Nov-2026. Launch dates added for five PMS, AUM for two.
+
+## 2026-12-30 - Fix: SIF Monitor upload and the terms file (TASK-121; PR #148)
+
+### Fixed
+- The SIF card names the plan a refused file holds and what to do; a category heading or a footnote no longer matches a fund or refuses a file (C90, C142).
+- A period that only the Regular file brings is a dash in Direct mode (the upload half of C166).
+- The ranges and exit loads for uploaded PMS/AIF names equal those of the page (C75).
+
 ## 2026-12-30 - Fix: dates and figures of the performance tables (TASK-119, D144; data/performance-check)
 
 Every figure of the performance tables compared with its source: the 15-Dec-2026 MF monitors (2,126 Regular funds, 1,696 Direct plans, index rows),

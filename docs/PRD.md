@@ -653,6 +653,7 @@ These minimums are enforced at add time, in the stepper, in the table and at the
 | id | Label | Content |
 |---|---|---|
 | proposal | Investment Proposal | Hierarchical table (AC → sub → fund): Amount (₹ Cr), %, IRR, 1Y/3Y/5Y, Strategy, Expense, Tenure, Exit Load. Fallback returns are gold italic with "*". |
+| distribution | Distribution | One row per debt holding with a coupon field, and one tax rate (39% to start): yearly and monthly payout before and after tax. The slide and the Excel sheet list the holdings with a coupon (D145). |
 | rationale | Category Rationale | A card per AC: `RATIONALE[sub_category]` plus the fund list. |
 | perf | Performance Sheet | Buckets: Equity MF, Hybrid MF, Debt MF, PMS, AIF, **Listed Direct Equity**, Other. Grouped gold header (Absolute / CAGR / M-Cap or Debt Stats). MF and PMS benchmark rows. A "Portfolio Weighted (by % allocation)" row. Published figures only: an expected figure is a dash (see "Fund performance tables"). |
 | matrix | Portfolio Matrix | `RISK_MATRIX` columns: 3Y Rolling, Beta, Std Dev, Alpha, Sortino, Sharpe, Correl., Info Ratio, Down Capt. Plus a PORTFOLIO AVERAGE row (rf 4.5%). |

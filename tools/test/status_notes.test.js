@@ -168,7 +168,7 @@ class Pptx { constructor() { this.slides = []; this.ChartType = { bar: 'bar', do
 const words = s => s.items.filter(i => i.t).map(i => Array.isArray(i.t) ? i.t.map(x => x.text).join('') : String(i.t)).join('\n');
 (async () => {
   try {
-    const all = [closed, intl, inb, focus[0], bef, ...fee], want = [H.returnBasisNote(sel(all)), [N_CL, N_IN, N_IB].join(' ')];
+    const all = H.sortSelected(sel([closed, intl, inb, focus[0], bef, ...fee])).map(s => s.fund), want = [H.returnBasisNote(sel(all)), [N_CL, N_IN, N_IB].join(' ')];
     const xl = list => { let wb = null; const k = XLSX.writeFile; XLSX.writeFile = b => { wb = b; }; try { EX.exportXlsx(sel(list), 100, M); } finally { XLSX.writeFile = k; } return wb; };
     const col = wb => XLSX.utils.sheet_to_json(wb.Sheets['Investment Proposal'], { header: 1, defval: null }).map(r => r[0]);
     const wb = xl(all); check('Excel: all notes on the proposal sheet', want.concat(F_2).every(t => col(wb).includes(t)));
