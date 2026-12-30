@@ -661,7 +661,7 @@ These minimums are enforced at add time, in the stepper, in the table and at the
 | debt | Debt Analytics | Fund picker. Sectors bar chart. Credit Rating doughnut (7 fixed buckets, fixed colours, always 100%, % shown in the legend). Top 20 Issuers. |
 | amc | AMC & Liquidity | AMC bar chart (MF/Index/ETF only, top 12). Liquidity doughnut. Liquidity detail table. |
 | overlap | Overlap Matrix | Navy panel. AC filter chips. "Pairs ≥" slider (0–50%). Eligible-fund checkboxes. Banded cells. "⬇ Download Overlap as PNG". |
-| netalloc | Net Asset Allocation | Net Equity / Net Debt / Cash (arbitrage funds) / Commodity cards. Stacked bar. Breakdown table. Hybrids split by their analytics equity holding. |
+| netalloc | Net Asset Allocation | Net Equity / Net Debt / Cash / Commodity cards. Stacked bar. Breakdown table. Hybrids split into net equity, debt, other and cash (D149). |
 
 ### 7.9 Section 7: Data Refresh (left rail)
 
@@ -782,7 +782,7 @@ Three cards. The changes they make are **session-only**.
 - GIFT City > 24 Months. Other Global Funds > 12 Months.
 
 **Equity look-through** (`H.aggEquityScoped`)
-- An arbitrage fund adds one bucket, "Cash (arbitrage funds)", inside the 100%: its shares plus cash (D148).
+- An arbitrage fund or a hybrid fund with disclosed hedges adds its net equity and a bucket "Cash" (hedged shares plus cash) inside the 100% (D148, D149).
 
 Scope:
 - Equity MF / Index / ETF / PMS / AIF / FoF / Equity SIF,
@@ -847,8 +847,9 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 
 **Net allocation**
 - Equity, Global and REIT count as equity. Debt counts as debt. Commodity is separate.
-- A hybrid's equity share is Σ`eq_mcap` / 100. If that is missing, the fallback is by category: Aggressive .72, BAF/DAA/MAA .50, Equity Savings .35, Conservative .22, other .50.
-- Arbitrage funds: debt = `db_total`, everything else (hedged shares and cash) = Cash, shown on its own card; no equity (`H.arbitrageCash`, D148).
+- A hybrid fund: equity = shares less the positions hedged with futures, debt = `db_total`, Commodity / Other = `ot_total` (gold, silver, REITs, InvITs, overseas and AIF units), Cash = the rest
+  (`H.hybridSplit`, D149). A fund without disclosed hedges stays gross and is named in a note. Without a holdings record the fallback is by category: Aggressive .72, BAF/DAA/MAA .50, Equity Savings .35, Conservative .22, other .50.
+- Arbitrage funds: fully hedged, no equity (D148).
 
 **Benchmarks**
 - MF: `MF_BM_FOR_SUB[sub]` gives a sheet name, then `MF_BENCHMARK_PERF[sheet]` is filtered by `MF_BM_PREFERRED`.
