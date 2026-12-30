@@ -320,6 +320,8 @@ DEC-OPEN-24. Unblocks: TASK-034. Related: R7, R1; REQ-049.
 
 ### DEC-OPEN-15 One rule for the headline expected return
 
+**Answered 30-Dec-2026 = D147:** the analyst enters the expected return on the dashboard; until then the investment is left out of every weighted range.
+
 Decider: owner (+ the desk's IRR file, DESK-06). Asked: 21-Oct-2026 14:00 UTC by MOD-01. Unblocks: TASK-026.
 Related: C24, B7.
 

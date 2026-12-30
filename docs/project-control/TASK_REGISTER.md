@@ -652,8 +652,8 @@ acceptance criteria; **Next** next step; **Rel** related REQ / KNOWN_ISSUES / Dn
 ### 6.3 Waiting for desk files or answers (D)
 
 #### TASK-026 One rule for the headline expected return in all five places
-- WS NB | Status BLOCKED | P2 | Owner: MOD-02 assigns | Dep: DEC-OPEN-15; DESK-06 | Blk: owner decision; desk file
-- Today three screen paths count no-band instruments as 0%: Section 1 tile (grep `function computeKPIs`,
+- WS NB | Status DONE 30-Dec-2026 as TASK-125 (D147)
+- Before it, three screen paths count no-band instruments as 0%: Section 1 tile (`computeKPIs`,
   ~L1609-1632), Section 5 Future Value "Expected Pre-Tax Return (p.a.)" (~L7052/L7090), Section 6.1 Live
   Output Proposal tab (~L7418-7464). Section 4 (`H.weightedReturns`, ~L6900) and the deck GRAND TOTAL
   (`H.rollupReturns`, ~L4925) exclude them.

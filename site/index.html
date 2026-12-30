@@ -3117,10 +3117,11 @@ window.linkIdcwToGrowth();
         .concat(rows.length < all.length ? ['Debt investments without a coupon are not listed and not part of the total.'] : []) };
   };
   // An uploaded allocation replaces the selection; a fund that stays keeps the coupon and the returns entered for it.
+  H.ENTERED = ['coupon', 'irrLow', 'irrHigh', 'r1yOv', 'r3yOv', 'r5yOv'];
   H.keepEntries = function(prev, next) {
     return next.map(function(x){
       var o = prev.find(function(s){ return s.fund.name === x.fund.name; }), keep = {};
-      if (o) ['coupon', 'irrLow', 'irrHigh', 'r1yOv', 'r3yOv', 'r5yOv'].forEach(function(k){ if (o[k] != null) keep[k] = o[k]; });
+      if (o) H.ENTERED.forEach(function(k){ if (o[k] != null) keep[k] = o[k]; });
       return Object.assign({}, x, keep);
     });
   };
@@ -7626,11 +7627,12 @@ function SelectedTable({
       next.forEach(x => { x.pct = +x.pct.toFixed(4); });
 
       setSelected(prev => H.keepEntries(prev, next));   // the sheet has no column for them
-      const total = next.reduce((a, b) => a + b.pct, 0);
+      const total = next.reduce((a, b) => a + b.pct, 0), kept = H.keepEntries(selected, next).filter(x => H.ENTERED.some(k => x[k] != null)).length;
       setAllocMsg({
         state: (missed.length || ambiguous.length) ? 'err' : 'ok',
         msg: "Loaded " + next.length + " instrument(s) — " + total.toFixed(2) + "% allocated" +
           (rescaled ? " (read as 0–1 fractions and rescaled)" : "") +
+          (kept ? " · the returns or coupons you typed were kept for " + kept + " of them" : "") +
           (fuzzy.length ? " · matched by closest name: " + fuzzy.slice(0, 4).join(" ; ") +
             (fuzzy.length > 4 ? " ; +" + (fuzzy.length - 4) + " more" : "") : "") +
           (ambiguous.length ? " · too ambiguous to match (add the plan suffix): " +
@@ -8027,7 +8029,7 @@ function FutureValueCard({
     className: "fv-stat-value"
   }, H.fmtPct(kpis.irrMid)), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-sub"
-  }, "Weighted mid-point of the indicative return ranges"), H.noRangeHint(kpis) && /*#__PURE__*/React.createElement("div", { className: "fv-stat-sub", style: { color: "var(--red)" } }, H.noRangeHint(kpis))), /*#__PURE__*/React.createElement("div", {
+  }, "Weighted mid-point of the indicative return ranges, applied to the whole corpus"), H.noRangeHint(kpis) && /*#__PURE__*/React.createElement("div", { className: "fv-stat-sub", style: { color: "var(--red)" } }, H.noRangeHint(kpis))), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-label"
@@ -9793,16 +9795,16 @@ function MasterEditor({
   }, f.name), /*#__PURE__*/React.createElement("td", null, f.asset_class), /*#__PURE__*/React.createElement("td", null, f.product_class), /*#__PURE__*/React.createElement("td", null, f.sub_category), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
     type: "number",
     step: "0.5",
-    defaultValue: (f.irr_low * 100).toFixed(2),
-    onBlur: e => setField(f.name, 'irr_low', (parseFloat(e.target.value) || 0) / 100),
+    defaultValue: f.irr_low != null ? (f.irr_low * 100).toFixed(2) : '',
+    onBlur: e => setField(f.name, 'irr_low', e.target.value === '' ? null : (parseFloat(e.target.value) || 0) / 100),
     style: {
       width: 70
     }
   })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
     type: "number",
     step: "0.5",
-    defaultValue: (f.irr_high * 100).toFixed(2),
-    onBlur: e => setField(f.name, 'irr_high', (parseFloat(e.target.value) || 0) / 100),
+    defaultValue: f.irr_high != null ? (f.irr_high * 100).toFixed(2) : '',
+    onBlur: e => setField(f.name, 'irr_high', e.target.value === '' ? null : (parseFloat(e.target.value) || 0) / 100),
     style: {
       width: 70
     }
