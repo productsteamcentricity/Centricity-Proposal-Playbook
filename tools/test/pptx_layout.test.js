@@ -23,7 +23,9 @@ const quiet = { log: noop, info: noop, warn: (...a) => logged.push(a.join(' ')),
 const sandbox = { console: quiet, setTimeout, clearTimeout, requestAnimationFrame: noop,
   document: { createElement: el, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
     addEventListener: noop, head: el(), body: el(), hidden: false, visibilityState: 'visible' },
-  navigator: { userAgent: 'node' }, location: { href: 'http://localhost/' }, fetch: noop, alert: m => alerts.push(String(m)) };
+  navigator: { userAgent: 'node' }, location: { href: 'http://localhost/' }, fetch: noop, 
+  // this sandbox has no zip engine, so a deck with one-pager funds rightly says that they are missing (D146; tested in onepagers.test.js)
+  alert: m => { if (!/^The one-pagers could not be loaded/.test(m)) alerts.push(String(m)); } };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
