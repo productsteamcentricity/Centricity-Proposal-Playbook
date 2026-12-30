@@ -2679,12 +2679,29 @@ window.linkIdcwToGrowth();
     return (ac + ' ' + pc).trim() || 'Other';
   };
 
+  // Arbitrage funds (D148): the shares held are hedged with futures the holdings file does not carry, so
+  // shares + cash (everything that is not a debt paper) count as Cash and only the debt papers as debt.
+  // One rule for the equity look-through and the net allocation; null for every other fund.
+  H.arbitrageCash = function(f) {
+    if (!f || f.asset_class !== 'Hybrid' || f.sub_category !== 'Arbitrage') return null;
+    const rec = (window.HYBRID_ANALYTICS || {})[f.name];
+    return Math.max(0, Math.min(1, 1 - ((rec && rec.db_total) || 0) / 100));
+  };
+  H.ARB_CASH = "Cash (arbitrage funds)";
+  H.ARB_NOTE = "Arbitrage funds: the shares held are hedged with futures, so shares and cash are counted together as Cash and only the debt papers as debt.";
+  H.ARB_EQ_NOTE = H.ARB_NOTE + " The percentages shown here are of the shares plus this Cash.";
+  // Market-cap buckets to show, [key, label]; Cash only when the proposal holds an arbitrage fund.
+  H.mcapRows = function(eq) {
+    return [["Large", "Large"], ["Mid", "Mid"], ["Small", "Small"], ["Others", "Others (cash, unlisted, foreign, REITs)"]]
+      .concat(eq.mcap.Cash > 0 ? [["Cash", H.ARB_CASH]] : []);
+  };
+
   // `exclude` (optional) is a Set of fund names to omit from the analytics ONLY (not the
   // proposal). When omitted, it falls back to the live on-screen exclusion (window.__EQ_EXCLUDE)
   // so per-tab slide downloads and the full deck honour the user's Equity-tab fund toggles.
   H.aggEquityScoped = function(selected, corpus, exclude) {
     exclude = exclude || window.__EQ_EXCLUDE || null;
-    const eq_mcap = {Large:0, Mid:0, Small:0, Others:0};
+    const eq_mcap = {Large:0, Mid:0, Small:0, Others:0, Cash:0};
     const eq_sector = {};
     const eq_stocks = {};
     const eq_skipped = [];   // in scope, but no holdings in the backend data
@@ -2723,6 +2740,10 @@ window.linkIdcwToGrowth();
         for (const [sec, v] of Object.entries(eqA.sector)) eq_sector[sec] = (eq_sector[sec]||0) + v/100 * A;
         for (const st of eqA.stocks) if (!H.isNonStockName(st.name)) eq_stocks[st.name] = (eq_stocks[st.name]||0) + st.pct/100 * A;
         eq_exposure += (eqA.total/100) * A;
+      } else if (hyA && H.arbitrageCash(f) !== null) {
+        const c = H.arbitrageCash(f) * A;
+        eq_mcap.Cash += c; eq_exposure += c;
+        eq_sector[H.ARB_CASH] = (eq_sector[H.ARB_CASH]||0) + c;
       } else if (hyA && isHybridMF) {
         for (const k of Object.keys(eq_mcap)) eq_mcap[k] += (hyA.eq_mcap[k]||0)/100 * A;
         for (const [sec, v] of Object.entries(hyA.eq_sector)) eq_sector[sec] = (eq_sector[sec]||0) + v/100 * A;
@@ -3129,12 +3150,13 @@ window.linkIdcwToGrowth();
 
   // ===== Net equity / debt split =====
   // Equity fraction of a fund (0..1). Hybrids are split using HYBRID_ANALYTICS eq_mcap
-  // (sum of Large/Mid/Small/Others = equity %); the remainder is debt/cash. Funds with no
+  // (sum of Large/Mid/Small/Others = equity %); the remainder is debt/cash. Arbitrage funds are
+  // cash + debt (H.arbitrageCash). Funds with no
   // analytics fall back to a sub-category convention. Commodity is neither equity nor debt.
   H._HYB_EQ_FALLBACK = {
     'Aggressive Hybrid': 0.72, 'Balanced Advantage': 0.50, 'Dynamic Asset Allocation': 0.50,
     'Multi Asset Allocation': 0.50, 'Equity Savings': 0.35, 'Conservative Hybrid': 0.22,
-    'Arbitrage': 0.00, 'Hybrid Other': 0.50, 'Solution Oriented': 0.50, 'Hybrid SIF': 0.50
+    'Hybrid Other': 0.50, 'Solution Oriented': 0.50, 'Hybrid SIF': 0.50
   };
   H.equityFraction = function(fund) {
     var ac = fund.asset_class, pc = fund.product_class;
@@ -3142,6 +3164,7 @@ window.linkIdcwToGrowth();
     if (ac === 'Equity' || ac === 'Global Funds') return 1;
     if (ac === 'Debt' || ac === 'REIT/InvIT') return ac === 'REIT/InvIT' ? 1 : 0;
     if (ac === 'Hybrid') {
+      if (H.arbitrageCash(fund) !== null) return 0;   // cash and debt only (D148)
       var rec = (window.HYBRID_ANALYTICS || {})[fund.name];
       if (rec && rec.eq_mcap) {
         var sum = 0; for (var k in rec.eq_mcap) sum += (rec.eq_mcap[k] || 0);
@@ -3154,13 +3177,14 @@ window.linkIdcwToGrowth();
   };
   // Net allocation buckets weighted by allocated amount (corpus * pct/100).
   H.netAllocation = function(selected, corpus) {
-    var b = { eqDirect:0, eqHybrid:0, debtDirect:0, debtHybrid:0, commodity:0, total:0, rows:[] };
+    var b = { eqDirect:0, eqHybrid:0, debtDirect:0, debtHybrid:0, cash:0, commodity:0, total:0, rows:[] };
     for (var i=0;i<selected.length;i++){
       var s = selected[i], f = s.fund;
       var amt = corpus * s.pct / 100; b.total += amt;
       var ef = H.equityFraction(f);
       if (ef === null) { b.commodity += amt; continue; }
-      var eq = amt * ef, dt = amt * (1 - ef);
+      var ca = amt * (H.arbitrageCash(f) || 0); b.cash += ca;
+      var eq = amt * ef, dt = amt * (1 - ef) - ca;
       if (f.asset_class === 'Hybrid') { b.eqHybrid += eq; b.debtHybrid += dt; }
       else { b.eqDirect += eq; b.debtDirect += dt; }
     }
@@ -4887,7 +4911,8 @@ window.mfBenchmarkRows = function(sub) {
       aoa.push([]);
       aoa.push(["Market Cap Allocation"]);
       aoa.push(["Bucket", "%"]);
-      for (const k of ["Large","Mid","Small","Others"]) aoa.push([k === "Others" ? "Others (cash, unlisted, foreign, REITs)" : k, eq.mcap[k]]);
+      for (const [k, label] of H.mcapRows(eq)) aoa.push([label, eq.mcap[k]]);
+      if (eq.mcap.Cash > 0) aoa.push([H.ARB_EQ_NOTE]);
       aoa.push([]);
       aoa.push(["Top 10 Sectors"]);
       aoa.push(["Sector", "%"]);
@@ -5612,16 +5637,19 @@ window.mfBenchmarkRows = function(sub) {
     if (!only || only === 'netalloc') {
       const na = H.netAllocation(selected, corpus);
       const { s, bottom } = contentSlide("Net Asset Allocation",
-        ["Hybrid funds are split into equity and debt using their analytics equity holding. Commodity (Gold/Silver) is neither equity nor debt and is shown separately."]);
+        ["Hybrid funds are split into equity and debt using their analytics equity holding. Commodity (Gold/Silver) is neither equity nor debt and is shown separately."]
+          .concat(na.cash > 0.0001 ? [H.ARB_NOTE] : []));
       const totalNZ = na.total > 0 ? na.total : 1;
-      const eqP = na.equity / totalNZ * 100, dtP = na.debt / totalNZ * 100, coP = na.commodity / totalNZ * 100;
+      const eqP = na.equity / totalNZ * 100, dtP = na.debt / totalNZ * 100, coP = na.commodity / totalNZ * 100, caP = na.cash / totalNZ * 100;
       // Summary cards
-      const cardY = 1.2, cardH = 1.3, cardW = 3.9, gap = 0.4;
+      const cardY = 1.2, cardH = 1.3, gap = 0.4;
       const cards = [
         { label: "NET EQUITY", p: eqP, amt: na.equity, fill: COL.gold },
         { label: "NET DEBT", p: dtP, amt: na.debt, fill: COL.black }
       ];
+      if (na.cash > 0.0001) cards.push({ label: "CASH (ARBITRAGE FUNDS)", p: caP, amt: na.cash, fill: COL.brown });
       if (na.commodity > 0.0001) cards.push({ label: "COMMODITY / OTHER", p: coP, amt: na.commodity, fill: COL.greyM });
+      const cardW = cards.length > 3 ? (12.5 - gap * 3) / 4 : 3.9;
       cards.forEach((c, i) => {
         const x = 0.4 + i * (cardW + gap);
         s.addShape("rect", { x, y: cardY, w: cardW, h: cardH, fill: { color: COL.white }, line: { color: COL.greyM, width: 1 } });
@@ -5633,7 +5661,7 @@ window.mfBenchmarkRows = function(sub) {
       // Stacked bar
       const barY = 2.95, barX = 0.4, barW = 12.5, barH = 0.5;
       let cx = barX;
-      [[eqP, COL.gold], [dtP, COL.black], [coP, COL.greyM]].forEach(seg => {
+      [[eqP, COL.gold], [dtP, COL.black], [caP, COL.brown], [coP, COL.greyM]].forEach(seg => {
         const p = seg[0], fill = seg[1];
         if (p <= 0) return;
         const w = barW * p / 100;
@@ -5650,6 +5678,7 @@ window.mfBenchmarkRows = function(sub) {
         ["Equity — via Hybrid (analytics split)", na.eqHybrid],
         ["Debt — direct (Debt / Bonds / FD)", na.debtDirect],
         ["Debt — via Hybrid (analytics split)", na.debtHybrid],
+        ["Cash — arbitrage funds (hedged shares and cash)", na.cash],
         ["Commodity / Other", na.commodity]
       ];
       bd.forEach(r => { if (r[1] > 0.0001) rowsBk.push([cell(r[0], "left"), cell(dAmt(r[1]), "right"), cell((r[1] / totalNZ * 100).toFixed(2) + "%", "right")]); });
@@ -5887,13 +5916,13 @@ window.mfBenchmarkRows = function(sub) {
     // -- Equity Analytics --
     if ((!only || only === 'equity') && H.aggEquityScoped(selected, corpus).exposure_cr > 0) {
       const eq = H.aggEquityScoped(selected, corpus);
-      const { s, bottom } = contentSlide("Portfolio Analytics — Equity", [], "Analytics as on " + (DD.analytics || "—"));
+      const { s, bottom } = contentSlide("Portfolio Analytics — Equity", eq.mcap.Cash > 0 ? [H.ARB_EQ_NOTE] : [], "Analytics as on " + (DD.analytics || "—"));
       const top = DS.TOP, lh = (bottom - top - 2 * 0.36 - DS.GAP) / 2;
       sectionTitle(s, "Top Market Cap", PL.x, top, PL.w);
       s.addChart(pptx.ChartType.bar, [{
         name: "Market Cap",
-        labels: ["Large", "Mid", "Small", "Others (cash, unlisted, foreign, REITs)"],
-        values: ["Large","Mid","Small","Others"].map(k => parseFloat(eq.mcap[k].toFixed(2)))
+        labels: H.mcapRows(eq).map(r => r[1]),
+        values: H.mcapRows(eq).map(r => parseFloat(eq.mcap[r[0]].toFixed(2)))
       }], { ...PPT_CHART_OPTS, x: PL.x, y: top + 0.36, w: PL.w, h: lh, barDir: "col" });
       place(s, "chart", PL.x, top + 0.36, PL.w, lh, bottom);
 
@@ -5916,9 +5945,11 @@ window.mfBenchmarkRows = function(sub) {
           { text: String(i + 1), options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } },
           { text: n, options: { fontFace: "Cambria", fontSize: pt, valign: "middle" } },
           { text: v.toFixed(2) + "%", options: { fontFace: "Cambria", fontSize: pt, align: "center", valign: "middle" } }])];
-      const tp = listTable(rowsAt, [{}, { wrap: true, min: 3 }, {}], PR.w, bottom - top - 0.42);
-      drawTable(s, tp.pages[0], tp.colW, PR.x, top + 0.42);
-      place(s, "table", PR.x, top + 0.42, PR.w, tp.pages[0].height, bottom);
+      if (topSt.length) {
+        const tp = listTable(rowsAt, [{}, { wrap: true, min: 3 }, {}], PR.w, bottom - top - 0.42);
+        drawTable(s, tp.pages[0], tp.colW, PR.x, top + 0.42);
+        place(s, "table", PR.x, top + 0.42, PR.w, tp.pages[0].height, bottom);
+      } else s.addText("No shares to list: the equity part of this proposal is counted as cash.", { x: PR.x, y: top + 0.42, w: PR.w, h: 0.4, fontFace: "Cambria", fontSize: 11, italic: true, color: COL.note });
     }
 
     // -- Debt Analytics --
@@ -9120,10 +9151,11 @@ function EquityTab({
   if (eq.exposure_cr <= 0) return /*#__PURE__*/React.createElement("div", null, picker, /*#__PURE__*/React.createElement("div", {
     className: "hint"
   }, "No equity exposure in the current selection (all contributing funds may be excluded)."));
+  const arb = eq.mcap.Cash > 0;
   const mcapData = {
-    labels: ["Large Cap", "Mid Cap", "Small Cap", ["Others", "(cash, unlisted,", "foreign, REITs)"]],
+    labels: ["Large Cap", "Mid Cap", "Small Cap", arb ? ["Others", "(cash,", "unlisted,", "foreign,", "REITs)"] : ["Others", "(cash, unlisted,", "foreign, REITs)"]].concat(arb ? [["Cash", "(arbitrage", "funds)"]] : []),
     datasets: [{
-      data: [eq.mcap.Large, eq.mcap.Mid, eq.mcap.Small, eq.mcap.Others],
+      data: H.mcapRows(eq).map(r => eq.mcap[r[0]]),
       backgroundColor: GOLD,
       borderColor: "#000",
       borderWidth: 1
@@ -9200,6 +9232,7 @@ function EquityTab({
       },
       scales: {
         x: {
+          grace: arb ? '20%' : 0,
           ticks: {
             callback: v => v + '%'
           }
@@ -9226,7 +9259,10 @@ function EquityTab({
   }, /*#__PURE__*/React.createElement("td", null, i + 1, ". ", n), /*#__PURE__*/React.createElement("td", {
     className: "num"
   }, v.toFixed(2), "%"))))))));
-  return /*#__PURE__*/React.createElement("div", null, picker, analyticsSkippedNote(eq.skipped), grid);
+  return /*#__PURE__*/React.createElement("div", null, picker, analyticsSkippedNote(eq.skipped), arb ? /*#__PURE__*/React.createElement("div", {
+    className: "hint",
+    style: { marginTop: 6 }
+  }, H.ARB_EQ_NOTE, topStocks.length ? "" : " There are no shares to list.") : null, grid);
 }
 
 // Funds that are in scope but have no holdings in the backend data are left out of the
@@ -10076,17 +10112,19 @@ function NetAllocTab({ selected, corpus }) {
     style: { width: w + "%", background: color, height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
              color: "#fff", fontSize: 11, fontWeight: 700, fontFamily: "Cambria, Georgia, serif", overflow: "hidden", whiteSpace: "nowrap" }
   }, w >= 8 ? (w.toFixed(1) + "%") : "");
-  const eqPct = pct(na.equity), dtPct = pct(na.debt), coPct = pct(na.commodity);
+  const eqPct = pct(na.equity), dtPct = pct(na.debt), caPct = pct(na.cash), coPct = pct(na.commodity);
   const cards = [
     { label: "Net Equity", amt: na.equity, p: eqPct, color: "var(--gold-deep, #BD9568)" },
     { label: "Net Debt", amt: na.debt, p: dtPct, color: "#000000" },
   ];
+  if (na.cash > 0) cards.push({ label: "Cash (arbitrage funds)", amt: na.cash, p: caPct, color: "#5C3E17" });
   if (na.commodity > 0) cards.push({ label: "Commodity / Other", amt: na.commodity, p: coPct, color: "#BFBFBF" });
   const breakdown = [
     { label: "Equity — direct (Equity / Global Funds)", amt: na.eqDirect },
     { label: "Equity — via Hybrid (analytics split)", amt: na.eqHybrid },
     { label: "Debt — direct (Debt / Bonds / FD)", amt: na.debtDirect },
     { label: "Debt — via Hybrid (analytics split)", amt: na.debtHybrid },
+    { label: "Cash — arbitrage funds (hedged shares and cash)", amt: na.cash },
     { label: "Commodity / Other", amt: na.commodity },
   ].filter(r => r.amt > 0.0001);
   const amtUnit = " Cr";
@@ -10107,7 +10145,7 @@ function NetAllocTab({ selected, corpus }) {
     // Stacked bar
     /*#__PURE__*/React.createElement("div", {
       style: { height: 30, display: "flex", border: "1px solid var(--border, #ddd)", marginBottom: 16, overflow: "hidden" }
-    }, seg(eqPct, "var(--gold-deep, #BD9568)", "Net Equity"), seg(dtPct, "#000000", "Net Debt"), seg(coPct, "#BFBFBF", "Commodity / Other")),
+    }, seg(eqPct, "var(--gold-deep, #BD9568)", "Net Equity"), seg(dtPct, "#000000", "Net Debt"), seg(caPct, "#5C3E17", H.ARB_CASH), seg(coPct, "#BFBFBF", "Commodity / Other")),
     // Breakdown table
     /*#__PURE__*/React.createElement("table", { className: "sel-table" },
       /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null,
@@ -10125,7 +10163,7 @@ function NetAllocTab({ selected, corpus }) {
           /*#__PURE__*/React.createElement("td", { style: { textAlign: "right" } }, "100.00%")))),
     /*#__PURE__*/React.createElement("div", {
       style: { fontSize: 11, color: "var(--ink-soft, #666)", fontStyle: "italic", marginTop: 8 }
-    }, "Hybrid funds are split into equity and debt using their analytics equity holding (HYBRID_ANALYTICS). Commodity (Gold/Silver) is shown separately as it is neither equity nor debt."));
+    }, "Hybrid funds are split into equity and debt using their analytics equity holding (HYBRID_ANALYTICS). Commodity (Gold/Silver) is shown separately as it is neither equity nor debt.", na.cash > 0 ? " " + H.ARB_NOTE : ""));
 }
 
 // Right-hand jump list. Tracks which section is in view with an IntersectionObserver so the

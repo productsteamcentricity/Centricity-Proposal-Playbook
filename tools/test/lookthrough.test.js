@@ -93,6 +93,7 @@ for (const f of M) {
   const hybrid = H.isHybridScheme(f) && !!hyA;
   const equity = f.asset_class === 'Equity' && ['Mutual Fund', 'ETF', 'PMS'].includes(f.product_class) && !!eqA;
   if (!hybrid && !equity) continue;
+  if (H.arbitrageCash(f) !== null) continue;   // cash + debt, checked below (D148)
   const rec = hybrid ? hyA : eqA;
   if (!(hybrid ? rec.eq_total : rec.total)) continue;
   const got = H.aggEquityScoped([{ fund: f, pct: 100 }], 100, new Set());
@@ -108,6 +109,30 @@ for (const f of M) {
 check('single-fund look-throughs exercised (> 1000)', singles > 1000, String(singles));
 check('no non-stock row in any single-fund stock list', badRows === 0, badRows + ' of ' + stockRows);
 check('m-cap / sector / exposure / stock weights match the reference', badShares === 0, badShares + ' funds differ');
+
+// Arbitrage funds (D148): shares + cash = Cash, the debt papers = debt; nothing reads as equity.
+{
+  const arb = M.filter(f => f.asset_class === 'Hybrid' && f.sub_category === 'Arbitrage');
+  const bad = arb.filter(f => {
+    const rec = W.HYBRID_ANALYTICS[f.name], cash = 100 - ((rec && rec.db_total) || 0), sel = [{ fund: f, pct: 100 }];
+    const na = H.netAllocation(sel, 100);
+    if (!(na.equity === 0 && close(na.cash, cash) && close(na.debt, 100 - cash) && close(na.cash + na.debt, na.total))) return true;
+    if (!rec) return false;
+    const eq = H.aggEquityScoped(sel, 100, new Set()), db = H.aggDebtScoped(sel, 100, new Set());
+    return !(close(eq.exposure_cr, cash) && close(eq.mcap.Cash, 100) && eq.mcap.Large === 0 && !eq.stocks.length
+      && eq.sectors.length === 1 && eq.sectors[0][0] === H.ARB_CASH && close(eq.exposure_cr + db.exposure_cr, 100));
+  });
+  check('arbitrage funds exercised (>= 30)', arb.length >= 30, String(arb.length));
+  check('arbitrage: shares and cash = Cash, debt papers = debt, adding to 100', bad.length === 0, bad.map(f => f.name).slice(0, 3).join(', '));
+  const lc = M.find(f => f.name === 'HDFC Large Cap Fund(G)'), ar = arb.find(f => f.name === 'HDFC Arbitrage Fund-Reg(G)');
+  const solo = H.aggEquityScoped([{ fund: lc, pct: 50 }], 100, new Set()), mix = H.aggEquityScoped([{ fund: lc, pct: 50 }, { fund: ar, pct: 50 }], 100, new Set());
+  const k = solo.exposure_cr / mix.exposure_cr;
+  check('mixed: m-cap adds to 100 with Cash, the other buckets scale down', close(['Large', 'Mid', 'Small', 'Others', 'Cash'].reduce((x, y) => x + mix.mcap[y], 0),
+    ['Large', 'Mid', 'Small', 'Others'].reduce((x, y) => x + solo.mcap[y], 0) * k + mix.mcap.Cash) && close(mix.mcap.Large, solo.mcap.Large * k) && mix.stocks.length === solo.stocks.length);
+  check('no arbitrage fund: no Cash bucket shown', solo.mcap.Cash === 0 && H.mcapRows(solo).length === 4 && H.mcapRows(mix).length === 5);
+  const es = M.find(f => f.sub_category === 'Equity Savings' && W.HYBRID_ANALYTICS[f.name]);
+  check('equity savings funds keep the holdings split', H.arbitrageCash(es) === null && H.equityFraction(es) > 0.5 && H.netAllocation([{ fund: es, pct: 100 }], 100).cash === 0);
+}
 
 // A mixed proposal: the top-20 (screen, Excel sheet 9, deck) holds no non-stock row.
 {
