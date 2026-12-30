@@ -18,6 +18,11 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Records: Moderator handover MOD-07 to MOD-08 (handover/mod-07-to-mod-08-20261230)
+
+- The successor prompt, the registers, and two owner decisions (D151: bond yields stay in the past-return columns; five debt funds maturing in December leave with
+  the next update). No change to the dashboard.
+
 ## 2026-12-30 - Change: the Global Private Client line in the official lettering (TASK-129, D150; fix/gpc-script)
 
 ### Changed

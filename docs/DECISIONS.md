@@ -184,6 +184,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D148 | 30-Dec-2026 | Arbitrage funds: shares plus cash count as Cash in the equity analytics and the net allocation, the debt papers as debt (TASK-126) | Analytics / export | Active |
 | D149 | 30-Dec-2026 | Net equity applies to arbitrage funds only; the bucket is named "Cash" (TASK-127, TASK-128) | Analytics / export | Active |
 | D150 | 30-Dec-2026 | The Global Private Client line in the company's own script; colours and size unchanged (TASK-129) | Branding | Active |
+| D151 | 30-Dec-2026 | Bond and FD yields stay in the past-return columns; five debt funds maturing December 2026 leave with the next monitor and Reckoner update | Data / presentation | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2369,6 +2370,13 @@ and the entry says so. "—" means no date is recorded.
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D151 - Bond yields stay in the past-return columns; five matured debt funds leave with the next update
+`Active` - 30-Dec-2026 (the owner's messages to the Moderator MOD-07) - **owner decision**
+- **Decision:** (1) bonds and fixed deposits keep showing their yield in the past-return columns ("Keep as is"; C28). (2) The five debt index funds with target
+  month December 2026 are not removed now: "Debt funds can be removed later on with the monitor, investment reckoner exercise" (C130). Until then they can
+  still be picked.
+- **Source:** the owner's chat messages of 30-Dec-2026.
 
 #### D150 - The Global Private Client line in the company's own script
 `Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-129; replaces the font choice of D139) - **owner decision**

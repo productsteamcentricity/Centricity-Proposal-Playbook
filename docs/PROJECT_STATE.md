@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 30-Dec-2026 (TASK-129) - MOD-07, branch `fix/gpc-script`: the Global Private Client line in the company's own script (D150; S57 when merged). TASK-128 (PR #156, merge `1e706e1`) is S56. Next free: TASK-130, D151, C171, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (Moderator handover) - MOD-07 (Rigel) hands over to MOD-08 (Moderator Deneb, M8) after nine compactions; successor prompt `docs/handover/continuations/MOD-07_TO_MOD-08_SUCCESSOR_PROMPT_2026-12-30.md`. State: `main` = the merge of this record on top of `546dee6` (PR #157), site S57 live 8 of 8, no open PR, no claim, no running worker. Two owner decisions recorded (D151). The role passes when MOD-08 confirms to the owner. Next free: TASK-130, D152, C171, EX-04, OPS-17, MOD-09._
+
+_Previous update: 30-Dec-2026 (TASK-129) - MOD-07, branch `fix/gpc-script`: the Global Private Client line in the company's own script (D150; PR #157, S57). TASK-128 (PR #156, merge `1e706e1`) is S56._
 
 _Previous update: 30-Dec-2026 (TASK-128) - MOD-07, branch `fix/arbitrage-only`: the arbitrage bucket is called "Cash"; TASK-127 (all hybrid funds, PR #155) reverted before it was published (D149). TASK-126 (PR #154, merge `49ff8e7`) is live 8 of 8, S55._
 
