@@ -355,8 +355,8 @@ recovery risk. It reviews the actual diff and the current code, not chat summari
   records them in [INTEGRATION_AND_REGRESSION_LOG.md](INTEGRATION_AND_REGRESSION_LOG.md). A finding the
   Moderator does not accept is put to the owner in plain language, never silently overridden.
 
-**Routine monthly refresh (R1).** A routine monthly refresh PR changes only the six deploy files as the tools
-wrote them, that month's update-log file, `docs/PROJECT_STATE.md`, `CHANGELOG.md`, `docs/KNOWN_ISSUES.md` and
+**Routine monthly refresh (R1).** A routine monthly refresh PR changes only the six deploy files and `Centricity_OnePagers.js` as the tools
+wrote them, added titles in `tools/onepagers_map.json` (D146; listed in the PR for Gate B), that month's update-log file, `docs/PROJECT_STATE.md`, `CHANGELOG.md`, `docs/KNOWN_ISSUES.md` and
 the CLAUDE.md headline (check: `git diff --name-only origin/main...HEAD`). Any other file (a tool,
 `tools/data/pins.json`, page code, CI, a hand-edited sibling), an override flag, a correction run, a universe
 change or an applied owner decision makes it High risk. A routine refresh is Material with a standing
@@ -431,7 +431,7 @@ change comes before the merge.
 
    ```bash
    B=https://productsteamcentricity.github.io/Centricity-Proposal-Playbook
-   for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js robots.txt; do
+   for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js Centricity_OnePagers.js robots.txt; do
      a=$(curl -s --compressed "$B/$f" | sha256sum | cut -c1-16); b=$(sha256sum "site/$f" | cut -c1-16)
      echo "$f live=$a local=$b"; done
    ```

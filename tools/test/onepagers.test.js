@@ -69,6 +69,9 @@ const H = W.H, M = W.MASTER, get = n => M.find(f => f.name.trim() === n), sel = 
   const keep = P.deck; P.deck = Buffer.from('broken').toString('base64'); d = await deck(S);
   check('a broken package: the deck is saved with a named slide for each, and one alert', d && d.filter(x => /One-pager: /.test(x)).length === 4 && alerts.length === 1 && /could not be attached/.test(alerts[0]), String(alerts)); P.deck = keep;
 
+  const nAl = alerts.length, X = W.XLSX; W.XLSX = undefined; Pptx.last = null; await W.EXPORTS.exportPpt(S, 100, 'Cr'); W.XLSX = X;
+  check('without the zip engine the deck is saved and an alert says the pages are missing', Pptx.last && Pptx.last.wrote && alerts.length === nAl + 1 && /goes without them/.test(alerts[nAl]) && !Pptx.last.slides.some(s => s.items.some(i => /One-pager: /.test(i[1]))), String(alerts.slice(nAl)));
+
   // ---- the tool: titles and refusals ----
   const slide = lines => `<p:sld ${RN}><p:cSld><p:spTree><p:nvGrpSpPr/><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id="2" name="t"/></p:nvSpPr><a:off x="0" y="100"/>${lines.map(l => `<a:p><a:r><a:t>${esc(l)}</a:t></a:r></a:p>`).join('')}</p:sp></p:spTree></p:cSld></p:sld>`;
   const mk = list => { const f = CFB.utils.cfb_new(), put = (n, s) => CFB.utils.cfb_add(f, '/' + n, Buffer.from(s));

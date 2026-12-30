@@ -11,13 +11,15 @@
 //   - no scheme is in two parts (the page's parser adds a scheme's rows up: a scheme split over two files would change)
 //   - the combined rows equal the parts' data rows, in order
 //   - the page's own REFRESH.parseAnalytics on the combined workbook equals the union of its output on each part
-//   - every scheme's holdings total (Holding(%) of the rows the parser counts) is within 30-130%, for every scheme
+//   - every scheme's holdings total (Holding(%) of the rows the parser counts) is within 30-130%; schemes without one are listed, and
+//     more than 5% of them, or no "Holding(%)" column, stops the run
 // The originals are not moved or deleted: that is the operator's step (docs/MONTHLY_UPDATE_PROCESS.md, split files).
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 const XLSX = require('xlsx');
+const { holdingTotals } = require('./lib/holding_totals');
 
 const USAGE = 'Usage: node tools/combine_analytics_parts.js --out "<dir>/Equity Analytics_<date>.xlsx" <part1.xlsx> <part2.xlsx> [...] [--html site/index.html] [--apply]';
 const argv = process.argv.slice(2);
@@ -146,13 +148,8 @@ async function parse(buf, name) {
   gate('page parser: combined = union of the parts', ku.length === kc.length && !diff.length, `${kc.length} schemes (${parts.map(x => x.schemes.size).join(' + ')})${diff.length ? '; differ: ' + diff.slice(0, 4).join(' | ') : ''}`);
 
   // holdings total of every scheme, from the rows the parser counts (scheme, a holding, not "Out")
-  const hdrRow = p0.rows[p0.hdr].map(v => (v == null ? '' : String(v).trim()));
-  const HOLD = hdrRow.indexOf('Holding(%)'), INOUT = hdrRow.indexOf('In/Out');
-  const tot = new Map();
-  for (const r of want) { const sn = String(r[p0.col]).trim(); if (!r[HOLD] || r[INOUT] === 'Out') continue; tot.set(sn, (tot.get(sn) || 0) + Number(r[HOLD])); }
-  const bad = [...tot].filter(([, t]) => !(t >= 30 && t <= 130)).map(([s, t]) => `${s} ${t.toFixed(1)}%`);
-  const vals = [...tot.values()];
-  gate('holdings total within 30-130% for every scheme', bad.length === 0, `${tot.size} schemes; lowest ${Math.min(...vals).toFixed(2)}%, highest ${Math.max(...vals).toFixed(2)}%${bad.length ? '; outside: ' + bad.slice(0, 5).join(' | ') : ''}`);
+  const totals = holdingTotals(p0.rows[p0.hdr], want, p0.col);
+  gate('holdings total within 30-130% for every scheme', totals.ok, totals.text);
 
   console.log(`\noutput sha256 ${sha(outBuf)}   ${outBuf.length} bytes   ${out.length} rows (${p0.hdr + 1} header and title rows + ${want.length} data rows)`);
   if (!APPLY) { console.log('\n[dry run] pass --apply to write ' + OUT); process.exit(fail ? 1 : 0); }

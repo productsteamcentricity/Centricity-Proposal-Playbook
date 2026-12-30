@@ -3113,7 +3113,12 @@ window.linkIdcwToGrowth();
     var rows = all.filter(function(r){ return r.coupon != null; }), total = {};
     ['amount', 'yPre', 'yPost', 'mPre', 'mPost'].forEach(function(k){ total[k] = rows.reduce(function(a, r){ return a + r[k]; }, 0); });
     return { all: all, rows: rows, total: total, tax: tax,
-      notes: ['Effective tax rate is assumed at ' + (+(tax * 100).toFixed(2)) + '%.', 'Coupon and distribution rates are indicative; actual payouts can differ in amount and timing.'] };
+      notes: ['Effective tax rate is assumed at ' + (+(tax * 100).toFixed(2)) + '%.', 'Coupon and distribution rates are indicative; actual payouts can differ in amount and timing.']
+        .concat(rows.length < all.length ? ['Debt investments without a coupon are not listed and not part of the total.'] : []) };
+  };
+  // An uploaded allocation replaces the selection; a fund that stays keeps the coupon entered for it.
+  H.keepCoupons = function(prev, next) {
+    return next.map(function(x){ var o = prev.find(function(s){ return s.fund.name === x.fund.name && s.coupon > 0; }); return o ? Object.assign({}, x, { coupon: o.coupon }) : x; });
   };
   H.fmtRs = function(v) { return v == null ? '\u2014' : Math.round(v).toLocaleString('en-IN'); };
 
@@ -4741,7 +4746,7 @@ window.mfBenchmarkRows = function(sub) {
         f(r.yPre, `B${k}*C${k}`), f(r.yPost, `D${k}*(1-$B$1)`), f(r.mPre, `D${k}/12`), f(r.mPost, `E${k}/12`)]); });
       const sum = (c, k) => f(dist.total[k], `SUM(${c}5:${c}${last})`);
       aoa.push(["GRAND TOTAL", sum('B', 'amount'), "", sum('D', 'yPre'), sum('E', 'yPost'), sum('F', 'mPre'), sum('G', 'mPost')], []);
-      dist.notes.forEach(t => aoa.push([t]));
+      dist.notes.forEach((t, i) => aoa.push([i ? t : { t: 's', v: t, f: '"Effective tax rate is assumed at "&ROUND($B$1*100,2)&"%."' }]));   // the rate is a live cell
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       ws['!cols'] = [{wch: 45}, {wch: 22}, {wch: 24}, {wch: 16}, {wch: 16}, {wch: 16}, {wch: 16}];
       XLSX.utils.book_append_sheet(wb, ws, "Distribution");
@@ -6343,8 +6348,8 @@ window.mfBenchmarkRows = function(sub) {
     // Each is first a stand-in (fund name and logo); saveSplicedDeck swaps the Reckoner's own slides in at the end.
     const opNos = [];
     let opPack = null, opList = [];
-    if (!only && canSplice() && H.onePagerFunds(selected).length) {
-      opPack = await window.loadOnePagers();
+    if (!only && H.onePagerFunds(selected).length) {
+      opPack = canSplice() ? await window.loadOnePagers() : null;
       if (!opPack) alert('The one-pagers could not be loaded, so this deck goes without them. Check the internet connection and download it again.');
       else opList = H.onePagers(selected, opPack).found;
       opList.forEach(o => {
@@ -7499,8 +7504,9 @@ function ReturnBasisNotes({
 function OnePagerNote({ selected }) {
   const [pack, setPack] = useState(window.ONE_PAGERS || null);
   const n = H.onePagerFunds(selected).length;
-  useEffect(() => { if (n && !pack) window.loadOnePagers().then(p => { if (p) setPack(p); }); }, [n > 0, pack]);
-  if (!n || !pack) return null;
+  useEffect(() => { if (n && !pack) window.loadOnePagers().then(p => { if (p) setPack(p); }); }, [n, pack]);   // a failed load is tried again with the next fund
+  if (!n) return null;
+  if (!pack) return /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#6B6B6B", margin: "8px 0" } }, "One-pagers: not loaded yet.");
   const { found, missing } = H.onePagers(selected, pack);
   return /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#6B6B6B", margin: "8px 0" } },
     "One-pagers (Investment Reckoner, " + pack.month + "): " + found.length + " of " + n + " attached at the end of the PowerPoint, in the order above."
@@ -7612,7 +7618,7 @@ function SelectedTable({
       if (sum > 0 && sum <= 1.5) { next.forEach(x => { x.pct = x.pct * 100; }); rescaled = true; }
       next.forEach(x => { x.pct = +x.pct.toFixed(4); });
 
-      setSelected(next);
+      setSelected(prev => H.keepCoupons(prev, next));   // the sheet has no coupon column
       const total = next.reduce((a, b) => a + b.pct, 0);
       setAllocMsg({
         state: (missed.length || ambiguous.length) ? 'err' : 'ok',

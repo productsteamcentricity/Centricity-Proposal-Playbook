@@ -59,7 +59,7 @@ confirm: SHA-256 of the 8 published files on the live URL == site/
 
 ```bash
 B=https://productsteamcentricity.github.io/Centricity-Proposal-Playbook
-for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js robots.txt; do
+for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js Centricity_OnePagers.js robots.txt; do
   curl -s --compressed "$B/$f" | sha256sum | cut -c1-16; sha256sum "site/$f" | cut -c1-16; done
 ```
 Each pair must match (eight files: the six deploy files, `Centricity_OnePagers.js` and `robots.txt`). `index.html` is 12.8 MB; allow a minute.

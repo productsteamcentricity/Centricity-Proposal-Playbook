@@ -69,6 +69,22 @@ function checkNavDate(navIso, asOnIso, maxDays = 7) {
   return null;
 }
 
+// D91: the label is the calendar date asked for, the NAV date that day or, on a weekend, the Friday before it. Any other pair
+// (a holiday, or an export of another day as in October 2026, D99) is for the owner. Returns what is wrong, or null.
+function labelIssue(navIso, asOnIso) {
+  const day = (dayNumber(asOnIso) + 4) % 7, want = dayNumber(asOnIso) - (day === 6 ? 1 : day === 0 ? 2 : 0);   // 0 = Sunday
+  if (navIso === asOnIso || dayNumber(navIso) === want) return null;
+  return `NAVs of ${navIso} under the label of ${asOnIso} (expected ${new Date(want * 86400000).toISOString().slice(0, 10)}): ask the owner (B10, D91)`;
+}
+
+// The gate line for one or more monitors. accept: the one other date the owner accepted (--accept-nav-date). True = stop.
+function labelGate(monitors, asOnIso, accept, say) {
+  const off = monitors.map(([what, nav]) => [what, nav, labelIssue(nav, asOnIso)]).filter(x => x[2]), open = off.filter(x => x[1] !== accept);
+  say('GATE NAV date is the date of the label: ' + (open.length ? '*** FAIL ' + open.map(x => x[0] + ': ' + x[2]).join(' | ')
+    : off.length ? 'ACCEPTED (--accept-nav-date ' + accept + ': ' + off.map(x => x[0]).join(', ') + ')' : 'PASS'));
+  return open.length > 0;
+}
+
 function isYoung(inception, navIso) { return inception > periodStart(navIso, 12); }
 
 // The fields of `rec` the rule clears (the record is not changed). Both dates must be ISO dates.
@@ -80,10 +96,36 @@ function lifeClears(rec, inception, navIso) {
   return out;
 }
 
+// The page's parser never overwrites a figure with a blank cell (D81), so an older month's return would stand under the new date.
+// As in the page's upload (D144): a fund for which this Monitor gives any return keeps only what it gives; a fund for which it gives
+// none keeps all its figures. takeReturns runs before the parser, settleReturns after it and before si_basis.js settles `si`;
+// siStash is what SB.takeSi took. Returns the figures dropped, and the names of the funds that keep older figures.
+const PERIOD_KEYS = PERIODS.map(p => p[0]);
+function takeReturns(master) {
+  const stash = new Map();
+  for (const r of master) if (MF_CLASSES.has(r.product_class)) {
+    const had = PERIOD_KEYS.filter(k => r[k] != null).map(k => [k, r[k]]);
+    if (had.length) { stash.set(r, had); for (const [k] of had) r[k] = null; }
+  }
+  return stash;
+}
+function settleReturns(master, stash, siStash) {
+  const dropped = [], kept = [];
+  for (const r of master) {
+    if (!MF_CLASSES.has(r.product_class)) continue;
+    const had = stash.get(r) || [];
+    if (!RETURN_KEYS.some(k => r[k] != null)) { if (had.length || siStash.has(r)) kept.push(r.name); for (const [k, v] of had) r[k] = v; continue; }
+    for (const [k, v] of had) if (r[k] == null) dropped.push({ name: r.name, field: k, value: v });
+    const si = siStash.get(r);
+    if (si && r.si == null) { dropped.push({ name: r.name, field: 'si', value: si.si }); siStash.delete(r); }
+  }
+  return { dropped, kept };
+}
+
 const hasReturn = rec => RETURN_KEYS.some(k => rec[k] != null);
 const outlierKeys = rec => RETURN_KEYS.filter(k => rec[k] != null && Math.abs(Number(rec[k])) > BOUND);
 
 module.exports = {
-  MF_CLASSES, BOUND, PERIODS, RETURN_KEYS,
-  isIsoDate, periodStart, asOnToIso, checkNavDate, isYoung, lifeClears, hasReturn, outlierKeys,
+  MF_CLASSES, BOUND, PERIODS, RETURN_KEYS, takeReturns, settleReturns,
+  isIsoDate, periodStart, asOnToIso, checkNavDate, labelIssue, labelGate, isYoung, lifeClears, hasReturn, outlierKeys,
 };

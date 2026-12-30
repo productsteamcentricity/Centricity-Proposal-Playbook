@@ -47,7 +47,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    slot, or a file is older than the live data.
 3. **File and branch (B3).** Create `<M>` (+ `Analytics/`,
    `_review/`), move the inbox files in (Equity / Hybrid / Debt Analytics and the DE universe list into
-   `Analytics/`; superseded re-issues into `_superseded/`). Snapshot the six deploy files, copied from your
+   `Analytics/`; superseded re-issues into `_superseded/`). Snapshot the six deploy files and `Centricity_OnePagers.js`, copied from your
    worktree's `site/`, to `<MAIN>/backups/<YYYY-MM-DD>_pre-<YYYY-MM>-refresh/`. The branch exists from B1.
    Save `node tools/verify_page.js site` to `<M>/_review/00_verify_before.txt`.
 4. **Run the tools (B4)** in the order of the B4 table (same numbering as `tools/README.md` §2;

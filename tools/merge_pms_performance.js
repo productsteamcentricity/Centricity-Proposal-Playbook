@@ -52,7 +52,8 @@ function loadPins() {
   return P;
 }
 // MASTER PMS fund name -> exact scheme key in THIS month's file.
-const REPIN = Object.fromEntries(Object.entries(loadPins().pms_alias).filter(([, e]) => e.repin).map(([m, e]) => [m, e.key]));
+const PINS = loadPins();
+const REPIN = Object.fromEntries(Object.entries(PINS.pms_alias).filter(([, e]) => e.repin).map(([m, e]) => [m, e.key]));
 
 const MISSING = /^(|-|--|na|n\.?a\.?|#n\/a|undis\.?|nil\.?)$/i;
 const raw = v => (v == null ? '' : String(v).trim());
@@ -164,15 +165,22 @@ for (const [m, k] of Object.entries(REPIN)) {
   nextAlias[m] = k; repinned++;
 }
 
+// Rows entered by hand (pins.json pms_hand_rows): no vendor file carries them, so the stored row stays unless this file has one (C57).
+const kept = PINS.pms_hand_rows.filter(n => alias[n] === n && cur.pms[n] && !pms[n]);
+for (const n of kept) pms[n] = cur.pms[n];
+
 console.log(`schemes: ${Object.keys(pms).length}  (name-only rows skipped: ${empties})`);
 console.log(`pms ${Object.keys(cur.pms).length} -> ${Object.keys(pms).length}`);
 console.log(`alias pins re-pointed: ${repinned}`);
+kept.forEach(n => console.log(`WARN entered by hand and carried over UNCHANGED: ${n} - its figures are of an earlier month; update them by hand before they stand under "${ASON}"`));
 
 const pmsFunds = master.filter(r => r.product_class === 'PMS');
 const before = pmsFunds.filter(f => alias[f.name] && cur.pms[alias[f.name]]).length;
 const after = pmsFunds.filter(f => nextAlias[f.name] && pms[nextAlias[f.name]]).length;
-let fail = after < before;
-console.log(`\nGATE MASTER PMS funds with performance: ${before} -> ${after} (of ${pmsFunds.length}): ${fail ? '*** FAIL fewer funds would have performance' : 'PASS'}`);
+// By name: a fund that gains a row must not hide one that loses it (C57: four keys come from the Reckoner, not from this file).
+const lost = pmsFunds.filter(f => alias[f.name] && cur.pms[alias[f.name]] && !(nextAlias[f.name] && pms[nextAlias[f.name]])).map(f => f.name);
+let fail = lost.length > 0;
+console.log(`\nGATE MASTER PMS funds with performance: ${before} -> ${after} (of ${pmsFunds.length}): ${fail ? '*** FAIL would lose their performance: ' + lost.join(' | ') : 'PASS'}`);
 const bad = [];
 for (const [k, v] of Object.entries(pms)) {
   for (const f of ['r1m','r3m','r6m','r1y','r2y','r3y','r5y','si','sd1y','sd3y','alpha1y','alpha3y'])

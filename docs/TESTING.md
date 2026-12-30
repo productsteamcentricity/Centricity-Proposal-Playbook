@@ -138,6 +138,8 @@ Runs every `tools/test/*.test.js` file and exits 1 if any fails. Today:
   sum, no non-stock row); every FoF against an independent copy of the strict rule and the owner pins; synthetic FoF cases
   (AMC, coverage, short tokens such as "50", ties, no class fallback). A pin or label that the data no longer carries
   fails with the remedy (C88).
+- `order_distribution.test.js` (22 checks, added 30-Dec-2026 with TASK-123, D145). The category order (`H.sortSelected`), the figures of the owner's distribution example,
+  the slide's place, the sheet's formulas, coupons kept after an allocation upload.
 - `expected_returns.test.js` (58 checks, added 24-Nov-2026 with TASK-087, D112 and D114). Seven synthetic records added to
   the vm's MASTER for the test (never to `site/`): `H.weightedReturns` weights 1Y/3Y/5Y through `H.effectiveReturn`; the
   Excel "Investment Proposal" sheet holds `H.effectiveReturn` in each 1Y/3Y/5Y cell, starred (`General"*"`) exactly when

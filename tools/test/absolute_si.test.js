@@ -70,7 +70,7 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   r = fund({ r1m: -2 }); s = bake(r, { si: 1 }); check('a score that is not a number stops', s.stop.length === 1);
   r = fund(); s = bake(r, { si: -1 }); check('a source at -100% is reported', s.bad.length === 1 && !r.si_abs);
   const gold = { asset_class: 'Commodity', inception: '2026-05-20', r6m: -0.2 };
-  r = fund(gold); s = bake(r, { si: -0.02 }); const lines = [], okB = { ok: true, fails: [], nNav: 30, mNav: 0, nPeriod: 0, mPeriod: null, sheets: 1 };
+  r = fund(gold); s = bake(r, { si: -0.02 }); const lines = [], okB = { ok: true, gaps: [], fails: [], nNav: 30, mNav: 0, nPeriod: 0, mPeriod: null, sheets: 1 };
   check('Commodity between 3.5 and 10: written, and listed by name', s.converted.length === 1 && s.converted[0].look === true && SB.report('Regular', okB, s, l => lines.push(l)) === false && lines.some(l => /LOOK .*: 1$/.test(l)) && lines.some(l => /- F: -?\d+\.\d\d% in 194 days since 2026-05-20/.test(l)), lines.join('\n'));
   r = fund(Object.assign({}, gold, { asset_class: 'Equity' })); s = bake(r, { si: -0.02 }); check('... the same figure stops for any other class', s.stop.length === 1 && SB.report('Regular', okB, s, noop) === true);
   check('report: a failed basis stops the run', SB.report('Regular', Object.assign({}, okB, { ok: false }), { converted: [], held: [], stop: [], bad: [], annualised: 0 }, noop) === true);
@@ -93,7 +93,7 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   const per = Array.from({ length: 6 }, (_, i) => { const abs = 0.02 + i / 100; return [`P${i} Fund`, 5, null, null, abs * 100, null, null, yearly(abs, '2026-08-30'), D('2026-08-30')]; });
   const file = (r, head) => bookOf(['Eq', [[null, null, null, null, null, null, null, head], H, ...r]]), run = (p, nav) => SB.checkBasis(SB.readBasis(p), nav || NAV), good = run(file(rows(25).concat(per), 'CAGR'));
   check('basis: a yearly source on the right date passes', good.ok && good.nNav === 25 && good.nPeriod === 6 && good.mNav < 0.01, JSON.stringify(good));
-  check('basis: the NAV date one day out fails both tests', run(file(rows(25).concat(per), 'CAGR'), '2026-12-01').fails.length === 2);
+  const dayOut = run(file(rows(25).concat(per), 'CAGR'), '2026-12-01'); check('basis: the NAV date one day out fails both tests, and the real date is named (B10)', dayOut.fails.length === 2 && /the NAVs of this file are of 2026-11-30, not 2026-12-01/.test(dayOut.fails[0]), dayOut.fails.join('; '));
   check('basis: an absolute source fails', !run(file(rows(25).map(r => { r[7] = (r[2] / 10 - 1) * 100; return r; }), 'CAGR')).ok);
   check('basis: the heading must be CAGR on every sheet', /group heading/.test(run(file(rows(25), 'Absolute')).fails[0]) && !run(file(rows(25), null)).ok);
   check('basis: fewer than 20 funds to test fails', /only 19/.test(run(file(rows(19), 'CAGR')).fails.join()));
@@ -108,8 +108,8 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   const rd = buildDirectPerf(src, mas, { navDate: '2026-10-30', checks: { 'Hold Fund-Reg(G)': [{ plan: 'both', action: 'blank' }] } }), g = n => rd.store[n + ' Fund-Reg(G)'];
   check('Direct: a plan over a year keeps its yearly rate, no flag', g('Both').si === 0.06 && !('si_abs' in g('Both')) && g('Mix').si === 0.064 && !('si_abs' in g('Mix')));
   check('Direct: a young plan is converted with its own launch date', near(g('Young').si, SB.siAbsolute(0.061, '2025-12-16', '2026-10-30')) && g('Young').si_abs === true);
-  check('Direct: its launch date is stored when it differs and either plan is under a year old', g('Young').inception === '2025-12-16' && g('Mix').inception === '2025-07-04' && !('inception' in g('Both')) && !('inception' in g('Same')) && rd.si.ownInception.length === 2);
-  check('Direct: a recorded blank leaves no figure and no flag', !('si' in g('Hold')) && !('si_abs' in g('Hold')) && rd.si.held.length === 1);
+  check('Direct: its launch date is stored whenever it differs, at any age (C121)', g('Young').inception === '2025-12-16' && g('Mix').inception === '2025-07-04' && g('Both').inception === '2024-01-10' && !('inception' in g('Same')) && rd.si.ownInception.map(x => x.young).join() === 'false,true,true', JSON.stringify(rd.si.ownInception));
+  check('Direct: a recorded blank leaves no figure and no flag', g('Hold').si === null && !('si_abs' in g('Hold')) && rd.si.held.length === 1);
   check('Direct: the builder reports the basis check', rd.basis.ok === false && rd.basis.sheets === 1);
 }
 
@@ -239,9 +239,10 @@ const sifBook = (rows, o) => bookOf(['Sheet1', [['SIF Monitor'], (o && o.dates |
       check('SIF: the same result in every time zone', new Set(out).size === 1 && JSON.parse(out[0])[0] === '2025-10-20' && near(JSON.parse(out[0])[1], rate(0.1, '2025-10-20')), out.join(' | ')); }
 
     // --- merge_sif_monitor.js on a copy of the sibling ---
-    const LIVE = require('../lib/blocklib').locate(fs.readFileSync(SIB, 'utf8'), 'var SIF = ').value, over = LIVE.find(x => x.inception && x.si != null && x.sif_raw), aged = '2025-10-20', tool = (rows, o, extra) => { const c = path.join(TMP, 'sib.js'); fs.copyFileSync(SIB, c); const x = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'merge_sif_monitor.js'), sifBook(rows, o), '--as-on', '30th November 2026', '--nav-date', NAV, '--sibling', c, '--apply'].concat(extra || []), { encoding: 'utf8' }); return { code: x.status, out: x.stdout + x.stderr, same: fs.readFileSync(c, 'utf8') === fs.readFileSync(SIB, 'utf8'), rows: require('../lib/blocklib').locate(fs.readFileSync(c, 'utf8'), 'var SIF = ').value }; };
+    const LIVE = require('../lib/blocklib').locate(fs.readFileSync(SIB, 'utf8'), 'var SIF = ').value, over = LIVE.find(x => x.inception && x.si != null && x.sif_raw), aged = '2025-10-20', tool = (rows, o, extra, asOn) => { const c = path.join(TMP, 'sib.js'); fs.copyFileSync(SIB, c); const x = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'merge_sif_monitor.js'), sifBook(rows, o), '--as-on', asOn || '30th November 2026', '--nav-date', NAV, '--sibling', c, '--apply'].concat(extra || []), { encoding: 'utf8' }); return { code: x.status, out: x.stdout + x.stderr, same: fs.readFileSync(c, 'utf8') === fs.readFileSync(SIB, 'utf8'), rows: require('../lib/blocklib').locate(fs.readFileSync(c, 'utf8'), 'var SIF = ').value }; };
     const good = [line(D(aged), 10, over.sif_raw, over.asset_class)], refused = (t, re) => t.code === 1 && t.same && re.test(t.out);
     let t = tool(good, { dates: [NAV, '2026-12-01'] }), z = t.rows.find(x => x.name === over.name); check('tool: writes the rate an upload on the same date gives', t.code === 0 && z.si_abs === false && near(z.si, rate(0.1, aged)) && /10\.00% in 406 days since 2025-10-20 -> /.test(t.out), t.out.slice(-600));
+    const sat = '28th November 2026', accepted = tool(good, null, ['--accept-nav-date', NAV], sat); check('tool: NAVs of another day than the label stop it, --accept-nav-date accepts that one day (B10)', refused(tool(good, null, null, sat), /SIF: NAVs of 2026-11-30 under the label of 2026-11-28 \(expected 2026-11-27\)/) && accepted.code === 0 && /ACCEPTED/.test(accepted.out), accepted.out.slice(-600));
     check('tool: it stops on another date at the top of the workbook', refused(tool(good, { dates: ['2026-10-29'] }), /dated 2026-10-29/)); check('tool: it stops on the heading "CAGR"', refused(tool(good, { head: 'CAGR' }), /yearly rate/));
     check('tool: it stops on Direct plan rows', refused(tool(good.concat([line(D(aged), 10, 'ZZ Other Fund(G)-Direct Plan')])), /holds Direct plans/));   // parseSif refuses first; the tool's own gate stays behind it
     check('... and the gate of the tool itself names them', SB.checkSifMonitor(SB.readSifMonitor(sifBook(good.concat([line(D(aged), 10, 'ZZ Other Fund(G)-Direct Plan')]))), NAV).fails.some(x => /1 Direct plan row/.test(x)));
