@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 30-Dec-2026 (TASK-124) - MOD-07, branch `feat/one-pagers`: the Reckoner's one-pagers in the deck (D146; a seventh data file, `site/Centricity_OnePagers.js`; S53 when merged). TASK-123 (PR #151) is live, S52. Next free: TASK-125, D147, C170, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (TASK-125) - MOD-07, branch `fix/headline-return`: one rule for the headline expected return (D147; S54 when merged). TASK-124 (PR #152, merge `1467b14`) is live 8 of 8, S53. Next free: TASK-126, D148, C170, EX-04, OPS-17, MOD-08._
+
+_Previous update: 30-Dec-2026 (TASK-124) - MOD-07, branch `feat/one-pagers`: the Reckoner's one-pagers in the deck (D146; a seventh data file, `site/Centricity_OnePagers.js`; S53 when merged). TASK-123 (PR #151) is live, S52. Next free: TASK-125, D147, C170, EX-04, OPS-17, MOD-08._
 
 _Previous update: 30-Dec-2026 (TASK-123) - MOD-07, branch `feat/order-distribution` from `origin/main` `0eebd05`: funds in the owner's category order, the Distribution tab/slide/sheet, four PMS moved to their November APMI figures (D145; S52 when merged). Released today: TASK-119 (PR #149, merge `eef3ef6`, S50), TASK-122 (PR #147, merge `b8f0960`, documents only), TASK-121 (PR #148, merge `0eebd05`, S51), each live 7 of 7. TASK-120 (PR #150, merge `d37db6d`, tools only). TASK-124, the Reckoner's one-pagers in the deck, follows on its own branch (D146). Next free: TASK-125, D147, C169, EX-04, OPS-17, MOD-08._
 
@@ -628,10 +630,7 @@ before 13-Nov. The hold is not narrowed: a worktree outside OneDrive still keeps
 2. Desk: confirm the two Mirae FoFs whose September returns sit far above their underlying ETFs
    (S&P 500 Top 50 ETF FoF 1M 24.79%, NYSE FANG+ ETF FoF 1M 16.21%) before a client deck uses them.
 3. The 8 renames were confirmed 9-Nov-2026 (D96); applied in the October funds run (TASK-024), after a re-check of the Motilal Oswal pair.
-3a. Owner: decide how the headline expected return treats instruments with no IRR band, such as
-   Direct Equity (`KNOWN_ISSUES.md` C24; today they count as 0% in the Section 1 tile, Section 5
-   Future Value and the Section 6.1 Live Output, but are left out of the Section 4 table and the deck's
-   GRAND TOTAL — corrected 28-Oct-2026).
+3a. Decided 30-Dec-2026 (D147): the headline expected return leaves out what has no range until the analyst enters one.
 3b. Desk: confirm the unit of the Centricity Select alpha (`KNOWN_ISSUES.md` C23: the popover may show
    it 100 times too large). (C22, the long unflagged matrix slide, is fixed by PR #26.)
 3c. Owner/desk, after PR #26: how the data should carry expected returns (C28: a per-period basis, or

@@ -114,7 +114,7 @@ are open. Next free: DEC-OPEN-37.
 | DEC-OPEN-12 | Select popover alpha and ratio dates | owner + desk | TASK-030 | - | partly (C23 approach) |
 | DEC-OPEN-13 | Upstream repo purge and old-site notice (R1) | owner (+ compliance) | TASK-033 | - | yes (the R1 action list) |
 | DEC-OPEN-14 | When and how the old site is retired | owner (+ outgoing owner) | TASK-034 | after DEC-OPEN-24 | yes (tell users now; notice or redirect) |
-| DEC-OPEN-15 | One rule for the headline expected return | owner (+ desk) | TASK-026 | - | no |
+| DEC-OPEN-15 (answered 30-Dec-2026 = D147) | One rule for the headline expected return | owner (+ desk) | TASK-026 | - | no |
 | DEC-OPEN-16 | How the data records expected returns | owner + desk | TASK-031 | - | suggested fix only |
 | DEC-OPEN-17 | Branch protection on `main` | owner | TASK-036 | - | yes (enable; owner decision) |
 | DEC-OPEN-18 | Keep the repo and site public long-term | owner | - | - | no (beyond D60) |
@@ -319,6 +319,8 @@ DEC-OPEN-24. Unblocks: TASK-034. Related: R7, R1; REQ-049.
   (TASK-074); TASK-034 to IN PROGRESS when the outgoing owner acts.
 
 ### DEC-OPEN-15 One rule for the headline expected return
+
+**Answered 30-Dec-2026 = D147:** the analyst enters the expected return on the dashboard; until then the investment is left out of every weighted range.
 
 Decider: owner (+ the desk's IRR file, DESK-06). Asked: 21-Oct-2026 14:00 UTC by MOD-01. Unblocks: TASK-026.
 Related: C24, B7.
