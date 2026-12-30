@@ -206,7 +206,7 @@ catch-up (`docs/PRD.md` §11.3). **Blocks**: a step cannot be completed until th
 | C26 | Centricity Select popover gaps (empty HDFC FoF entry; PMS popover dates differ) | Data | P3 | Open (desk) | — | `CENTRICITY_SELECT` |
 | C27 | BHARAT Bond FoF Apr-2030: Direct figures equal Regular | Data | P3 | Open (desk) | — | `DIRECT_PERF` |
 | C28 | Expected returns are stored as track record (bond yields, AIF/PMS band mid-points) | Data | P2 | Partly fixed 3-Dec-2026 (TASK-093): the fund performance tables show a dash for a mid-point; bonds, fixed deposits and two funds wait for the owner. Marked `*` in the deck since 22-Oct-2026 (PR #26, D83) | — | MASTER r1y/r3y/r5y; `tools/merge_bond_list.js:198`; `tools/add_reckoner_funds.js:197`; `H.isExpectedReturn` |
-| C29 | Performance buckets are defined three times and disagree on Debt PMS | Code | P3 | Closed 30-Dec-2026 (every PMS stands in the PMS table, TASK-094) | — | `bucketOf` (screen), `bof` (Excel), `buildDeck` (PowerPoint) in `site/index.html` |
+| C29 | Performance buckets are defined three times and disagree on Debt PMS | Code | P3 | Open: the three definitions; the disagreement ended with TASK-094 (screen and Excel "PMS", deck "PMS - Debt") | — | `bucketOf` (screen), `bof` (Excel), `buildDeck` (PowerPoint) in `site/index.html` |
 | C30 | The screen's Performance tab dates PMS/AIF figures with the MF date | UI | P3 | Closed 4-Dec-2026 (TASK-094: the tables of PMS, AIF and listed shares carry their own date on screen, in Excel and in the deck, `window.perfDateOf`; every PMS, also a debt PMS, is in the PMS table; the index rows of an unlisted share under "Other" carry the date in their name, `pmsBenchmarkPerfFor`) | — | `PerformanceTab` `asOn`, `site/index.html` |
 | C31 | AMC name falls back to the scheme name's first word for 354 MF/ETF records | Data | P3 | Open | — | `window.getAMC`, `site/index.html:1427` |
 | C32 | Debt look-through: an issuer's bucket is set by the first instrument seen; an unrated bond would default to "AAA & Equiv" | UI/data | P3 | Open | — | `H.aggDebtScoped`, `site/index.html` |
@@ -1224,7 +1224,7 @@ record keeps its "Equity ETF" class and has no analytics-store entry; it is not 
 ## B. Monthly-cycle gaps at handover
 
 ### B1. No PMS performance file transferred; PMS is 31-Jul-2026 data under a 31-Aug-2026 label
-**P2 · Open (desk) · Blocks the PMS step**
+**Closed 30-Dec-2026 (TASK-110: PMS as on 30-Nov-2026).** Before: P2 · Open (desk) · Blocks the PMS step
 
 **Update 3-Dec-2026 (TASK-093 group B, not merged):** the owner chose the November one-pager's October returns for Neo Yield Enhancer (1Y 11.25%, labelled before fees; slide 74) and Sundaram F.I.R.S.T. (1Y 8.26%, Moderate variant, not confirmed as after fees; slide 76); the 31-Jul row is no longer shown.
 
@@ -1258,7 +1258,7 @@ record keeps its "Equity ETF" class and has no analytics-store entry; it is not 
 - **Update 9-Nov-2026 (D95):** the owner's October task list says the PMS and AIF performance can be taken from the Monthly Investment Reckoner. A desk PMS file is no longer the only route, but no tool reads the PMS grid of the Reckoner yet (`merge_pms_performance.js` reads the vendor file, which is not coming), and the PMS label then changes together with the data (option (b) of DEC-OPEN-04; MOD-02's reading, INFERRED). B1 closes with the first Reckoner-fed PMS update, which folds TASK-025 into it. Until then the live PMS block stays 31-Jul-2026 data under the "31st August 2026" label (`verify_page` prints `DATA_DATES.pms` = "31st August 2026" on 17-Nov-2026). OPS-01's local report of 9-Nov-2026 says the PMS slide of the "October 2026" deck is dated "Aug 31st, 2026" (NOT RUN against the deck in the 17-Nov-2026 sweep): a PMS update from that deck would then move PMS to 31-Aug-2026 data, not 30-Sep-2026.
 
 ### B2. Live Sep-2026 Reckoner deck not in the pack
-**P2 · Partly fixed 25-Oct-2026 (handover export) · Open (desk) for the Oct-2026 deck · Blocks the Reckoner and AIF steps**
+**Closed 30-Dec-2026 (TASK-110: the December Reckoner is applied).** Before: P2 · Partly fixed 25-Oct-2026 (handover export) · Open (desk) for the Oct-2026 deck · Blocks the Reckoner and AIF steps
 
 **Update 19-Nov-2026:** the "October 2026" deck (data as on 30-Sep-2026) was applied in the October 2026 Reckoner run (branch `data/2026-09-5`; D98, D101, D102, D105).
 
@@ -1395,7 +1395,7 @@ filed. Decide whether it becomes the April file, with the 15-May copy moved to `
 History only: no live data depends on April.
 
 ### B10. A monitor's "As on" cell is not its NAV date
-**P2 | Open (process: test the NAV date before every bake; re-exports as on 31-Oct-2026 requested) | Affects every MF and SIF cycle**
+**Closed 30-Dec-2026 (D91: the tools need the real NAV date).** Before: P2 | Open (process: test the NAV date before every bake; re-exports as on 31-Oct-2026 requested) | Affects every MF and SIF cycle
 
 **Update 18-Nov-2026 (D99).** The owner chose to keep the 2-Nov Regular and SIF files for October under the label "31st October 2026" (no re-export); D91's stop is waived for October only. The process rule stays for later months.
 
@@ -1480,7 +1480,7 @@ commit adds a new root `README.md`.
   PPT/Excel exports with a footnote.
 
 ### C4. Mosaic Multiyield Series I keeps a Select badge
-**P2 · Open (desk) · Affects the Reckoner step**
+**Closed 30-Dec-2026 (D102).** Before: P2 · Open (desk) · Affects the Reckoner step
 
 **Update 19-Nov-2026:** applied. Mosaic Multiyield Fund Series II was added (13-14%, exit load "Close Ended; Avg 5 years") and holds the Select badge; Series I lost it (D102).
 
@@ -1495,7 +1495,7 @@ instrument the deck no longer recommends. Adding Series II is a universe change
 new money.
 
 ### C5. Motilal Oswal Gift City India Equity Fund – Inbound: very likely our existing record under a new deck label
-**P2 · Open (desk to confirm, then a pin) · Affects the Reckoner step**
+**Closed 30-Dec-2026 (D101).** Before: P2 · Open (desk to confirm, then a pin) · Affects the Reckoner step
 
 **Update 19-Nov-2026:** applied. Gift City Select membership comes only from `NARRATIVE['Gift City Funds']`, not from a pin, so the record was added there; Motilal Oswal Alternative Investment (Inbound) holds the Select badge again.
 
@@ -1969,7 +1969,7 @@ The items C28–C34 were found by the PowerPoint format audit of 22-Oct-2026
 
 The screen (`bucketOf`), the Excel export (`bof` in sheet 6) and the PowerPoint export each define the
 Fund Performance buckets. Screen and Excel put a Debt PMS under "Other" (shown with the equity column
-set, so its 1M and 2Y returns are not shown); the deck shows it under "PMS — Debt" with the PMS
+set, so its 1M and 2Y returns were not shown) until TASK-094; since then both show it under PMS; the deck shows it under "PMS — Debt" with the PMS
 columns (D82; before, under "PMS — Equity"). Suggested fix: one shared bucket function in `H`.
 
 ### C30. The screen's Performance tab dates PMS/AIF figures with the MF date
@@ -2077,7 +2077,7 @@ have `irr_low = irr_high`, so they are unaffected today.
 reviewed data change, and record it in DECISIONS. Related: C28.
 
 ### C38. The "SBI" AMC of the Magnum Equity Ex-Top 100 SIF was inferred, not sourced
-**P3 · Open (desk) · —**
+**Closed 30-Dec-2026 (D101).** Before: P3 · Open (desk) · —
 
 **Update 19-Nov-2026:** the AMC "SBI" is now sourced (owner D101) and the band 14-16% is applied in the SIF sibling.
 
@@ -2353,7 +2353,7 @@ as it was recorded.
 - **Related:** C16, C20, C43; D94, D103, D42, D80; TASK-067, TASK-039.
 
 ### C52. 17 Zerodha funds keep September analytics under the October label
-**P2 | Open (an alias is its own task) | -**
+**Closed 30-Dec-2026 (the renamed funds match the November holdings files).** Before: P2 | Open (an alias is its own task) | -
 
 - **What (October analytics run, PR #52, 19-Nov-2026):** the October Equity, Hybrid and Debt Analytics workbooks name the Zerodha schemes "Zerodha CASE ...", which match no MASTER name, so `merge_analytics.js` adds them as orphan keys and the 17 Zerodha MF/ETF records keep their September holdings under "Analytics as on 31st October 2026". The owner accepted this for October ("Yes, publish", 19-Nov-2026, after MOD-03 named the 17 funds).
 - **Impact:** on screen, in Excel and in the deck those funds show September look-through dated October (not fabricated: stale, disclosed in `docs/update-log/2026-10_Oct-2026.md`).

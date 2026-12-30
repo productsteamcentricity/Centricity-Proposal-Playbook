@@ -43,6 +43,10 @@ check('grand total', line(d.total) === '35000000,4109500,2506795,342458,208900',
 check('equity is never listed; a debt fund without a coupon only on the tab', d.all.length === 4 && !d.all.some(x => x.name === eq.name) && d.all[0].name === liq.name);
 check('the note prints the rate used', H.distribution(book, 7, 0.2496).notes[0] === 'Effective tax rate is assumed at 24.96%.');
 
+check('a debt fund left out is said in the notes', /without a coupon are not listed/.test(d.notes[2] || '') && H.distribution(book.filter(s => s.coupon > 0), 7, 0.39).notes.length === 2);
+const kept = H.keepCoupons(book, book.map(s => ({ fund: s.fund, pct: 1 })));
+check('an uploaded allocation keeps the coupons', kept.every((s, i) => s.pct === 1 && (s.coupon || 0) === (book[i].coupon || 0)));
+
 // ---- the slide and the sheet ----
 const slides = [];
 class Slide { constructor() { this.t = []; } addText(t) { this.t.push(typeof t === 'string' ? t : JSON.stringify(t)); } addTable(rows) { this.t.push(rows.map(x => x.map(c => c.text).join('|')).join('\n')); } addShape() {} addImage() {} addChart() {} addNotes() {} }
@@ -54,7 +58,7 @@ W.PptxGenJS = class { constructor() { slides.length = 0; this.ShapeType = new Pr
   const a = at(DIST), o = at(OPT), text = a.length ? slides[a[0]].t.join('\n') : '';
   check('one distribution slide, straight after the investment options', a.length === 1 && o.length > 0 && a[0] === o[o.length - 1] + 1, `${o} / ${a}`);
   check('its figures', /5,00,000|50,00,000/.test(text) && /10\.19%/.test(text) && /3,10,795/.test(text) && /GRAND TOTAL\|3,50,00,000\|\|41,09,500\|25,06,795\|3,42,458\|2,08,900/.test(text), text.slice(0, 400));
-  check('tax rate on the slide', /assumed at 39%/.test(text));
+  check('tax rate and the funds left out on the slide', /assumed at 39%/.test(text) && /without a coupon are not listed/.test(text));
   await W.EXPORTS.exportPpt(book.map(s => ({ ...s, coupon: undefined })), 7, 'Cr');
   check('no coupon, no slide', slides.length > 0 && at(DIST).length === 0);
   await W.EXPORTS.exportTabSlide('distribution', book, 7, 'Cr');
