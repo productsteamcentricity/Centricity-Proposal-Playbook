@@ -75,6 +75,20 @@ const CASES = [
   ['update_market_slides', 'missing desk deck', ['--slides', ROOT, '--deck', NOPE_PPT], /desk deck not found/],
   ['verify_page', 'bad folder', [NOPE_DIR]],
 ];
+// The strict command line of every tool (A32): an unknown flag, a value flag without its value, words that belong to no flag.
+const usageOf = t => fs.readFileSync(path.join(ROOT, 'tools', t + '.js'), 'utf8');
+for (const t of new Set(CASES.map(c => c[0]))) {
+  CASES.push([t, 'unknown flag', ['--bogus'], t === 'verify_page' ? /page not found/ : /--bogus/]);
+  if (t === 'verify_page') continue;
+  CASES.push([t, 'three stray words', ['one', 'two', 'three']]);
+  const flag = ['--html', '--sibling', '--site', '--js'].find(f => usageOf(t).includes(`'${f}'`));
+  CASES.push([t, flag + ' without a value', [flag], new RegExp(flag)]);
+}
+for (const [t, a] of [['merge_pms_performance', [ANY, '--as-on', LONG]], ['merge_reckoner', [ANY]], ['pin_pms_alias', []]]) CASES.push([t, 'no --html', a]);
+for (const t of ['merge_pms_performance', 'merge_pms_aif_analytics', 'merge_sif_monitor', 'merge_risk_matrix']) {
+  CASES.push([t, 'impossible --as-on', [ANY, '--as-on', '30 Septober', ...(/sif/.test(t) ? NAV : [])]]);
+  CASES.push([t, 'no --as-on', [ANY, ...(/sif/.test(t) ? NAV : ['--html', path.join(ROOT, 'site', 'index.html')])]]);
+}
 
 let pass = 0, fail = 0;
 const covered = new Set(CASES.map(c => c[0]));
@@ -83,8 +97,9 @@ for (const t of tools) {
   if (covered.has(t)) continue;
   fail++; console.log('FAIL ' + t + ': no case in tool_inputs.test.js — add one');
 }
-for (const [tool, kind, args, says] of CASES) {   // says: the message that must be given, where another input error also exits 2
-  const r = cp.spawnSync(process.execPath, [path.join('tools', tool + '.js'), ...args], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+const spawn = args => new Promise(done => cp.execFile(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 120000 }, (e, stdout, stderr) => done({ status: e ? e.code : 0, stdout, stderr })));
+async function one([tool, kind, args, says]) {   // says: the message that must be given, where another input error also exits 2
+  const r = await spawn([path.join('tools', tool + '.js'), ...args]);
   const out = (r.stderr || '') + (r.stdout || '');
   const why = r.status !== 2 ? 'exit ' + r.status
     : /\n\s+at .+:\d+:\d+\)?|node:(internal|fs)|Error: E[A-Z]+:/.test(out) ? 'stack trace'
@@ -92,6 +107,10 @@ for (const [tool, kind, args, says] of CASES) {   // says: the message that must
   if (why) { fail++; console.log(`FAIL ${tool} ${kind}: ${why}\n${out.split('\n').slice(0, 6).join('\n')}`); }
   else { pass++; console.log(`ok   ${tool} ${kind}`); }
 }
-fs.rmSync(TMP, { recursive: true, force: true });
-console.log(`${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+(async () => {
+  const queue = CASES.slice();
+  await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await one(queue.shift()); }));   // four at a time
+  fs.rmSync(TMP, { recursive: true, force: true });
+  console.log(`${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})();

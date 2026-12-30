@@ -126,14 +126,17 @@ function groupHeading(a, h, col) {
   return null;
 }
 
-// MF Monitor: the group heading of every fund sheet, and the rows the NAV-date tests need.
+// MF Monitor: the group heading of every fund sheet, the rows the NAV-date tests need, and the fund sheets without one of the ten
+// return columns (`gaps`: a renamed heading would read as a blank return for every fund of the sheet).
+const RETURN_HEADS = ['MTD', '1 Month', '3 Months', '6 Months', '1 Year', '2 Years', '3 Years', '5 Years', '10 Years', 'SINCE INCEPTION'];
 function readBasis(file) {
-  const wb = XLSX.readFile(file, { cellDates: true }), heads = [], rows = new Map();
+  const wb = XLSX.readFile(file, { cellDates: true }), heads = [], rows = new Map(), gaps = [];
   for (const sn of wb.SheetNames) {
     const ws = wb.Sheets[sn]; if (!ws || !ws['!ref']) continue;
     const a = gridOf(ws), h = a.findIndex(r => r && String(r[0] || '').trim().toLowerCase() === 'scheme name');
     if (h < 0 || h > 30) continue;
-    const H = a[h].map(v => v == null ? '' : String(v).trim()), si = H.indexOf('SINCE INCEPTION');
+    const H = a[h].map(v => v == null ? '' : String(v).trim()), si = H.indexOf('SINCE INCEPTION'), gap = RETURN_HEADS.filter(x => !H.includes(x));
+    if (gap.length) gaps.push(`"${sn.trim()}": ${gap.join(', ')}`);
     if (si < 0) continue;
     heads.push({ sheet: sn, group: groupHeading(a, h, si) });
     const nav = H.findIndex(x => /latest nav/i.test(x)), ic = H.indexOf('Inception Date');
@@ -147,13 +150,14 @@ function readBasis(file) {
       for (const [k, l] of [['r1m', '1 Month'], ['r3m', '3 Months'], ['r6m', '6 Months']]) { const j = H.indexOf(l), v = j < 0 ? null : num(r[j]); if (v != null) rec[k] = v / 100; }
     }
   }
-  return { heads, rows: [...rows.values()] };
+  return { heads, rows: [...rows.values()], gaps };
 }
 
 // Is the source a yearly rate on this NAV date? On eight monitors the median gap is 0.001 to 0.002 bp on the right date,
 // 1.2 bp or more one day out, and 110 bp or more when the source is already absolute.
 const MAX_BP = 0.5, MIN_NAV = 20, MIN_PERIOD = 5;
-function checkBasis(b, nav) {
+// When the NAV test fails, the message names the day within a week of `nav` that the figures do fit: the file's real NAV date (B10).
+function checkBasis(b, nav, probing) {
   const wrong = b.heads.filter(x => !/^cagr/i.test(x.group || '')), gNav = [], gPer = [];
   for (const r of b.rows) {
     if (r.inception > nav || !FL.isYoung(r.inception, nav) || !(r.cagr > -1)) continue;
@@ -170,9 +174,13 @@ function checkBasis(b, nav) {
   const mNav = median(gNav), mPeriod = median(gPer), fails = [];
   if (!b.heads.length || wrong.length) fails.push(`the group heading above SINCE INCEPTION is not "CAGR" on ${wrong.length} of ${b.heads.length} sheet(s)`);
   if (gNav.length < MIN_NAV) fails.push(`only ${gNav.length} young funds have a NAV to test (at least ${MIN_NAV})`);
-  else if (mNav > MAX_BP) fails.push(`NAV test: median gap ${mNav.toFixed(2)} bp on ${gNav.length} funds`);
+  else if (mNav > MAX_BP) {
+    const day = probing ? null : [...Array(15).keys()].map(i => new Date((dayNo(nav) + i - 7) * 86400000).toISOString().slice(0, 10))
+      .find(d => { const c = checkBasis(b, d, true); return c.nNav >= MIN_NAV && c.mNav <= MAX_BP; });
+    fails.push(`NAV test: median gap ${mNav.toFixed(2)} bp on ${gNav.length} funds` + (day ? `; the NAVs of this file are of ${day}, not ${nav}` : ''));
+  }
   if (gPer.length >= MIN_PERIOD && mPeriod > MAX_BP) fails.push(`period test: median gap ${mPeriod.toFixed(2)} bp on ${gPer.length} funds`);
-  return { ok: !fails.length, fails, nNav: gNav.length, mNav, nPeriod: gPer.length, mPeriod, sheets: b.heads.length };
+  return { ok: !fails.length, fails, nNav: gNav.length, mNav, nPeriod: gPer.length, mPeriod, sheets: b.heads.length, gaps: b.gaps || [] };
 }
 
 // The lines both MF tools print. Returns true when the run must not write.
@@ -187,7 +195,8 @@ function report(plan, basis, si, say) {
   say(`GATE since-inception basis and NAV date, ${plan}: ${basis.ok ? 'PASS' : '*** FAIL ' + basis.fails.join('; ')} (NAV test ${basis.nNav} funds, median ${bp(basis.mNav)}; period test ${basis.nPeriod}, ${bp(basis.mPeriod)}; ${basis.sheets} sheets)`);
   say(`GATE since-inception plausibility, ${plan}: ${si.stop.length ? '*** FAIL ' + si.stop.map(x => `${nm(x)} ${pct(x.abs)} since ${x.inception} (score ${x.score.toFixed(2)}, limit ${x.limit})`).join(' | ') + " - ask the owner, then record the answer in tools/data/si_checks.json" : 'PASS (0)'}`);
   say(`GATE since-inception source at or below -100%, ${plan}: ${si.bad.length ? '*** FAIL ' + si.bad.map(nm).join(' | ') : 'PASS (0)'}`);
-  return !basis.ok || si.stop.length > 0 || si.bad.length > 0;
+  say(`GATE every fund sheet of the ${plan} Monitor has the ten return columns: ${basis.gaps.length ? '*** FAIL missing ' + basis.gaps.join(' | ') + ' - a renamed heading would blank that return for the whole sheet' : 'PASS'}`);
+  return !basis.ok || basis.gaps.length > 0 || si.stop.length > 0 || si.bad.length > 0;
 }
 
 // ---------- SIF Monitor: is this the file of this plan and NAV date, with absolute figures? ----------
@@ -198,7 +207,7 @@ function readSifMonitor(file) {
     const a = gridOf(ws), h = a.findIndex((r, i) => i <= 30 && r && r.some(v => /^scheme name$/i.test(String(v == null ? '' : v).trim())));
     if (h < 0) continue;
     const H = a[h].map(v => v == null ? '' : String(v).trim()), at = re => H.findIndex(x => re.test(x));
-    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i), me: at(/^month end$/i) };
+    const c = { name: at(/^scheme name$/i), aum: at(/^aum/i), inc: at(/^inception date$/i), r1m: at(/^1 month$/i), r3m: at(/^3 months$/i), r6m: at(/^6 months$/i), si: at(/^since inception$/i), r1y: at(/^1\s*y(ea)?r$/i), r2y: at(/^2\s*y(ea)?rs?$/i), r3y: at(/^3\s*y(ea)?rs?$/i), r5y: at(/^5\s*y(ea)?rs?$/i), me: at(/^month end$/i) };
     if (c.si < 0) continue;
     if (c.me >= 0) out.monthEndColumn = true;
     out.heads.push(groupHeading(a, h, c.si));
@@ -208,12 +217,14 @@ function readSifMonitor(file) {
       const inc = c.inc >= 0 && r[c.inc] instanceof Date ? isoDay(r[c.inc]) : null;
       if (!nm || nm.length > 120 || (inc == null && (c.aum < 0 || num(r[c.aum]) == null))) continue;   // headings, index rows, prose
       const rec = { name: nm, inception: inc, monthEnd: c.me >= 0 && r[c.me] instanceof Date ? isoDay(r[c.me]) : null }; for (const k of ['r1m', 'r3m', 'r6m', 'si']) { const v = c[k] < 0 ? null : num(r[c[k]]); rec[k] = v == null ? null : v / 100; }
+      for (const [k] of SIF_LONGER) if (c[k] >= 0) { const v = num(r[c[k]]); rec[k] = v == null ? null : v / 100; }   // no column: no key
       out.rows.push(rec);
     }
   }
   return out;
 }
 const SIF_PERIODS = [['r1m', 1, '1 Month'], ['r3m', 3, '3 Months'], ['r6m', 6, '6 Months']];
+const SIF_LONGER = [['r1y', 12, '1 Year'], ['r2y', 24, '2 Years'], ['r3y', 36, '3 Years'], ['r5y', 60, '5 Years']];   // no monitor has them yet (C166)
 // Every problem stops the run. Nothing here sees a NAV date that is wrong by a few days.
 // plan: 'Regular' (the default: merge_sif_monitor.js) or 'Direct' (merge_sif_direct.js, D130): every row must be of that plan.
 function checkSifMonitor(m, nav, plan) {
@@ -221,12 +232,12 @@ function checkSifMonitor(m, nav, plan) {
   const isDirect = r => /\bdirect\b/i.test(r.name), direct = m.rows.filter(isDirect), notDirect = m.rows.filter(r => !isDirect(r)), cells = [], votes = { absolute: 0, yearly: 0 };
   for (const r of m.rows) {
     if (!r.inception) continue;
-    for (const [k, n, label] of SIF_PERIODS) {
+    for (const [k, n, label] of SIF_PERIODS.concat(SIF_LONGER.filter(p => p[0] in r))) {
       const start = FL.periodStart(nav, n), due = r.inception <= start;
       if ((r[k] != null) !== due) cells.push(`${r.name}: ${label} is ${r[k] == null ? 'blank' : 'filled'}, launched ${r.inception}`);
       // launched 0 to 7 days before the period: is the figure nearer to the period's return as it stands, or as a yearly rate?
       const d = dayNo(start) - dayNo(r.inception);
-      if (r[k] != null && r.si != null && r.si > -1 && d >= 0 && d <= 7) votes[Math.abs(r.si - r[k]) <= Math.abs(siAbsolute(r.si, r.inception, nav) - r[k]) ? 'absolute' : 'yearly']++;
+      if (n < 12 && r[k] != null && r.si != null && r.si > -1 && d >= 0 && d <= 7) votes[Math.abs(r.si - r[k]) <= Math.abs(siAbsolute(r.si, r.inception, nav) - r[k]) ? 'absolute' : 'yearly']++;
     }
   }
   const named = m.heads.filter(Boolean), fails = [];

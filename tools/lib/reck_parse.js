@@ -43,6 +43,7 @@ function parse(SRC) {
 }
 
 if (require.main === module) {
+  if (!/\.json$/i.test(process.argv[3] || '')) { console.error('Usage: node tools/lib/reck_parse.js "<Reckoner>.pptx" <out.json>'); process.exit(2); }
   const rec = parse(process.argv[2]);
   fs.writeFileSync(process.argv[3], JSON.stringify(rec, null, 1), 'utf8');
   const byHeading = new Map();

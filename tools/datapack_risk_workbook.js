@@ -57,7 +57,7 @@ const DEF_CHECKS = [
   ['down capture on benchmark down days, x100', d => /Up\/down capture = mean fund daily return \/ mean benchmark daily return/.test(d.capture_and_tracking)],
 ];
 // The one blocking failure the owner override accepts (D138): the stock-price coverage rule.
-const STOCK_RULE = /^stock_prices_month_end\.json: [\d.]+% of domestic held ISINs have >= 36 monthly points .* - the 95% rule fails$/;
+const STOCK_RULE = /^stock_prices_month_end\.json: [\d.]+% of domestic held ISINs have >= 36 monthly points \(\d+ of \d+; [\d.]+% of all \d+ held ISINs\) - the 95% rule fails$/;
 
 // ---------- CLI (strict) ----------
 const VALUE_FLAGS = ['--out', '--cycle', '--html', '--pins'], BOOL_FLAGS = ['--apply', '--accept-provisional-stock-prices'];
