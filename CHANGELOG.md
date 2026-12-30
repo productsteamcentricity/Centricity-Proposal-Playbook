@@ -18,17 +18,14 @@ Dates are commit dates in IST.
 
 ---
 
-## 2026-12-30 - Change: hybrid funds show net equity, debt and cash (TASK-127, D149; feat/net-equity)
+## 2026-12-30 - Change: the arbitrage bucket is called "Cash" (TASK-127, TASK-128, D149; fix/arbitrage-only)
 
 ### Changed
-- Net Asset Allocation (screen, slide): a hybrid fund is split into net equity (shares less the positions hedged with futures), debt as held, cash (the
-  rest) and Commodity / Other (gold, silver, REITs and InvITs held). Before, everything that was not equity counted as debt (C73, C77).
-- Equity Analytics (screen, slide, Excel) takes the net equity of a hedged hybrid fund, share by share, and shows its Cash. The bucket is called "Cash".
-- 15 hybrid funds besides the arbitrage funds have disclosed hedges (for example Axis Equity Savings: 68.92% gross, 33.95% net). Funds of the categories
-  that may hedge whose holdings file shows none keep their gross equity, and a note names them (C171).
+- "Cash (arbitrage funds)" is now "Cash" on screen, on the slides and in Excel. The arbitrage rule itself is unchanged (D148): no equity, debt as held, the rest cash.
 
-### Added
-- The holdings parser keeps the hedges of the Hybrid Analytics workbook (`net`, `ot_total`); every later upload or bake carries them.
+### Reverted before it was published
+- TASK-127 (PR #155) applied net equity to every hybrid fund. The owner narrowed the rule to arbitrage funds minutes after the merge, the publish run was
+  cancelled, and code and data are back at the S55 version. All other hybrid funds are shown as before.
 
 ## 2026-12-30 - Change: arbitrage funds count as cash and debt, not equity (TASK-126, D148; fix/arbitrage-cash)
 
