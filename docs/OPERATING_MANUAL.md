@@ -981,7 +981,7 @@ never clears a stored value, so a Regular plan renamed from its older Direct pla
 plan's 3-, 6- and 12-month returns (C20, C16), and a two-week-old ETF showed an annualised
 since-inception return of 297,765% (C43). `tools/lib/direct_perf.js` applies the same rule to
 DIRECT_PERF, per key after its rows merge, against the Direct row's own inception; a cleared Direct
-field is deleted, so Direct mode shows the Regular value (`H.toDirect`). On the page a cleared
+field is stored as null, so Direct mode shows a dash (TASK-120). On the page a cleared
 `r1y`/`r3y`/`r5y` of a record with an IRR band shows the band mid-point marked "*"
 (`H.effectiveReturn`) in Section 4, the Live Output tab, the deck and, since TASK-087 (D114), the Excel
 "Investment Proposal" sheet; that mid-point also enters the weighted 1Y/3Y/5Y totals (`H.weightedReturns`, the one

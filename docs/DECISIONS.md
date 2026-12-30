@@ -2389,7 +2389,7 @@ and the entry says so. "—" means no date is recorded.
   the older figure. The four market-cap cells are one split and a blank beside filled ones is zero: in all 545 such rows of 15-Dec-2026 the filled
   cells total 98-102%. All four blank: the split is kept.
 - **Blank returns in an upload:** beside filled cells of the row a blank clears the older return; a row without any return keeps its figures and their
-  date. Index rows of a sheet the file does not hold keep their date (`MF_BENCHMARK_DATE`). The monthly bake does not clear returns yet (TASK-120);
+  date. Index rows of a sheet the file does not hold keep their date (`MF_BENCHMARK_DATE`). Since TASK-120 (PR #150) the monthly bake clears them too;
   no baked return differed from the 15-Dec files.
 - **APMI:** "REITs and InvITs Income Portfolio" of Nippon Life India Asset Management (Multi Asset, discretionary), as on Nov-2026: 1M 1.94, 3M 0.65,
   6M 7.14, since launch (1-Jan-2026) 7.02 absolute, AUM Rs 318.82 Cr. The 11 monthly returns on the page compound to 7.02.
