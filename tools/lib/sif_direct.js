@@ -1,7 +1,8 @@
 // Direct plans of SIFs (D130, TASK-102): the pure part of tools/merge_sif_direct.js, so the tests call the same code.
 //
 // The store `var SIF_DIRECT` in Centricity_SIF_Refresh.js is keyed by the page SIF name (the SIF row's `name`) and holds,
-// per SIF, only r1m / r3m / r6m / si (MASTER decimals, 0.12 = 12%) and si_abs. An explicit null is "no figure": the page
+// per SIF, only r1m / r3m / r6m / si (MASTER decimals, 0.12 = 12%) and si_abs, and r1y / r2y / r3y / r5y once the SIF's Regular
+// row has that period (C155, C166: without the key the page would show the Regular figure). An explicit null is "no figure": the page
 // shows a dash in Direct mode (owner, 15-Dec-2026). No AUM, launch date, expense or 1D/1W: the Regular AUM and launch date
 // show in both views. The sibling copies the store into window.DIRECT_PERF on every load; H.toDirect does the rest.
 //
@@ -13,6 +14,8 @@ const XLSX = require('xlsx');
 
 const PERIODS = [['r1m', 1, '1M'], ['r3m', 3, '3M'], ['r6m', 6, '6M'], ['si', null, 'SI']];
 const KEYS = ['r1m', 'r3m', 'r6m', 'si'];
+// In an entry only where the Regular row has a figure. Over one year the desk's monitors give a yearly rate, so the pair band is one year's.
+const LONGER = [['r1y', 12, '1Y'], ['r2y', 12, '2Y'], ['r3y', 12, '3Y'], ['r5y', 12, '5Y']], LONG_KEYS = LONGER.map(p => p[0]);
 const LOW_PP = -0.05, BASE_PP = 0.05;   // the pair band: [-0.05 pp, +0.05 pp + k pp per year of the period]
 
 const squash = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -101,7 +104,7 @@ function regularBasis(pairs, nav) {
   const differ = [], pageBlank = [];
   for (const x of pairs) {
     if (!x.r) continue;
-    for (const k of KEYS) {
+    for (const k of KEYS.concat(LONG_KEYS)) {
       const pv = pageAbs(x.page, k, nav), rv = x.r[k];
       if (pv == null && rv == null) continue;
       if (pv == null) { pageBlank.push(`${x.page.name} ${k}`); continue; }
@@ -117,10 +120,11 @@ const staleDirect = (x, nav) => !!x.d && x.d.monthEnd !== nav;
 
 // The pair test (the owner's own test): Direct minus Regular, absolute, before settle, SI over the page's launch date.
 // Band (D130): [-0.05 pp, +0.05 pp + k x years x (1 + the Regular return of the period)]: the fee gap compounds on the fund's value.
-// Every page SIF and period gets a line. state: pass | FAIL | no Direct | no Regular | none.
+// Every page SIF and period gets a line (a period of a year or more only where there is a figure). state: pass | FAIL | no Direct | no Regular | none.
 function pairTable(pairs, nav, k) {
   const out = [];
-  for (const x of pairs) for (const [key, months, label] of PERIODS) {
+  for (const x of pairs) for (const [key, months, label] of PERIODS.concat(LONGER)) {
+    if (LONG_KEYS.includes(key) && x.page[key] == null && !(x.d && x.d[key] != null)) continue;
     const years = months ? months / 12 : (SB.dayNo(nav) - SB.dayNo(x.page.inception)) / 365;
     const reg = pageAbs(x.page, key, nav), dir = x.d ? x.d[key] : null;
     const hi = BASE_PP + k * years * (1 + (reg == null ? 0 : reg)), line = { name: x.page.name, period: label, key, years, reg, dir, lo: LOW_PP, hi, diff: null };
@@ -139,7 +143,7 @@ function buildStore(pairs, nav) {
   const store = {};
   for (const x of pairs) {
     const e = {};
-    for (const k of ['r1m', 'r3m', 'r6m']) e[k] = x.d && x.d[k] != null && pageAbs(x.page, k, nav) != null ? x.d[k] : null;
+    for (const k of ['r1m', 'r3m', 'r6m'].concat(LONG_KEYS.filter(k => x.page[k] != null))) e[k] = x.d && x.d[k] != null && pageAbs(x.page, k, nav) != null ? x.d[k] : null;
     Object.assign(e, settle(x.d && x.d.si != null && pageAbs(x.page, 'si', nav) != null ? x.d.si : null, x.page.inception, nav));
     store[x.page.name] = e;
   }
@@ -148,21 +152,22 @@ function buildStore(pairs, nav) {
 // --clear: an all-null entry for every page SIF, so Direct mode shows a dash and never last month's figure.
 function clearStore(page) {
   const store = {};
-  for (const p of page) store[p.name] = { r1m: null, r3m: null, r6m: null, si: null };
+  for (const p of page) store[p.name] = Object.fromEntries(KEYS.concat(LONG_KEYS.filter(k => p[k] != null)).map(k => [k, null]));
   return store;
 }
 // Is a store well formed? Returns a list of problems.
 function checkStore(store, page) {
-  const names = new Set(page.map(p => p.name)), out = [];
+  const names = new Map(page.map(p => [p.name, p])), out = [];
   for (const [n, e] of Object.entries(store)) {
     if (!names.has(n)) out.push(`key is not a SIF row name: ${n}`);
-    const extra = Object.keys(e).filter(k => !KEYS.includes(k) && k !== 'si_abs');
-    if (extra.length) out.push(`${n}: fields other than r1m/r3m/r6m/si/si_abs: ${extra.join(',')}`);
-    for (const k of KEYS) if (!(k in e) || (e[k] !== null && !(typeof e[k] === 'number' && isFinite(e[k]) && Math.abs(e[k]) <= 3))) out.push(`${n}: ${k} = ${e[k]}`);
+    const extra = Object.keys(e).filter(k => !KEYS.includes(k) && !LONG_KEYS.includes(k) && k !== 'si_abs');
+    if (extra.length) out.push(`${n}: fields other than returns and si_abs: ${extra.join(',')}`);
+    for (const k of LONG_KEYS) if (!(k in e) && (names.get(n) || {})[k] != null) out.push(`${n}: the Regular row has ${k}, the Direct entry does not (Direct mode would show the Regular figure)`);
+    for (const k of KEYS.concat(LONG_KEYS.filter(k => k in e))) if (!(k in e) || (e[k] !== null && !(typeof e[k] === 'number' && isFinite(e[k]) && Math.abs(e[k]) <= 3))) out.push(`${n}: ${k} = ${e[k]}`);
     if (e.si == null ? 'si_abs' in e : typeof e.si_abs !== 'boolean') out.push(`${n}: si_abs ${e.si_abs} with si ${e.si}`);
   }
-  for (const n of names) if (!(n in store)) out.push(`page SIF without an entry: ${n}`);
+  for (const n of names.keys()) if (!(n in store)) out.push(`page SIF without an entry: ${n}`);
   return out;
 }
 
-module.exports = { PERIODS, KEYS, LOW_PP, BASE_PP, staleDirect, baseOf, readBenchmarks, sameBenchmarks, pageAbs, settle, join, regularBasis, pairTable, buildStore, clearStore, checkStore };
+module.exports = { PERIODS, KEYS, LONG_KEYS, LOW_PP, BASE_PP, staleDirect, baseOf, readBenchmarks, sameBenchmarks, pageAbs, settle, join, regularBasis, pairTable, buildStore, clearStore, checkStore };

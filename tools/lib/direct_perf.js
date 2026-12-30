@@ -9,11 +9,13 @@
 //
 // The young-fund rule (D94; tools/lib/fund_life.js) is mandatory here: each key is checked
 // against its own Direct inception ("Inception Date" column) after all its rows have merged, and a
-// cleared field is DELETED (the store never holds nulls; H.toDirect then shows the Regular value).
+// cleared field is no figure. A plan with any return in the file stores null for each of the ten returns it has no figure for
+// (a blank cell, a cleared one, a recorded 'blank'): H.toDirect shows a dash for null and the Regular figure for an absent key.
+// A plan whose rows are all blank gets no return keys and is named in `blankRows`.
 // Then the since-inception figure is settled (D116; tools/lib/si_basis.js) with the same Direct inception: a plan
-// under one year stores the absolute return and `si_abs: true`. Where the Direct launch date differs from the Regular
-// one and either plan is under one year old, the Direct date is stored too (`inception`), because an absolute figure is
-// read against its own launch date. The store is rebuilt each month, so both drop out with age.
+// under one year stores the absolute return and `si_abs: true`; the store is rebuilt each month, so the mark drops out with
+// age. Where the Direct launch date differs from the Regular one, the Direct date is stored too (`inception`), because a
+// since-inception figure is read against its own launch date (C121; the page's Direct upload stores the same).
 const XLSX = require('xlsx');
 const { isoDay } = require('./dates');
 const FL = require('./fund_life');
@@ -26,7 +28,7 @@ const SB = require('./si_basis');
 // recorded answers of si_checks.json, resolved by SB.resolveChecks.
 // Returns a NEW store (never merged into the old one) plus the counts, the fields the young-fund
 // rule cleared ({key, field, value, inception}) and the inception problems
-// ({fail: [...], warn: [...]}, each {key, row, inception, reason}), what happened to each since-inception figure (`si`)
+// ({fail: [...], warn: [...]}, each {key, row, inception, reason}), the plans without a single return (`blankRows`), what happened to each since-inception figure (`si`)
 // and the workbook's basis check (`basis`); SB.report prints both and says whether the caller may write.
 function buildDirectPerf(src, master, opts) {
   const navDate = opts && opts.navDate;
@@ -160,15 +162,20 @@ function buildDirectPerf(src, master, opts) {
     }
     const reg = regular.get(key) || {};
     const s = SB.settleOne(rec, { inception, nav: navDate, assetClass: reg.asset_class, check: SB.checkFor(opts.checks, key, 'Direct', navDate) });
-    if (rec.si == null) delete rec.si;
     if (s.state === 'annualised') si.annualised++;
     else if (si[s.state]) si[s.state].push({ key, inception, ...s });
-    if (rec.si != null && reg.inception !== inception && (FL.isYoung(inception, navDate) || (FL.isIsoDate(reg.inception) && FL.isYoung(reg.inception, navDate)))) {
+    if (rec.si != null && reg.inception !== inception) {
       rec.inception = inception;
-      si.ownInception.push({ key, direct: inception, regular: reg.inception });
+      si.ownInception.push({ key, direct: inception, regular: reg.inception, young: FL.isYoung(inception, navDate) || (FL.isIsoDate(reg.inception) && FL.isYoung(reg.inception, navDate)) });
     }
   }
-  return { store: out, matched, unmatched, sampleUnmatched, cleared, si, basis, inceptionIssues };
+  // Last, so that a plan whose launch date is in doubt (a gate) is covered too. A blank row beside a filled one of the same plan counts for nothing.
+  const blankRows = [];
+  for (const [key, rows] of rowsByKey) {
+    if (!rows.some(r => r.hadReturn)) blankRows.push(key);
+    else for (const [k] of NUM) if (out[key][k] == null) out[key][k] = null;
+  }
+  return { store: out, blankRows, matched, unmatched, sampleUnmatched, cleared, si, basis, inceptionIssues };
 }
 
 module.exports = { buildDirectPerf };

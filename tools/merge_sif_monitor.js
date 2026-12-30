@@ -6,8 +6,10 @@
 // trick bake_month.js uses — so what is baked in is byte-for-byte what the Section 7 "SIF
 // Monitor" card would produce from the same file. There is no second parser to drift.
 //
-//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]
+//   node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--accept-nav-date YYYY-MM-DD] [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]
 //
+// --accept-nav-date: a NAV date that is not the date of the label (or the Friday before a weekend) stops the run; this accepts
+// that one date, only after the owner's answer (B10, D91).
 // --skip-new: do not add schemes the page does not have (they are listed as SKIPPED); existing rows are updated as usual.
 //
 // --as-on is required and must be a plain long label ("31st August 2026"), so new SIF numbers can
@@ -30,12 +32,12 @@ const blocklib = require('./lib/blocklib.js');
 const FL = require('./lib/fund_life');
 const SB = require('./lib/si_basis');
 
-const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]';
+const USAGE = 'Usage: node tools/merge_sif_monitor.js "<SIF Monitor_<date>.xlsx>" --as-on "31st August 2026" --nav-date YYYY-MM-DD [--accept-nav-date YYYY-MM-DD] [--sibling site/Centricity_SIF_Refresh.js] [--skip-new] [--apply]';
 const usage = msg => { if (msg) console.error('*** ' + msg); console.error(USAGE); process.exit(2); };
 
 // Strict CLI: one positional source, the value flags below, and --apply. Anything else (for
 // example a stray `--html site/index.html`) is refused instead of being mistaken for the source.
-const VALUE_FLAGS = ['--as-on', '--nav-date', '--sibling'], BOOL_FLAGS = ['--apply', '--skip-new'];
+const VALUE_FLAGS = ['--as-on', '--nav-date', '--accept-nav-date', '--sibling'], BOOL_FLAGS = ['--apply', '--skip-new'];
 const opts = {}, positional = [];
 {
   const argv = process.argv.slice(2);
@@ -169,6 +171,7 @@ const fileLike = { name: path.basename(SRC), arrayBuffer: async () => buf.buffer
   const gate = (label, ok, detail) => { console.log(`GATE ${label}: ${ok ? 'PASS' : '*** FAIL ' + detail}`); if (!ok) fail = true; };
   console.log('');
   gate(`source: Regular file, absolute figures, NAV date ${NAV_DATE} (heading ${sourceCheck.heading ? '"' + sourceCheck.heading + '"' : `none, vote ${sourceCheck.votes.absolute} to ${sourceCheck.votes.yearly}`})`, sourceCheck.ok, sourceCheck.fails.join('; '));
+  if (FL.labelGate([['SIF', NAV_DATE]], FL.asOnToIso(ASON), opts['--accept-nav-date'], s => console.log(s))) fail = true;
   gate('since inception is yearly exactly from one year on, and equals the source', !wrongRate.length, wrongRate.join(', '));
   gate('returns within +-300% (decimals)', !bad.length, bad.map(b => b.name).join(', '));
   console.log(`GATE every SIF row has at least one return: ${noPerf.length ? 'WARN — ' + noPerf.map(n => n.name).join(', ') : 'PASS'}`);

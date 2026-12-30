@@ -98,8 +98,10 @@ for (const c of rd.cleared) (byKey.get(c.key) || byKey.set(c.key, []).get(c.key)
 console.log(`\nYOUNG-FUND RULE (D94), NAV date ${NAV_DATE}: ${rd.cleared.length} field(s) cleared on ${byKey.size} entr(y/ies)`);
 for (const [k, cs] of byKey) console.log(`  - ${k} [inception ${cs[0].inception}]: ${cs.map(c => `${c.field} ${c.value} -> cleared`).join(', ')}`);
 const fallback = rd.cleared.filter(c => { const m = M.get(c.key); return m && m[c.field] != null; });
-console.log(`Direct field cleared while the Regular value is non-null (Direct mode shows the Regular value): ${fallback.length}`);
+console.log(`Direct field cleared while the Regular value is non-null (Direct mode shows a dash): ${fallback.length}`);
 fallback.forEach(c => console.log(`  - ${c.key}: ${c.field} (Regular ${M.get(c.key)[c.field]})`));
+console.log(`CHECK Direct rows without a single return (Direct mode shows the Regular figures): ${rd.blankRows.length}`);
+rd.blankRows.forEach(x => console.log(`  - ${x}`));
 const iss = rd.inceptionIssues;
 console.log(`GATE Direct inception (missing or after the NAV date with a return; rows disagreeing): ${iss.fail.length ? `*** FAIL ${iss.fail.length}: ${iss.fail.slice(0, 8).map(i => `${i.key}: ${i.reason} (${JSON.stringify(i.inception)})`).join(' | ')}` : 'PASS (0)'}`);
 if (iss.fail.length) fail = true;

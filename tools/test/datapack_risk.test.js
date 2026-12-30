@@ -208,6 +208,8 @@ writePins({ [KEYS.G]: '300' });
   expectExit('D138: flag + blocking_failures 2 but one item listed', 1, prov([STOCK], 2), [FLAG], /blocking=2/);
   expectExit('D138: flag + the report disagrees with VALIDATION_FAILED.md', 1, prov([STOCK], 1, [OTHER]), [FLAG], /stock-price 95% rule/);
   { const p = prov([STOCK]); fs.appendFileSync(path.join(p, 'VALIDATION_FAILED.md'), ' '); expectExit('D138: flag + VALIDATION_FAILED.md not the manifest SHA', 1, p, [FLAG], /SHA-256.*VALIDATION_FAILED/); }
+  { const p = prov([STOCK]); fs.appendFileSync(path.join(p, 'VALIDATION_REPORT.md'), ' '); expectExit('D138: flag + VALIDATION_REPORT.md not the manifest SHA', 1, p, [FLAG], /SHA-256.*VALIDATION_REPORT/); }
+  expectExit('C162: flag + another text inside the stock rule', 1, prov([STOCK.replace(' - the 95%', '; nav_month_end.json: 80.00% of funds - the 95%')]), [FLAG], /not the stock-price rule/);
   // A final pack: the flag has no effect (a note), and the workbook equals the one written without it.
   const fin = makePack(), sheets = () => { const wb = XLSX.readFile(OUT); return JSON.stringify(wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null }))); };
   const f0 = adapter(fin, ['--apply']), s0 = sheets(), f1 = adapter(fin, [FLAG, '--apply']), s1 = sheets();

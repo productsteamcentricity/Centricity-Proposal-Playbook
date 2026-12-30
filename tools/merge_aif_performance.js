@@ -36,7 +36,8 @@ function coverageGate(hadRow, hasRow, accept) {
 if (require.main !== module) { module.exports = { coverageGate }; return; }
 
 const B = require('./lib/blocklib');
-const PPT = require('./lib/pptx');
+const { isIsoDate } = require('./lib/fund_life');
+const N = require('./lib/reck_narrative');
 
 const USAGE = 'Usage: node tools/merge_aif_performance.js "<Monthly Investment Reckoner - <Month Year>.pptx>" [--html site/index.html] [--allow-layout-change] [--accept-missing <n>] [--apply]';
 const usage = msg => { if (msg) console.error(msg); console.error(USAGE); process.exit(2); };
@@ -105,23 +106,24 @@ function num(v) {
   return isFinite(n) ? n : null;
 }
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function inception(v) {                              // "03-Dec-25" -> {label:"Dec, 2025", iso:"2025-12-01"}
-  const m = clean(v).match(/^(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/);
+// "03-Dec-25" -> {label:"Dec, 2025", iso:"2025-12-03"}: the printed day is kept (C125). A cell without a day ("Dec-25") gives the
+// month start and says so, so that a day stored from an earlier deck is not lost to it.
+function inception(v) {
+  const m = clean(v).match(/^(?:(\d{1,2})[-\/ ])?([A-Za-z]{3})[A-Za-z]*[-\/ ](\d{2,4})$/);
   if (!m) return { label: null, iso: null };
   const mi = MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
   if (mi < 0) return { label: null, iso: null };
   let y = parseInt(m[3], 10);
   if (y < 100) y += 2000;                            // the deck writes 2-digit years; all are 20xx
-  return { label: MON[mi] + ', ' + y, iso: y + '-' + String(mi + 1).padStart(2, '0') + '-01' };
+  const iso = y + '-' + String(mi + 1).padStart(2, '0') + '-' + String(m[1] || 1).padStart(2, '0');
+  return isIsoDate(iso) ? { label: MON[mi] + ', ' + y, iso, noDay: !m[1] } : { label: null, iso: null };
 }
 
 // ---------- locate the two grids ----------
-const z = PPT.entries(SRC);
 let aifRows = null, benchRows = null, aifSlide = 0, benchSlide = 0;
-for (let n = 1; n <= 200; n++) {
-  let xml; try { xml = z.get('ppt/slides/slide' + n + '.xml').toString('utf8'); } catch (e) { continue; }
-  const title = clean(PPT.slideText(xml.replace(/<a:tbl>[\s\S]*?<\/a:tbl>/g, ''))[0] || '');
-  for (const rows of PPT.slideTables(xml)) {
+for (const { no: n, body, tables } of N.slides(SRC)) {          // in deck order (A19)
+  const title = clean(body[0] || '');
+  for (const rows of tables) {
     const hdr = (rows[0] || []).map(clean);
     if (!/^Strategy$/i.test(hdr[0] || '')) continue;
     if (!aifRows && /AIF PERFORMANCE/i.test(title)) { aifRows = rows; aifSlide = n; }
@@ -168,7 +170,8 @@ for (const r of aifRows.slice(1)) {
 
   const inc = inception(r[AC.inception]);
   const rec = {};
-  if (inc.label) { rec.inception = inc.label; rec.inception_full = inc.iso; }
+  const had = (cur.aif[target] || {}).inception_full || '';
+  if (inc.label) { rec.inception = inc.label; rec.inception_full = inc.noDay && had.slice(0, 7) === inc.iso.slice(0, 7) ? had : inc.iso; }
   const a = num(r[AC.aum]); if (a != null) rec.aum = a;
   for (const k of ['r1m', 'r3m', 'r6m', 'r1y', 'r3y', 'r5y', 'si']) {
     if (AC[k] < 0) continue;

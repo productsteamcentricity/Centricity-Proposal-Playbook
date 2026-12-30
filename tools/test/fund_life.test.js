@@ -114,10 +114,10 @@ const DP = rd.store;
 const clearedOf = n => rd.cleared.filter(c => c.key === KEY(n)).map(c => c.field);
 t('Direct: every Direct row paired', () => eq([rd.matched, rd.unmatched], [13, 0]));
 t('Direct: an old plan keeps every return, on MASTER scale (decimals)', () => { eq(clearedOf('Old'), []); eq([DP[KEY('Old')].r1y, DP[KEY('Old')].si], [0.065, 0.062]); });
-t('Direct: periods longer than the life are DELETED, not set to null', () => { eq(clearedOf('Renamed'), ['r3m', 'r6m', 'r1y']); eq(['r3m', 'r6m', 'r1y'].map(k => k in DP[KEY('Renamed')]), [false, false, false]); eq(DP[KEY('Renamed')].r1m, 0.005); });
+t('Direct: periods longer than the life are null, so that Direct mode shows a dash and not the Regular figure', () => { eq(clearedOf('Renamed'), ['r3m', 'r6m', 'r1y']); eq(['r3m', 'r6m', 'r1y'].map(k => DP[KEY('Renamed')][k]), [null, null, null]); eq(DP[KEY('Renamed')].r1m, 0.005); });
 t('Direct: an implausible young si stops the run and is not marked (C43 pattern)', () => { eq(clearedOf('Extreme ETF'), []); eq(rd.si.stop.map(x => x.key), [KEY('Extreme ETF')]); eq('si_abs' in DP[KEY('Extreme ETF')], false); });
 t('Direct: a young si becomes the absolute return since launch, marked (D116)', () => { near(DP[KEY('Young FOF')].si, Math.pow(2.072, 2 / 365) - 1); eq(DP[KEY('Young FOF')].si_abs, true); });
-t('Direct: two rows collapsing to one key are ruled once, after the merge', () => { eq(clearedOf('Collapse'), ['r3m']); eq('r3m' in DP[KEY('Collapse')], false); near(DP[KEY('Collapse')].si, Math.pow(1.041, 44 / 365) - 1); });
+t('Direct: two rows collapsing to one key are ruled once, after the merge', () => { eq(clearedOf('Collapse'), ['r3m']); eq(DP[KEY('Collapse')].r3m, null); near(DP[KEY('Collapse')].si, Math.pow(1.041, 44 / 365) - 1); });
 const fails = rd.inceptionIssues.fail, warns = rd.inceptionIssues.warn;
 const failOf = n => fails.filter(i => i.key === KEY(n)).map(i => i.reason);
 t('Direct: rows of one key that disagree on inception FAIL and are not ruled', () => { eq(failOf('Clash').length === 1 && /disagree/.test(failOf('Clash')[0]), true); eq(DP[KEY('Clash')].r3m, 0.02); });
@@ -126,7 +126,7 @@ t('Direct: a non-ISO inception text on a row with returns FAILs', () => eq(/non-
 t('Direct: a missing inception on a row without returns is a WARN only', () => { eq(failOf('Blank'), []); eq(warns.some(w => w.key === KEY('Blank') && /missing/.test(w.reason)), true); });
 t('Direct: a future inception without any return (listed before allotment) is a WARN only', () => { eq(failOf('Prelaunch'), []); eq(warns.some(w => w.key === KEY('Prelaunch') && /before allotment/.test(w.reason)), true); eq(warns.length, 2); });
 t('Direct: an inception after the NAV date on a row with a return FAILs and is not ruled', () => { eq(/after the NAV date/.test(failOf('Future')[0]), true); eq(DP[KEY('Future')].mtd, 0.001); });
-t('Direct: the launch date is stored only beside a figure of a young plan that differs from the Regular date (here: no Regular date)', () => eq(Object.keys(DP).filter(k => 'inception' in DP[k]).sort(), ['Collapse', 'Extreme ETF', 'Old', 'Renamed', 'Young FOF'].filter(n => n !== 'Old').map(KEY).sort()));
+t('Direct: the launch date is stored beside a figure whenever it differs from the Regular date, at any age (C121; here: no Regular date)', () => eq(Object.keys(DP).filter(k => 'inception' in DP[k]).sort(), ['Collapse', 'Extreme ETF', 'Old', 'Renamed', 'Young FOF'].map(KEY).sort()));
 t('Direct: cleared entries carry the old value and the inception', () => { const c = rd.cleared.find(x => x.key === KEY('Renamed') && x.field === 'r1y'); eq(c.inception, '2026-08-17'); near(c.value, 0.064); });
 
 // ---------- CLI: --nav-date / --nav-date-direct exit 2 (no workbook is read) ----------
