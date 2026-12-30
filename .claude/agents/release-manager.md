@@ -28,7 +28,7 @@ Workflow (details in `docs/DEPLOYMENT.md`):
    merge when verified unless the owner asked to review first (`CLAUDE.md`).
 5. After merge: watch the Pages run by ID
    (`gh run watch "$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status`),
-   then confirm the live files equal the committed ones (SHA-256 of all 7 published files, the six deploy
+   then confirm the live files equal the committed ones (SHA-256 of all 8 published files: `Centricity_OnePagers.js`, the six deploy
    files and `robots.txt`, from the Pages URL vs `site/`, `docs/DEPLOYMENT.md`). Report commit SHA, PR URL and live status. Never push an
    `upstream/*` ref or use `git push --mirror` (the local upstream refs hold unredacted history).
 

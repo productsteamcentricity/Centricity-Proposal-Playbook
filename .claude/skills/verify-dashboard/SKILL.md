@@ -26,7 +26,7 @@ own the conclusion. Steps:
    (never in the repository's tracked folders).
    In a worktree, `monthly-updates/` and `backups/` hold only README placeholders: use the main checkout's
    folders by absolute path (the first entry of `git worktree list`), for exports too.
-4. If the arguments contain `live`: download the 7 published files (the six deploy files and `robots.txt`)
+4. If the arguments contain `live`: download the 8 published files (the six deploy files, `Centricity_OnePagers.js` and `robots.txt`)
    from the Pages URL in `docs/DEPLOYMENT.md` and compare SHA-256 with `site/`.
 
 Report a table: check | PASS / FAIL / NOT RUN | evidence. Separate new regressions from the

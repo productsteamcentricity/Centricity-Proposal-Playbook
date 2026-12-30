@@ -1,9 +1,10 @@
 // Does this page label absolute since-inception figures (D116)? The tools that store `si_abs: true` refuse to write into a page
 // that would show such a figure unmarked. It runs the page's own code on a made-up fund; it is not a text match.
-const vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 
 // index.html's inline blocks in a sandbox without the siblings and the UI (rebuild_directperf.js; bake_month.js has its own).
-function evalPage(html) {
+// With `dir` (the site folder) the siblings run too, in the page's order: MASTER as the browser has it.
+function evalPage(html, dir) {
   const noop = () => {};
   const sb = { console: { log: noop, warn: noop, error: noop, info: noop }, setTimeout, clearTimeout,
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: noop,
@@ -13,8 +14,9 @@ function evalPage(html) {
   const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;
   while ((m = re.exec(html))) {
-    if (/\bsrc\s*=/.test(m[1]) || /ReactDOM\.createRoot/.test(m[2])) continue;
-    try { vm.runInContext(m[2], sb, { timeout: 120000 }); } catch (e) { /* the CDN globals are absent */ }
+    const src = (/\bsrc\s*=\s*["']([^"']+)/.exec(m[1]) || [])[1];
+    if (src && (!dir || /^https?:/i.test(src)) || /ReactDOM\.createRoot/.test(m[2])) continue;
+    try { vm.runInContext(src ? fs.readFileSync(path.join(dir, src), 'utf8') : m[2], sb, { timeout: 120000 }); } catch (e) { /* the CDN globals are absent */ }
   }
   return sb.window;
 }

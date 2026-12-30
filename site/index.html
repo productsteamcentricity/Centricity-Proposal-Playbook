@@ -3081,6 +3081,23 @@ window.linkIdcwToGrowth();
   // ===== Selected ordering by asset class (taxonomy) =====
   // Returns array of {s, realIdx} in the order of H.sortSelected; realIdx points back into
   // the `selected` state so edits/removals stay correct.
+  // One-pagers (TASK-124, D146). site/Centricity_OnePagers.js, written by tools/build_onepagers.js from the month's
+  // Investment Reckoner, sets window.ONE_PAGERS = { month, funds: { name: slide }, deck }. It is a large file, so it is
+  // loaded only when a fund that can have a one-pager is selected or the deck is exported.
+  const ONEPAGER_CLASSES = ['PMS', 'AIF', 'Equity SIF', 'Hybrid SIF', 'GIFT City', 'Offshore Funds'];
+  H.onePagerFunds = selected => [...new Set(H.orderSelected(selected).map(x => x.s.fund))].filter(f => ONEPAGER_CLASSES.includes(f.product_class));
+  H.onePagers = (selected, pack) => {
+    const found = [], missing = [];
+    H.onePagerFunds(selected).forEach(fund => { const slide = pack.funds[fund.name.trim()]; if (slide == null) missing.push(fund); else found.push({ fund, slide }); });
+    return { found, missing };
+  };
+  let onePagersLoad = null;
+  window.loadOnePagers = () => window.ONE_PAGERS ? Promise.resolve(window.ONE_PAGERS) : onePagersLoad || (onePagersLoad = new Promise(res => {
+    const el = document.createElement('script');
+    const done = () => { if (!window.ONE_PAGERS) onePagersLoad = null; res(window.ONE_PAGERS || null); };
+    el.src = 'Centricity_OnePagers.js'; el.onload = done; el.onerror = done;
+    document.head.appendChild(el);
+  }));
   H.orderSelected = function(selected) {
     return H.sortSelected(selected).map(function(s){ return { s: s, realIdx: selected.indexOf(s) }; });
   };
@@ -4542,8 +4559,11 @@ window.mfBenchmarkRows = function(sub) {
   // spliceMarket(deck bytes, package bytes, the stand-ins' slide numbers) gives each stand-in the desk slide's shapes
   // with the stand-in's own (the logo) on top, keeps its layout and notes, adds the parts with their content types,
   // drops the stand-in pictures, then re-reads the result and throws unless it is whole. Returns the new file's bytes.
-  const MARKET_MARK = 'Logo (Market Update slide)';
-  function spliceMarket(bytes, pkgBytes, nos) {
+  // The one-pagers of the Investment Reckoner (TASK-124, D146) use the same splice: opt.pick = which slides of the
+  // package, in the order of their stand-ins; only these slides' parts go in, and of the stand-in only the logo stays.
+  const MARKET_MARK = 'Logo (Market Update slide)', ONEPAGER_MARK = 'Logo (one-pager)';
+  function spliceMarket(bytes, pkgBytes, nos, opt) {
+    const pick = opt && opt.pick, MARK = pick ? ONEPAGER_MARK : MARKET_MARK;
     const CFB = XLSX.CFB, dec = new TextDecoder(), enc = new TextEncoder();
     const deck = CFB.read(new Uint8Array(bytes), { type: 'array' }), pkg = CFB.read(new Uint8Array(pkgBytes), { type: 'array' });
     // the parts of a zip (SheetJS adds a \u0001Sh33tJ5 stream of its own on reading: not a part)
@@ -4561,28 +4581,31 @@ window.mfBenchmarkRows = function(sub) {
     const relXml = l => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       l.map(r => '<Relationship Id="' + r.Id + '" Type="' + r.Type + '" Target="' + r.Target + '"' + (r.TargetMode ? ' TargetMode="' + r.TargetMode + '"' : '') + '/>').join('') + '</Relationships>';
     const man = JSON.parse(read(pkg, 'manifest.json'));
-    if (man.version !== 1 || man.slides !== nos.length || man.slideParts.length !== nos.length) throw new Error('the package holds ' + man.slides + ' slides for ' + nos.length + ' stand-ins');
-    const before = new Set(names(deck)), parts = names(pkg).filter(p => p !== 'manifest.json' && !/^market\//.test(p));
+    const slideParts = pick ? pick.map(i => man.slideParts[i]) : man.slideParts;
+    if (man.version !== 1 || (!pick && man.slides !== nos.length) || slideParts.length !== nos.length || slideParts.some(p => !p)) throw new Error('the package holds ' + man.slides + ' slides for ' + nos.length + ' stand-ins');
+    const before = new Set(names(deck)), own = new Set(man.slideParts.flat()), wanted = pick && new Set(pick.flatMap(i => man.slideFiles[i]));
+    const parts = names(pkg).filter(p => p !== 'manifest.json' && !own.has(p) && (!wanted || wanted.has(p)));
     const clash = parts.find(p => before.has(p));
     if (clash) throw new Error('already in the deck: ' + clash);
     const written = [], dropped = [];
     nos.forEach((n, i) => {
       const sp = 'ppt/slides/slide' + n + '.xml', rp = relsOf(sp), stand = read(deck, sp), old = rels(read(deck, rp));
-      if (stand.indexOf('descr="' + MARKET_MARK + '"') < 0) throw new Error('slide ' + n + ' is not a Market Update stand-in');
-      const tree = /(?:<\/p:grpSpPr>|<p:grpSpPr\s*\/>)([\s\S]*)<\/p:spTree>/.exec(stand), desk = read(pkg, man.slideParts[i][0]), end = desk.lastIndexOf('</p:spTree>');
+      if (stand.indexOf('descr="' + MARK + '"') < 0) throw new Error('slide ' + n + ' is not a ' + (pick ? 'one-pager' : 'Market Update') + ' stand-in');
+      const tree = /(?:<\/p:grpSpPr>|<p:grpSpPr\s*\/>)([\s\S]*)<\/p:spTree>/.exec(stand), desk = read(pkg, slideParts[i][0]), end = desk.lastIndexOf('</p:spTree>');
       if (!tree || end < 0) throw new Error('slide ' + n + ': no shape tree');
       let id = Math.max(0, ...(desk.match(/<p:cNvPr id="\d+"/g) || []).map(t => +/\d+/.exec(t)[0]));
-      const carried = tree[1].replace(/<p:cNvPr id="\d+"/g, () => '<p:cNvPr id="' + (++id) + '"');
+      const keep = pick ? (tree[1].match(/<p:pic>[\s\S]*?<\/p:pic>/g) || []).filter(x => x.indexOf('descr="' + MARK + '"') > 0).join('') : tree[1];
+      const carried = keep.replace(/<p:cNvPr id="\d+"/g, () => '<p:cNvPr id="' + (++id) + '"');
       const used = new Set(rAttrs(carried).map(t => t.split('"')[1]));
       old.filter(r => /\/image$/.test(r.Type) && !used.has(r.Id)).forEach(r => dropped.push(target(rp, r)));
       put(sp, desk.slice(0, end) + carried + desk.slice(end));
-      put(rp, relXml(old.filter(r => /\/(slideLayout|notesSlide)$/.test(r.Type) || used.has(r.Id)).concat(JSON.parse(read(pkg, man.slideParts[i][1])))));
+      put(rp, relXml(old.filter(r => /\/(slideLayout|notesSlide)$/.test(r.Type) || used.has(r.Id)).concat(JSON.parse(read(pkg, slideParts[i][1])))));
       written.push(sp);
     });
     parts.forEach(p => { put(p, ent(pkg, p).content); if (/\.xml$/.test(p)) written.push(p); });
     let ct = read(deck, '[Content_Types].xml');
     const addType = s => { ct = ct.replace('</Types>', s + '</Types>'); };
-    man.parts.forEach(([p, t]) => addType('<Override PartName="/' + p + '" ContentType="' + t + '"/>'));
+    man.parts.filter(([p]) => !wanted || wanted.has(p)).forEach(([p, t]) => addType('<Override PartName="/' + p + '" ContentType="' + t + '"/>'));
     Object.entries(Object.assign({ xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, man.defaults)).forEach(([x, t]) => {
       if (!new RegExp('Extension="' + x + '"', 'i').test(ct)) addType('<Default Extension="' + x + '" ContentType="' + t + '"/>'); });
     put('[Content_Types].xml', ct);
@@ -4600,19 +4623,24 @@ window.mfBenchmarkRows = function(sub) {
       rAttrs(read(z, p)).forEach(a => { if (!ids.has(a.split('"')[1])) throw new Error(p + ': ' + a + ' points at nothing'); }); });
     return out;
   }
-  // Saves the full deck with the desk's slides spliced in. Without the zip engine, a Blob download or a text codec, or
-  // when the splice throws, the deck is saved as pptxgenjs wrote it (the stand-ins: picture and logo), with one warning.
+  // Saves the full deck with the desk's slides spliced in: jobs = [{ pkg (base64), nos, opt, onFail }], one after the
+  // other. Without the zip engine, a Blob download or a text codec, or when a splice throws, the deck is saved with that
+  // job's stand-ins as pptxgenjs wrote them (Market Update: picture and logo), with one warning.
   // The deck is exported once: pptxgenjs changes its tables while it writes, so a second export of the same deck adds
   // table columns and cells. A failed splice saves the bytes already written; writeFile only when write() gave none.
-  async function saveMarketDeck(pptx, name, pkg, nos) {
-    let raw = null, out = null;
-    if (canPostProcess() && typeof atob === 'function') {
+  const canSplice = () => canPostProcess() && typeof atob === 'function';
+  async function saveSplicedDeck(pptx, name, jobs) {
+    let out = null;
+    if (canSplice()) {
+      try { out = await pptx.write({ outputType: 'uint8array' }); } catch (e) { console.warn('PowerPoint: ' + (e && e.message ? e.message : e)); }
+      if (typeof out === 'string' || !out || !out.length) out = null;
+    }
+    jobs.forEach(j => {
       try {
-        raw = await pptx.write({ outputType: 'uint8array' });
-        out = spliceMarket(raw, Uint8Array.from(atob(String(pkg).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0)), nos);
-      } catch (e) { out = null; console.warn('PowerPoint: Market Update saved as pictures (' + (e && e.message ? e.message : e) + ')'); }
-    } else console.warn('PowerPoint: Market Update saved as pictures (this browser cannot post-process the file)');
-    if (!out && raw && typeof raw !== 'string' && raw.length) out = raw;
+        if (!out) throw new Error('this browser cannot post-process the file');
+        out = spliceMarket(out, Uint8Array.from(atob(String(j.pkg).replace(/^data:[^,]*,/, '')), c => c.charCodeAt(0)), j.nos, j.opt);
+      } catch (e) { j.onFail(e && e.message ? e.message : String(e)); }
+    });
     if (!out) return pptx.writeFile({ fileName: name });
     saveBytes(out, name, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
   }
@@ -5472,7 +5500,7 @@ window.mfBenchmarkRows = function(sub) {
 
     // -- Market Update section (uploaded slides) — placed just before Portfolio Construct --
     // With the desk's own slides stored (ES.marketDeck, TASK-108, D135) each market slide is first a stand-in on the
-    // plain layout: its picture as the background and the logo stamped on the slide, marked MARKET_MARK; saveMarketDeck
+    // plain layout: its picture as the background and the logo stamped on the slide, marked MARKET_MARK; saveSplicedDeck
     // swaps the desk's slides in at the end. Without them: picture slides on the CTY_* masters, as before.
     const mktNos = [];
     if (!only) {
@@ -6316,6 +6344,22 @@ window.mfBenchmarkRows = function(sub) {
       }
     }
 
+    // -- One-pagers of the PMS, AIF, SIF and global funds held, in the order of the proposal (TASK-124, D146) --
+    // Each is first a stand-in (fund name and logo); saveSplicedDeck swaps the Reckoner's own slides in at the end.
+    const opNos = [];
+    let opPack = null, opList = [];
+    if (!only && H.onePagerFunds(selected).length) {
+      opPack = canSplice() ? await window.loadOnePagers() : null;
+      if (!opPack) alert('The one-pagers could not be loaded, so this deck goes without them. Check the internet connection and download it again.');
+      else opList = H.onePagers(selected, opPack).found;
+      opList.forEach(o => {
+        const s = pptx.addSlide();
+        s.addText('One-pager: ' + o.fund.name, { x: 0.4, y: 3.2, w: 12.5, h: 1, fontFace: "Cambria", fontSize: 28, bold: true, align: "center", color: COL.black });
+        stampLogo(s, logoData, LOGO_HEADER, 'dark', ONEPAGER_MARK);
+        opNos.push(s.__no);
+      });
+    }
+
     // -- Closing: Disclaimer then Thank You (uploaded slides, native fallback) --
     if (!only) {
       if (ES.disclaimer) imgSlide(ES.disclaimer);
@@ -6346,7 +6390,13 @@ window.mfBenchmarkRows = function(sub) {
       overlap: "Overlap_Matrix", netalloc: "Net_Asset_Allocation"
     };
     const fileName = only ? ("Centricity_" + (SLIDE_FILES[only] || only) + ".pptx") : "Centricity_Investment_Proposal.pptx";
-    if (mktNos.length) await saveMarketDeck(pptx, fileName, ES.marketDeck, mktNos);
+    const jobs = [];
+    if (mktNos.length) jobs.push({ pkg: ES.marketDeck, nos: mktNos, onFail: m => console.warn('PowerPoint: Market Update saved as pictures (' + m + ')') });
+    if (opNos.length) jobs.push({ pkg: opPack.deck, nos: opNos, opt: { pick: opList.map(o => o.slide) }, onFail: m => {
+      console.warn('PowerPoint: one-pagers not attached (' + m + ')');
+      alert('The one-pagers could not be attached. The deck holds a slide with the fund name in the place of each: add them from the Investment Reckoner.');
+    } });
+    if (jobs.length) await saveSplicedDeck(pptx, fileName, jobs);
     else await pptx.writeFile({ fileName });
     } catch (err) {
       console.error('PPT export error:', err);
@@ -6367,7 +6417,7 @@ window.mfBenchmarkRows = function(sub) {
 
   // _ds: the presentation design system, read-only, for tools/test/pptx_layout.test.js; _xl: the Excel post-processor,
   // read-only, for tools/test/xlsx_centre.test.js; _mk: the Market Update splice, for tools/test/market_deck.test.js
-  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights, frameRows }, _xl: { centreXlsx }, _mk: { spliceMarket, MARKET_MARK } };
+  window.EXPORTS = { exportXlsx, exportPpt, exportMaster, exportTabSlide, _ds: { DS, TXT, planTable, columnWidths, rowHeights, frameRows }, _xl: { centreXlsx }, _mk: { spliceMarket, MARKET_MARK, ONEPAGER_MARK } };
 })();
 </script>
 </head>
@@ -7450,6 +7500,18 @@ function ReturnBasisNotes({
     className: "hint return-notes"
   }, /*#__PURE__*/React.createElement("div", null, H.returnBasisNote(selected)), feesNote && /*#__PURE__*/React.createElement("div", null, feesNote), ytmNote && /*#__PURE__*/React.createElement("div", null, ytmNote), statusNote && /*#__PURE__*/React.createElement("div", null, statusNote));
 }
+// Which of the funds held get a one-pager in the PowerPoint (TASK-124, D146).
+function OnePagerNote({ selected }) {
+  const [pack, setPack] = useState(window.ONE_PAGERS || null);
+  const n = H.onePagerFunds(selected).length;
+  useEffect(() => { if (n && !pack) window.loadOnePagers().then(p => { if (p) setPack(p); }); }, [n, pack]);   // a failed load is tried again with the next fund
+  if (!n) return null;
+  if (!pack) return /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#6B6B6B", margin: "8px 0" } }, "One-pagers: not loaded yet.");
+  const { found, missing } = H.onePagers(selected, pack);
+  return /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#6B6B6B", margin: "8px 0" } },
+    "One-pagers (Investment Reckoner, " + pack.month + "): " + found.length + " of " + n + " attached at the end of the PowerPoint, in the order above."
+    + (missing.length ? " Not in the Reckoner: " + missing.map(f => f.name.trim()).join(", ") + "." : ""));
+}
 function SelectedTable({
   selected,
   setSelected,
@@ -7798,6 +7860,8 @@ function SelectedTable({
       }
     }, H.fmtPct(tot.r5y)), /*#__PURE__*/React.createElement("td", null));
   })())), /*#__PURE__*/React.createElement(ReturnBasisNotes, {
+    selected: selected
+  }), /*#__PURE__*/React.createElement(OnePagerNote, {
     selected: selected
   }), /*#__PURE__*/React.createElement("div", {
     className: "dl-bar"

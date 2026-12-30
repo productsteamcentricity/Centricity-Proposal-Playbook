@@ -47,7 +47,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    slot, or a file is older than the live data.
 3. **File and branch (B3).** Create `<M>` (+ `Analytics/`,
    `_review/`), move the inbox files in (Equity / Hybrid / Debt Analytics and the DE universe list into
-   `Analytics/`; superseded re-issues into `_superseded/`). Snapshot the six deploy files, copied from your
+   `Analytics/`; superseded re-issues into `_superseded/`). Snapshot the six deploy files and `Centricity_OnePagers.js`, copied from your
    worktree's `site/`, to `<MAIN>/backups/<YYYY-MM-DD>_pre-<YYYY-MM>-refresh/`. The branch exists from B1.
    Save `node tools/verify_page.js site` to `<M>/_review/00_verify_before.txt`.
 4. **Run the tools (B4)** in the order of the B4 table (same numbering as `tools/README.md` §2;
@@ -78,6 +78,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    the four funds with their own printed returns and a dated label (74 Neo, 76 Sundaram, 97 Inquant, 79 Northern Arc: the vendor file does not refresh them), the four hand-kept lists (`BEFORE_PERF_FEE`, `CLOSED_FUNDS`, `RESTRICTED_INTL`, `FOCUSED_LIST`), the minimums and the 44 Select cards against the new Reckoner; after
    a rename, `npm test` (`fund_terms.test.js`, `status_notes.test.js`) names a `LIQ_OVERRIDE` fund that is gone or an international mutual fund that came, went or was renamed. These are hand-kept: a changed term or
    basis is the owner's call, and a correction makes the refresh non-routine (OPERATING_MANUAL, "Hand-kept fund terms and records").
+   **Step 15c:** `node tools/build_onepagers.js --deck <Reckoner> --month "<Month YYYY>"` (D146): the one-pagers the deck attaches; a title outside `tools/onepagers_map.json` stops it.
    **Step 15b, by hand, in every refresh that moves the PMS date (D122, D145):** look up on the APMI website the month-end returns of the PMS that are not in the Reckoner (today ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused, Abakkus Diversified Alpha, Nippon REITs & InvITs Income Portfolio), only those; name the source, report unclear matches, and wait until the manager has reported the data month-end. Then bring `H.APMI_SOURCED` in `site/index.html` in line (the page's "Source: APMI" note names the funds on that list).
    Read the bake's `refresh-only rows not merged` list every month (C19, D80): a new fund on one of
    the four refresh-only Monitor sheets is added to MASTER by hand with the owner, never by the bake
@@ -127,7 +128,7 @@ Keep the task list current. Summary of Part B (details and gates are in the proc
    `origin/main` (`gh pr view <PR> --json mergeStateStatus`). Merge with
    `gh pr merge <PR> --merge --match-head-commit <head-sha>` (`<head-sha>` from
    `gh pr view <PR> --json headRefOid -q .headRefOid`; no `--delete-branch` until the owner decides
-   DEC-OPEN-22), watch the Pages run by run ID, then confirm the 7 published files' SHA-256 equal `site/`.
+   DEC-OPEN-22), watch the Pages run by run ID, then confirm the 8 published files' SHA-256 equal `site/`.
    If anything failed or a question is open, stop before merging and ask.
 9. **Close (B9).** The inbox holds only its README. Report to the owner in plain language: what was
    updated (with as-on dates), what was missing and stays at the old date, anything that needs their

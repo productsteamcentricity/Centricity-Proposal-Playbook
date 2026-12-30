@@ -621,7 +621,7 @@ gh api repos/magazineishita1108-boop/Centricity-Proposal-Playbook --jq '{pushed_
 
 # Live parity, all 7 published files (INTEGRATION_AND_REGRESSION_LOG section 7)
 B=https://productsteamcentricity.github.io/Centricity-Proposal-Playbook
-for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js robots.txt; do
+for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js Centricity_OnePagers.js robots.txt; do
   l=$(curl -s --compressed "$B/$f" | sha256sum | cut -c1-64); s=$(sha256sum "site/$f" | cut -c1-64)
   if [ "$l" = "$s" ]; then echo "MATCH $f"; else echo "DIFF  $f"; fi
 done

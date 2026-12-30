@@ -114,7 +114,7 @@ is public). Your own test runs are evidence for your findings; they do not repla
   only; docs that change an operating rule (CLAUDE.md, skills, agents, process docs); a routine monthly
   refresh.
 - **Routine monthly refresh (one criterion, the same as `FILE_OWNERSHIP_AND_CHANGE_CONTROL.md` section 7):**
-  a routine monthly refresh PR changes only the six deploy files as the tools wrote them, that month's
+  a routine monthly refresh PR changes only the six deploy files and `Centricity_OnePagers.js` as the tools wrote them, added titles in `tools/onepagers_map.json` (check each against the slide), that month's
   update-log file, `docs/PROJECT_STATE.md`, `CHANGELOG.md`, `docs/KNOWN_ISSUES.md` and the CLAUDE.md headline
   (check: `git diff --name-only origin/main...HEAD`). Any other file (a tool, `tools/data/pins.json`, page
   code, CI, a hand-edited sibling), an override flag, a correction run, a universe change or an applied owner

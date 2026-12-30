@@ -179,6 +179,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D143 | 28-Dec-2026 | Nippon REITs & InvITs Income Portfolio (PMS) added, range 10-12%; asset class REIT/InvIT, sub-category "REIT/InvIT PMS" (TASK-118) | Data | Active |
 | D144 | 30-Dec-2026 | A performance figure prints under its own date, per plan and per row; a blank monitor cell clears a debt figure and is zero in a market-cap split; Nippon REIT PMS on Lump Sum with APMI returns (TASK-119) | Data | Active |
 | D145 | 30-Dec-2026 | The funds of a proposal stand in one category order everywhere; a debt distribution slide from a coupon per investment and one tax rate, 39% to start (TASK-123) | UI / export | Active |
+| D146 | 30-Dec-2026 | The Reckoner's one-pagers are built into the site and attached to the deck in proposal order (TASK-124) | Export / data | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2364,6 +2365,23 @@ and the entry says so. "—" means no date is recorded.
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D146 - The Reckoner's one-pagers are attached to the deck
+`Active` - 30-Dec-2026 (the owner's message and answer to the Moderator MOD-07; TASK-124) - **owner decision**
+- **Decision:** the owner: "attach the one-pagers from the latest Investment Reckoner ... in the same order as the funds appear in the investment
+  proposal"; asked where they come from: "Built into the dashboard", over the analyst loading the Reckoner in the browser. The option said that every
+  one-pager then becomes publicly downloadable and that compliance is to be asked first.
+- **How:** `tools/build_onepagers.js` converts the one-pager slides with the converter of the Market Update (D135): logo, slide number and notes off,
+  theme colours literal, charts with a workbook of their plotted values only. The export adds a stand-in per fund and swaps the slides in.
+  `tools/onepagers_map.json` joins a printed title to one MASTER name; a title outside the map stops the tool. Nothing is matched by likeness.
+- **A seventh site file.** `Centricity_OnePagers.js` is not in the page's script list: the page loads it when a fund that can have a one-pager is selected
+  or the deck is exported. If it does not load, the deck goes without the pages and an alert says so.
+- **Shared converter:** since this change a Market Update chart keeps its own theme override and a background that refers to the theme is accepted, so the
+  next Market Update package can differ in those parts; the published one is unchanged.
+- **Compliance:** asked whether compliance has agreed to these one-pagers, private AIF pages included, being public, the owner answered "Yes, publish them"
+  (30-Dec-2026). The branch was not pushed before that answer.
+- **Not covered:** REIT/InvIT units (the Reckoner's Brookfield page), and every fund the Reckoner has no page for; the page names them.
+- **Source:** the owner's chat message and answer of 30-Dec-2026; `tools/test/onepagers.test.js`.
 
 #### D145 - One category order for the funds of a proposal; the debt distribution slide
 `Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-123) - **owner decision**; the places the owner did not name are the Moderator's

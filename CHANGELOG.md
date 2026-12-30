@@ -18,6 +18,14 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Feature: the Reckoner's one-pagers in the PowerPoint (TASK-124, D146; feat/one-pagers)
+
+### Added
+- The full deck carries the one-pager of each PMS, AIF, SIF, GIFT City and offshore fund held, as an editable slide from the December 2026 Investment
+  Reckoner, in the order of the proposal, after the annexure and before the disclaimer. 63 funds have one.
+- A line under the selected funds says how many one-pagers will be attached and names the funds that have none.
+- `tools/build_onepagers.js` and `tools/onepagers_map.json`; the new site file `Centricity_OnePagers.js` (1.8 MB), loaded only when it is needed.
+
 ## 2026-12-30 - Feature: funds in category order; debt distribution slide; November APMI figures (TASK-123, D145; feat/order-distribution)
 
 ### Added

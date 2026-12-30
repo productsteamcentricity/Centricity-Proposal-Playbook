@@ -57,7 +57,10 @@ function children(x) {
   return out;
 }
 
-function buildMarketDeck(buf) {
+// opt (tools/build_onepagers.js): pick = the 1-based slides to carry (default all), ns = the name space of the parts,
+// maxBytes. manifest.slideFiles holds, per slide carried, the names of its own parts.
+function buildMarketDeck(buf, opt = {}) {
+  const NS = opt.ns || 'Mkt', LOW = opt.ns ? opt.ns.toLowerCase() : 'market';
   const zip = CFB.read(buf, { type: 'buffer' });
   const get = p => { const e = CFB.find(zip, '/' + p); if (!e || !e.content) throw new Error('part missing in the deck: ' + p); return Buffer.from(e.content); };
   const txt = p => get(p).toString('utf8');
@@ -69,27 +72,35 @@ function buildMarketDeck(buf) {
   // the desk theme: colours through the master's colour map, fonts
   const pres = txt('ppt/presentation.xml'), pRels = rels('ppt/presentation.xml');
   const sz = attrs(/<p:sldSz\b[^>]*>/.exec(pres)[0]), SW = +sz.cx, SH = +sz.cy;
-  const masterP = resolve('ppt/presentation.xml', pRels.find(r => /\/slideMaster$/.test(r.Type)).Target);
-  const master = txt(masterP), theme = txt(resolve(masterP, rels(masterP).find(r => /\/theme$/.test(r.Type)).Target));
-  const clr = {};
-  for (const k of ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink']) {
-    const m = new RegExp('<a:' + k + '>\\s*<a:(?:srgbClr val|sysClr val="\\w+" lastClr)="([0-9A-Fa-f]{6})"').exec(theme);
-    if (!m) throw new Error('desk theme colour ' + k + ' not readable');
-    clr[k] = m[1].toUpperCase();
+  // per master (a desk deck pasted together from several files has several): its theme's colours and fonts as literals
+  const looks = {};
+  function lookOf(masterP) {
+    if (looks[masterP]) return looks[masterP];
+    const master = txt(masterP), theme = txt(resolve(masterP, rels(masterP).find(r => /\/theme$/.test(r.Type)).Target)), clr = {};
+    for (const k of ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink']) {
+      const m = new RegExp('<a:' + k + '>\\s*<a:(?:srgbClr val|sysClr val="\\w+" lastClr)="([0-9A-Fa-f]{6})"').exec(theme);
+      if (!m) throw new Error('desk theme colour ' + k + ' not readable');
+      clr[k] = m[1].toUpperCase();
+    }
+    const cmap = attrs(/<p:clrMap\b[^>]*>/.exec(master)[0]);
+    const font = { mj: /<a:majorFont>\s*<a:latin typeface="([^"]*)"/.exec(theme)[1], mn: /<a:minorFont>\s*<a:latin typeface="([^"]*)"/.exec(theme)[1] };
+    const bake = (x, where) => x
+      .replace(/<a:schemeClr val="(\w+)"(\s*\/?)>/g, (m, v, sl) => { const c = clr[cmap[v] || v]; if (!c) throw new Error(where + ': theme colour "' + v + '" cannot be made literal'); return '<a:srgbClr val="' + c + '"' + sl + '>'; })
+      .replace(/<\/a:schemeClr>/g, '</a:srgbClr>')
+      .replace(/typeface="\+(mj|mn)-lt"/g, (m, k) => 'typeface="' + font[k] + '"');
+    const themeOverride = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<a:themeOverride xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+      + ['clrScheme', 'fontScheme', 'fmtScheme'].map(k => new RegExp('<a:' + k + '\\b[\\s\\S]*?</a:' + k + '>').exec(theme)[0]).join('') + '</a:themeOverride>';
+    // a reference to the theme's first background fill is that fill when the fill is plain (<a:schemeClr val="phClr"/>)
+    const first = (/<a:bgFillStyleLst>\s*(<a:[\s\S]*?<\/a:solidFill>)/.exec(theme) || [])[1];
+    const plainBg = /^<a:solidFill>\s*<a:schemeClr val="phClr"\s*\/>\s*<\/a:solidFill>$/.test(first || '');
+    notes.push(`desk theme: accent1 ${clr.accent1}, text ${clr[cmap.tx1 || 'dk1']}, fonts ${font.mj} / ${font.mn}`);
+    return looks[masterP] = { master, bake, themeOverride, plainBg };
   }
-  const cmap = attrs(/<p:clrMap\b[^>]*>/.exec(master)[0]);
-  const font = { mj: /<a:majorFont>\s*<a:latin typeface="([^"]*)"/.exec(theme)[1], mn: /<a:minorFont>\s*<a:latin typeface="([^"]*)"/.exec(theme)[1] };
-  const bake = (x, where) => x
-    .replace(/<a:schemeClr val="(\w+)"(\s*\/?)>/g, (m, v, sl) => { const c = clr[cmap[v] || v]; if (!c) throw new Error(where + ': theme colour "' + v + '" cannot be made literal'); return '<a:srgbClr val="' + c + '"' + sl + '>'; })
-    .replace(/<\/a:schemeClr>/g, '</a:srgbClr>')
-    .replace(/typeface="\+(mj|mn)-lt"/g, (m, k) => 'typeface="' + font[k] + '"');
-  const themeOverride = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<a:themeOverride xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
-    + ['clrScheme', 'fontScheme', 'fmtScheme'].map(k => new RegExp('<a:' + k + '\\b[\\s\\S]*?</a:' + k + '>').exec(theme)[0]).join('') + '</a:themeOverride>';
-  notes.push(`desk theme: accent1 ${clr.accent1}, text ${clr[cmap.tx1 || 'dk1']}, fonts ${font.mj} / ${font.mn}`);
 
   const order = ((/<p:sldIdLst>([\s\S]*?)<\/p:sldIdLst>/.exec(pres) || ['', ''])[1].match(/<p:sldId\b[^>]*>/g) || [])
     .map(t => resolve('ppt/presentation.xml', pRels.find(r => r.Id === attrs(t)['r:id']).Target));
   if (!order.length) throw new Error('the deck has no slides');
+  const pick = (opt.pick || order.map((_, i) => i + 1)).map(n => { if (!order[n - 1]) throw new Error('the deck has no slide ' + n); return n; });
   // the corner logo: a picture whose bytes and place repeat on two or more slides
   const picsOf = sp => (txt(sp).match(/<p:pic>[\s\S]*?<\/p:pic>/g) || []).map(x => {
     const id = (/r:embed="([^"]+)"/.exec(x) || [])[1], r = rels(sp).find(q => q.Id === id);
@@ -98,8 +109,14 @@ function buildMarketDeck(buf) {
   });
   const seen = {};
   order.forEach(sp => new Set(picsOf(sp).map(p => p.key)).forEach(k => { seen[k] = (seen[k] || 0) + 1; }));
+  // one-pagers: another copy of the logo, a hair off the others' place, is a picture centred inside a common logo's place
+  const boxOf = t => { const q = /x="(-?\d+)" y="(-?\d+)"[\s\S]*?cx="(\d+)" cy="(\d+)"/.exec(t); return q && q.slice(1).map(Number); };
+  const logoBoxes = opt.ns ? Object.keys(seen).filter(k => seen[k] >= 5).map(k => boxOf(k.split('|')[1])).filter(Boolean) : [];
+  const isLogo = p => { const b = boxOf(p.key.split('|')[1]);
+    return seen[p.key] >= 2 || !!b && logoBoxes.some(l => b[0] + b[2] / 2 > l[0] && b[0] + b[2] / 2 < l[0] + l[2] && b[1] + b[3] / 2 > l[1] && b[1] + b[3] / 2 < l[1] + l[3]); };
 
-  const out = { version: 1, sha256: crypto.createHash('sha256').update(buf).digest('hex'), slides: order.length, slideParts: [], parts: [], defaults: {} };
+  const out = { version: 1, sha256: crypto.createHash('sha256').update(buf).digest('hex'), slides: pick.length, slideParts: [], parts: [], defaults: {} };
+  if (opt.pick) out.slideFiles = [];
   const files = [];
   const add = (name, type, data) => { files.push([name, Buffer.isBuffer(data) ? data : Buffer.from(data)]); if (type) out.parts.push([name, type]); };
   const relXml = l => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
@@ -132,14 +149,14 @@ function buildMarketDeck(buf) {
     return XLSX.write(wb, { bookType: 'xlsx', type: 'buffer', compression: true });
   }
 
-  order.forEach((sp, si) => {
-    const label = 'slide ' + (si + 1);
+  pick.forEach((no, si) => {
+    const sp = order[no - 1], label = 'slide ' + no, from = files.length;
     let x = txt(sp);
     if (/<p:sld\b[^>]*\sshow="0"/.test(x)) throw new Error(label + ' is hidden in the desk deck: unhide or delete it');
     if (/<p:timing\b/.test(x)) throw new Error(label + ' has animations (p:timing): remove them in the desk deck');
     if (/<a:overrideClrMapping\b/.test(x)) throw new Error(label + ' overrides the colour mapping');
     // top-level shapes: the slide number, the corner logo, hidden ones and ones wholly off the slide go
-    const logos = new Set(picsOf(sp).filter(p => seen[p.key] >= 2).map(p => p.x));
+    const logos = new Set(picsOf(sp).filter(isLogo).map(p => p.x));
     const kids = children(x);
     let last = kids.length ? kids[0][0] : x.length, y = x.slice(0, last);
     for (const [a, b] of kids) {
@@ -159,9 +176,12 @@ function buildMarketDeck(buf) {
     if (ph) throw new Error(label + ': placeholder "' + unesc(ph[1]) + '" takes its place from the desk layout: turn it into a text box');
     if (/\shidden="1"/.test(x)) throw new Error(label + ': a hidden shape inside a group: delete it in the desk deck');
     // background: the slide's own, else its layout's, else the master's; a picture or a theme reference there is refused
-    const lay = txt(resolve(sp, rels(sp).find(r => /\/slideLayout$/.test(r.Type)).Target));
+    const layP = resolve(sp, rels(sp).find(r => /\/slideLayout$/.test(r.Type)).Target), lay = txt(layP);
+    const { master, bake, themeOverride, plainBg } = lookOf(resolve(layP, rels(layP).find(r => /\/slideMaster$/.test(r.Type)).Target));
     if (!/<p:bg>/.test(x)) {
-      const bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(lay) || /<p:bg>[\s\S]*?<\/p:bg>/.exec(master);
+      let bg = /<p:bg>[\s\S]*?<\/p:bg>/.exec(lay) || /<p:bg>[\s\S]*?<\/p:bg>/.exec(master);
+      const ref = bg && plainBg && /<p:bgRef idx="1001">([\s\S]*?)<\/p:bgRef>/.exec(bg[0]);
+      if (ref) bg = ['<p:bg><p:bgPr><a:solidFill>' + ref[1] + '</a:solidFill><a:effectLst/></p:bgPr></p:bg>'];
       if (bg && /r:embed|<p:bgRef\b/.test(bg[0])) throw new Error(label + ': the desk layout or master background is a picture or a theme reference');
       if (bg) x = x.replace(/<p:cSld(\s[^>]*)?>/, m => m + bg[0]);
     } else if (/<p:bgRef\b/.test(x)) throw new Error(label + ': its background is a theme reference');
@@ -170,6 +190,7 @@ function buildMarketDeck(buf) {
       if (extra.length) notes.push(`${label}: desk ${where} shapes not carried: ${extra.join(', ')}`);
     }
     x = bake(x, label);
+    if (opt.ns) x = x.replace(/(<p:cNvPr\b[^>]*?) descr="[^"]*"/g, '$1');
     (x.match(/<p:cNvPr\b[^>]*>/g) || []).forEach(t => { const a = attrs(t); if (a.descr || a.title) alts.push(`${label} "${unesc(a.name || '')}": ${unesc(a.descr || '')}${a.title ? ' / ' + unesc(a.title) : ''}`); });
     // relationships: every r: attribute, whatever its Id looks like
     const old = rels(sp), map = {}, keep = [];
@@ -188,35 +209,37 @@ function buildMarketDeck(buf) {
             return 'r:id="mkData"';
           });
           if (!/<c:externalData r:id="mkData"/.test(cx)) throw new Error(label2 + ': no c:externalData to point at its data');
-          const crOut = [];
+          const crOut = [], own = rels(tp).find(q => /\/themeOverride$/.test(q.Type));   // a chart pasted with its own theme keeps it
           for (const q of rels(tp)) {
             const k = q.Type.split('/').pop();
+            if (opt.ns && /^chart(Color)?Style$/.test(k)) continue;   // only used when somebody restyles the chart
             if (k === 'chartStyle' || k === 'chartColorStyle') {
-              const f = (k === 'chartStyle' ? 'styleMkt' : 'colorsMkt') + n + '.xml';
+              const f = (k === 'chartStyle' ? 'style' : 'colors') + NS + n + '.xml';
               add('ppt/charts/' + f, k === 'chartStyle' ? CT.style : CT.colors, get(resolve(tp, q.Target)));
               crOut.push({ Id: q.Id, Type: q.Type, Target: f });
             } else if (!/^(themeOverride|package|oleObject)$/.test(k)) throw new Error(`${label2}: relationship ${k} not handled`);
           }
-          add(`ppt/theme/themeOverrideMkt${n}.xml`, CT.override, themeOverride);
-          crOut.push({ Id: 'mkTheme', Type: RT + 'themeOverride', Target: `../theme/themeOverrideMkt${n}.xml` });
-          add(`ppt/embeddings/Market_Data${n}.xlsx`, null, workbookFor(cx, label2));
-          crOut.push({ Id: 'mkData', Type: RT + 'package', Target: `../embeddings/Market_Data${n}.xlsx` });
-          add(`ppt/charts/chartMkt${n}.xml`, CT.chart, cx);
-          add(`ppt/charts/_rels/chartMkt${n}.xml.rels`, null, relXml(crOut));
-          keep.push({ Id: nid, Type: r.Type, Target: `../charts/chartMkt${n}.xml` });
+          add(`ppt/theme/themeOverride${NS}${n}.xml`, CT.override, own ? get(resolve(tp, own.Target)) : themeOverride);
+          crOut.push({ Id: 'mkTheme', Type: RT + 'themeOverride', Target: `../theme/themeOverride${NS}${n}.xml` });
+          add(`ppt/embeddings/${opt.ns ? 'OnePager' : 'Market'}_Data${n}.xlsx`, null, workbookFor(cx, label2));
+          crOut.push({ Id: 'mkData', Type: RT + 'package', Target: `../embeddings/${opt.ns ? 'OnePager' : 'Market'}_Data${n}.xlsx` });
+          add(`ppt/charts/chart${NS}${n}.xml`, CT.chart, cx);
+          add(`ppt/charts/_rels/chart${NS}${n}.xml.rels`, null, relXml(crOut));
+          keep.push({ Id: nid, Type: r.Type, Target: `../charts/chart${NS}${n}.xml` });
         } else if (r.Type === RT + 'image') {
           const ext = path.posix.extname(tp).slice(1).toLowerCase(), n = ++nMedia;
           if (!MEDIA[ext]) throw new Error(`${label}: picture of type .${ext} not handled`);
           out.defaults[ext] = MEDIA[ext];
-          add(`ppt/media/market${n}.${ext}`, null, get(tp));
-          keep.push({ Id: nid, Type: r.Type, Target: `../media/market${n}.${ext}` });
+          add(`ppt/media/${LOW}${n}.${ext}`, null, get(tp));
+          keep.push({ Id: nid, Type: r.Type, Target: `../media/${LOW}${n}.${ext}` });
         } else throw new Error(`${label}: relationship ${r.Type.split('/').pop()} not handled`);
       }
       return `r:${kind}="${map[id]}"`;
     });
-    add(`market/slide${si + 1}.xml`, null, x);
-    add(`market/slide${si + 1}.rels`, null, JSON.stringify(keep));
-    out.slideParts.push([`market/slide${si + 1}.xml`, `market/slide${si + 1}.rels`]);
+    add(`${LOW}/slide${si + 1}.xml`, null, x);
+    add(`${LOW}/slide${si + 1}.rels`, null, JSON.stringify(keep));
+    if (opt.pick) out.slideFiles.push(files.slice(from).map(f => f[0]).filter(n => /^ppt\//.test(n)));
+    out.slideParts.push([`${LOW}/slide${si + 1}.xml`, `${LOW}/slide${si + 1}.rels`]);
   });
   // what must never leave the desk: file paths, server or SharePoint addresses, e-mail addresses, web links
   const SAFE = /^https?:\/\/(schemas\.openxmlformats\.org|schemas\.microsoft\.com|purl\.org|www\.w3\.org)\//i;
@@ -236,9 +259,10 @@ function buildMarketDeck(buf) {
   CFB.utils.cfb_add(pkg, '/manifest.json', Buffer.from(JSON.stringify(out)));
   files.forEach(([n, d]) => CFB.utils.cfb_add(pkg, '/' + n, d));
   const bytes = CFB.write(pkg, { fileType: 'zip', type: 'buffer', compression: true });
-  if (bytes.length > MAX_BYTES) throw new Error(`the package is ${Math.round(bytes.length / 1024)} KB, over the ${MAX_BYTES / 1024} KB limit`);
+  const max = opt.maxBytes || MAX_BYTES;
+  if (bytes.length > max) throw new Error(`the package is ${Math.round(bytes.length / 1024)} KB, over the ${max / 1024} KB limit`);
   notes.push(`removed: ${removed.logos} corner logo(s), ${removed.slideNumbers} slide number(s); hidden shapes dropped: ${removed.hidden.join(', ') || 'none'}; off-slide shapes dropped: ${removed.offSlide.join(', ') || 'none'}`);
-  notes.push(`carried: ${order.length} slides, ${nChart} charts (each with a new workbook of its plotted values only), ${nMedia} other pictures`);
+  notes.push(`carried: ${pick.length} slides, ${nChart} charts (each with a new workbook of its plotted values only), ${nMedia} other pictures`);
   return { bytes, manifest: out, notes, alts };
 }
 module.exports = { buildMarketDeck };

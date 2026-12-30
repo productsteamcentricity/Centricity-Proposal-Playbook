@@ -21,7 +21,7 @@ Checklist (full detail in `docs/TESTING.md`):
    `PptxGenJS.prototype.writeFile` (`write('base64')` stalls on a hidden page).
 5. Allocation Sheet download → re-upload reproduces the allocation.
 6. Every Live Output tab renders; the Credit Rating doughnut sums to 100%.
-7. After publishing: the live Pages files are byte-identical to `site/` (SHA-256 of all six).
+7. After publishing: the live Pages files are byte-identical to `site/` (SHA-256 of all eight, `Centricity_OnePagers.js` and `robots.txt` included).
 
 State plainly what you could not run and why. Distinguish regressions introduced by the change from
 pre-existing issues listed in `docs/KNOWN_ISSUES.md`.

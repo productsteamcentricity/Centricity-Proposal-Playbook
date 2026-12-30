@@ -24,12 +24,12 @@ pull request ──► "verify" job: six files present + verify_page parity gate
 merge to main ──► "verify" again ──► "publish": upload-pages-artifact (site/) ──► wait 10 s ──► deploy-pages
                                                  (on failure: wait 30 s ──► deploy-pages once more, C140)
    ▼
-confirm: SHA-256 of the 7 published files on the live URL == site/
+confirm: SHA-256 of the 8 published files on the live URL == site/
 ```
 
 - The `verify` job has three steps (`.github/workflows/pages.yml:37`, `:43-46`, `:47`): the six-file presence
   check, `npm ci` with the unit tests (`node tools/test/run.js`), and the `verify_page` parity gate.
-  `publish` uploads all of `site/` (`:81`), so seven files go live: the six deploy files and `robots.txt`.
+  `publish` uploads all of `site/` (`:81`), so eight files go live: the six deploy files, `Centricity_OnePagers.js` (D146) and `robots.txt`.
 - `main` is production: anything merged there is published within ~1–2 minutes.
 - Pull requests are used for every change, including monthly refreshes. Monthly refreshes are merged
   automatically once every check passes and no judgement call is open (D61).
@@ -59,10 +59,10 @@ confirm: SHA-256 of the 7 published files on the live URL == site/
 
 ```bash
 B=https://productsteamcentricity.github.io/Centricity-Proposal-Playbook
-for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js robots.txt; do
+for f in index.html Centricity_ExtraSlides.js Centricity_PMS_AIF_Terms.js Centricity_June_Refresh.js Centricity_IRR_Offshore.js Centricity_SIF_Refresh.js Centricity_OnePagers.js robots.txt; do
   curl -s --compressed "$B/$f" | sha256sum | cut -c1-16; sha256sum "site/$f" | cut -c1-16; done
 ```
-Each pair must match (seven files: the six deploy files and `robots.txt`). `index.html` is 12.8 MB; allow a minute.
+Each pair must match (eight files: the six deploy files, `Centricity_OnePagers.js` and `robots.txt`). `index.html` is 12.8 MB; allow a minute.
 
 ## One-time GitHub configuration (done 16-Oct-2026)
 
