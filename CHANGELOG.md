@@ -18,6 +18,12 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Change: the Global Private Client line in the official lettering (TASK-129, D150; fix/gpc-script)
+
+### Changed
+- The "Global Private Client" line of the Centricity Global Private Client logo uses the script of the company's own GPC material instead of Edwardian Script.
+  Colours, the size of "Centricity" and the width of the logo are unchanged.
+
 ## 2026-12-30 - Change: the arbitrage bucket is called "Cash" (TASK-127, TASK-128, D149; fix/arbitrage-only)
 
 ### Changed

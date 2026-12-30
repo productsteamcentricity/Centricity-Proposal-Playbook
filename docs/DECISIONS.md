@@ -183,6 +183,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D147 | 30-Dec-2026 | An investment without an expected return is left out of every weighted range until the analyst enters one (TASK-125; closes DEC-OPEN-15) | UI / export | Active |
 | D148 | 30-Dec-2026 | Arbitrage funds: shares plus cash count as Cash in the equity analytics and the net allocation, the debt papers as debt (TASK-126) | Analytics / export | Active |
 | D149 | 30-Dec-2026 | Net equity applies to arbitrage funds only; the bucket is named "Cash" (TASK-127, TASK-128) | Analytics / export | Active |
+| D150 | 30-Dec-2026 | The Global Private Client line in the company's own script; colours and size unchanged (TASK-129) | Branding | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2368,6 +2369,16 @@ and the entry says so. "—" means no date is recorded.
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D150 - The Global Private Client line in the company's own script
+`Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-129; replaces the font choice of D139) - **owner decision**
+- **Decision:** the owner shared two versions of the GPC logo: "make sure that they are following the same font style on the portal as in these slides/reports.
+  Only change the font style, no change in color".
+- **How:** the letters are cut out of the logo picture in the owner's PDF (no font is drawn), filled with the dashboard gold #BD9568, scaled to the present line's
+  width and thickened by 3 px, so they stay readable at slide size (18-Dec wish). Mark, wordmark and width are as before (D140); 1330 x 372, the tallest that the page header still draws at full width.
+- **Differs from the PDF:** there the wordmark is smaller and the script runs well over it. The dashboard keeps "Centricity" at the size of the other two logos;
+  only the tips of the tall letters touch it.
+- **Source:** the owner's chat message of 30-Dec-2026 with a picture and "Centricity GPC Corp.pdf" (local; not in the repository).
 
 #### D149 - Net equity applies to arbitrage funds only; the bucket is "Cash"
 `Active` - 30-Dec-2026 (the owner's messages to the Moderator MOD-07; TASK-127, TASK-128; confirms D148) - **owner decision**
