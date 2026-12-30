@@ -135,8 +135,8 @@ async function apmi() {
     const o = {}; wb.SheetNames.forEach(n => { o[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' }).map(r => r[0]).filter(x => String(x).includes(AP)); }); return o; };
   const deck = async list => { await EX.exportPpt(sel(list), 100, 'Cr'); return Pptx.last.slides; };
   for (const list of [[0], [0, 2], [0, 1, 2, 3]].map(ix => ix.map(i => funds[i]).filter(Boolean))) {
-    const all = list.concat([other, mf]), want = note(list.map(f => f.name)), x = excel(all), d = await deck(all);
-    check(`APMI: ${list.length} held, screen: the note once, with the names held`, screen(all).filter(t => t.includes(AP)).join('|') === want, screen(all).filter(t => t.includes(AP)).join('|'));
+    const all = list.concat([other, mf]), want = note(H.sortSelected(sel(all)).map(s => s.fund).filter(f => list.includes(f)).map(f => f.name)), x = excel(all), d = await deck(all);
+    check(`APMI: ${list.length} held, screen: the note once, with the names held`, screen(H.sortSelected(sel(all)).map(s => s.fund)).filter(t => t.includes(AP)).join('|') === want, screen(all).filter(t => t.includes(AP)).join('|'));
     check(`APMI: ${list.length} held, Excel: on the sheet "PMS" and on no other`, Object.keys(x).every(n => x[n].join('|') === (n === 'PMS' ? want : '')), JSON.stringify(x.PMS));
     const holds = s => /^Fund Performance/mi.test(words(s)) && s.items.some(i => i.r && i.r.some(r => r[0] && list.some(f => String(r[0].text).startsWith(f.name))));
     check(`APMI: ${list.length} held, deck: on the performance slide with these funds, and only there`, d.some(holds) && d.every(s => words(s).includes(want) === holds(s) && (holds(s) || !words(s).includes(AP))), d.map((s, i) => words(s).includes(AP) ? i + 1 : '').join(' '));

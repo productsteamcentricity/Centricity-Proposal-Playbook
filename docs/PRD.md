@@ -401,7 +401,7 @@ The current production site is **GitHub Pages**, served from branch `main`, root
 | `HYBRID_ANALYTICS` | 264 | `{eq_mcap, eq_sector, eq_stocks, eq_total, db_sector, db_holdings:[{issuer,rating,pct}], db_rating, db_total}` |
 | `DEBT_ANALYTICS` | 511 | `{sector:{}, holdings:[{issuer,rating,pct}] (top 20), rating:{}}` |
 | `DIRECT_PERF` | 1,689 | keyed by the **Regular** name: `{mtd…si, expense, mcap_*, aum, ytm, avg_maturity, mod_duration, si_abs?, inception?}` (`si_abs: true` = the since-inception figure is absolute, shown with "#", D116; `inception` only where the Direct launch date differs) |
-| `SIF_DIRECT` (in `Centricity_SIF_Refresh.js`, D130) | 31 | keyed by the page SIF name: `{r1m, r3m, r6m, si, si_abs?}`; an explicit null = no figure (a dash in Direct mode). Copied into `DIRECT_PERF` by the sibling on every load; never part of the inline block. Written by `merge_sif_direct.js` (step 8b) |
+| `SIF_DIRECT` (in `Centricity_SIF_Refresh.js`, D130) | 31 | keyed by the page SIF name: `{r1m, r3m, r6m, si, si_abs?}`, and r1y, r2y, r3y, r5y once a SIF file has them; an explicit null = no figure (a dash in Direct mode). Copied into `DIRECT_PERF` by the sibling on every load; never part of the inline block. Written by `merge_sif_direct.js` (step 8b) |
 | `CENTRICITY_SELECT` | 178 (mf 123, pms 23, aif 24, unlisted 4, gift 4) | `{reckonerName, category, sheet, kind, rationale, alpha?, beta?, sharpe?, sortino?, stdDev?, benchmark?, details?:[{label,value}]}` |
 | `MF_BENCHMARK_PERF` | 47 sheets | `{sheet: [{name, mtd, r1m … r10y}]}` |
 | `PMS_PERFORMANCE` | pms 692, aif 12, benchmarks 4 | per-scheme returns and risk stats |
@@ -653,6 +653,7 @@ These minimums are enforced at add time, in the stepper, in the table and at the
 | id | Label | Content |
 |---|---|---|
 | proposal | Investment Proposal | Hierarchical table (AC → sub → fund): Amount (₹ Cr), %, IRR, 1Y/3Y/5Y, Strategy, Expense, Tenure, Exit Load. Fallback returns are gold italic with "*". |
+| distribution | Distribution | One row per debt holding with a coupon field, and one tax rate (39% to start): yearly and monthly payout before and after tax. The slide and the Excel sheet list the holdings with a coupon (D145). |
 | rationale | Category Rationale | A card per AC: `RATIONALE[sub_category]` plus the fund list. |
 | perf | Performance Sheet | Buckets: Equity MF, Hybrid MF, Debt MF, PMS, AIF, **Listed Direct Equity**, Other. Grouped gold header (Absolute / CAGR / M-Cap or Debt Stats). MF and PMS benchmark rows. A "Portfolio Weighted (by % allocation)" row. Published figures only: an expected figure is a dash (see "Fund performance tables"). |
 | matrix | Portfolio Matrix | `RISK_MATRIX` columns: 3Y Rolling, Beta, Std Dev, Alpha, Sortino, Sharpe, Correl., Info Ratio, Down Capt. Plus a PORTFOLIO AVERAGE row (rf 4.5%). |

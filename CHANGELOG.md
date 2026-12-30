@@ -18,6 +18,39 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Feature: funds in category order; debt distribution slide; November APMI figures (TASK-123, D145; feat/order-distribution)
+
+### Added
+- **Distribution** tab, slide and Excel sheet: a coupon per debt investment and one tax rate (39% to start) give the yearly and monthly payout before
+  and after tax. The amounts come from the proposal. The slide follows the Investment Option slides and appears once a coupon is entered.
+
+### Changed
+- **Order.** The funds of a proposal stand together by category in the owner's order, on screen, in the deck, in Excel and in every analytics tab:
+  equity from Large Cap to Sectoral, debt from the shortest to the longest, PMS and debt AIF in the order of the Reckoner.
+
+### Fixed
+- **PMS from APMI.** ICICI Prudential Contra, AlfAccurate IOP, Julius Baer Premier Focused and Abakkus Diversified Alpha showed their October returns
+  under the November date: now 30-Nov-2026. Launch dates added for five PMS, AUM for two.
+
+## 2026-12-30 - Tools: gates that could pass wrongly (TASK-120; PR #150; no change to `site/`)
+
+### Fixed
+- `verify_page.js` now fails on an error a sibling catches and only logs, on a top-10 share by market cap that is not "Large Cap", on `DATA_DATES.sif` without a date, and on a block below 95% of its recorded count (A30, A31, A23).
+- `bake_month.js` and `merge_sif_monitor.js` stop when the NAV date is not the date of the label or the Friday before a weekend; `--accept-nav-date <date>` only after the owner's answer. A wrong date is answered with the file's real one (B10).
+- `bake_month.js` drops an older return under a cell that is blank beside filled ones, lists it, and stops when a fund sheet lacks one of the ten return columns, in the Regular or the Direct workbook (D144). Funds listed without a single return keep their older figures and are named.
+- The Direct store holds null for a return without a figure, so Direct mode shows a dash and never the Regular figure; nothing visible changes on the 15-Dec files. `merge_sif_direct.js` reads 1 to 5 Years once a SIF file has them (C155, C166).
+- `direct_perf.js` stores the Direct launch date whenever it differs from the Regular one: 519 on the 15-Dec file, 14 before (C121). `merge_aif_performance.js` keeps the printed launch day (C125) and reads the slides in deck order (A19).
+- `merge_pms_performance.js` carries over the hand-entered row of `pms_hand_rows` in `pins.json` with a warning, and names each fund that would lose its performance (C57).
+- `merge_analytics.js` and `combine_analytics_parts.js` test the holdings total of every scheme and stop without a "Holding(%)" column (C147, C150).
+- Smaller fixes: A14, A24, A28, A32, C40, C162, F2. New test file `tools/test/tool_gates.test.js`.
+
+## 2026-12-30 - Fix: SIF Monitor upload and the terms file (TASK-121; PR #148)
+
+### Fixed
+- The SIF card names the plan a refused file holds and what to do; a category heading or a footnote no longer matches a fund or refuses a file (C90, C142).
+- A period that only the Regular file brings is a dash in Direct mode (the upload half of C166).
+- The ranges and exit loads for uploaded PMS/AIF names equal those of the page (C75).
+
 ## 2026-12-30 - Fix: dates and figures of the performance tables (TASK-119, D144; data/performance-check)
 
 Every figure of the performance tables compared with its source: the 15-Dec-2026 MF monitors (2,126 Regular funds, 1,696 Direct plans, index rows),

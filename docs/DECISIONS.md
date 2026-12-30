@@ -178,6 +178,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D142 | 23-Dec-2026 | SIF figures print their own date, on the row, where it differs from the mutual fund date: screen, deck, Excel (TASK-117) | UI / data | Active |
 | D143 | 28-Dec-2026 | Nippon REITs & InvITs Income Portfolio (PMS) added, range 10-12%; asset class REIT/InvIT, sub-category "REIT/InvIT PMS" (TASK-118) | Data | Active |
 | D144 | 30-Dec-2026 | A performance figure prints under its own date, per plan and per row; a blank monitor cell clears a debt figure and is zero in a market-cap split; Nippon REIT PMS on Lump Sum with APMI returns (TASK-119) | Data | Active |
+| D145 | 30-Dec-2026 | The funds of a proposal stand in one category order everywhere; a debt distribution slide from a coupon per investment and one tax rate, 39% to start (TASK-123) | UI / export | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2364,6 +2365,20 @@ and the entry says so. "—" means no date is recorded.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
 
+#### D145 - One category order for the funds of a proposal; the debt distribution slide
+`Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-123) - **owner decision**; the places the owner did not name are the Moderator's
+- **Decision:** the owner: funds "should always be placed together according to their categories, for example in Equity, Large Cap Funds, Large & Mid
+  Cap, Focused, Flexi, Multi, Mid Cap, Small Cap, Thematic, Sectoral, For Fixed Income ... shorter funds first to longer funds"; a slide with
+  "the coupon here/or distribution percentage" and "the tax percentage", its amounts from the proposal, "post the investment options slide".
+- **Order:** `SUB_ORDER` in `site/index.html`. Not named by the owner: Value / Contra, Dividend Yield and ELSS stand between Multi Cap and Mid Cap, index
+  funds last. Debt categories follow the median modified duration of their funds in the 15-Dec-2026 monitor; inside a category the shorter fund
+  comes first, a bond by its maturity date. PMS and debt AIF follow the headings of the December Reckoner (`DESK_RANK`). The selection itself is kept
+  sorted, so every tab and export has the same order; the picker keeps names in alphabetical order inside a category.
+- **Distribution:** `H.distribution`. Yearly = amount x coupon, monthly = a twelfth, post-tax = pre-tax x (1 - tax rate). The slide and the sheet list the debt
+  investments with a coupon; the tax rate starts at 39% (the owner's choice) and is printed. No coupon is prefilled: the page holds none it can vouch for.
+- **APMI:** a PMS on `H.APMI_SOURCED` prints under `DATA_DATES.pms`, so step 15b runs in every refresh that moves that date.
+- **Source:** the owner's chat message and answers of 30-Dec-2026; `tools/test/order_distribution.test.js` holds the figures of the owner's example.
+
 #### D144 - Every performance figure under its own date; what a blank monitor cell means
 `Active` - 30-Dec-2026 (the owner's messages to the Moderator MOD-07; TASK-119) - **owner decision** (Lump Sum, the full check, the APMI returns); the rules are the Moderator's
 - **Decision:** the owner: "Use Lump Sum" (the Nippon REIT PMS); "check each and every data point in the performance sheet for correctness, fetch the
@@ -2374,7 +2389,7 @@ and the entry says so. "—" means no date is recorded.
   the older figure. The four market-cap cells are one split and a blank beside filled ones is zero: in all 545 such rows of 15-Dec-2026 the filled
   cells total 98-102%. All four blank: the split is kept.
 - **Blank returns in an upload:** beside filled cells of the row a blank clears the older return; a row without any return keeps its figures and their
-  date. Index rows of a sheet the file does not hold keep their date (`MF_BENCHMARK_DATE`). The monthly bake does not clear returns yet (TASK-120);
+  date. Index rows of a sheet the file does not hold keep their date (`MF_BENCHMARK_DATE`). Since TASK-120 (PR #150) the monthly bake clears them too;
   no baked return differed from the 15-Dec files.
 - **APMI:** "REITs and InvITs Income Portfolio" of Nippon Life India Asset Management (Multi Asset, discretionary), as on Nov-2026: 1M 1.94, 3M 0.65,
   6M 7.14, since launch (1-Jan-2026) 7.02 absolute, AUM Rs 318.82 Cr. The 11 monthly returns on the page compound to 7.02.

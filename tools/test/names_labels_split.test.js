@@ -79,7 +79,7 @@ check('... and HEG Advanced Materials Ltd. no longer carries "HEG Ltd." as an ol
   const S = []; store = S; at = 0; let tree; try { tree = W.App({}); } finally { store = null; }
   const t = find(tree, x => x.props.setSelected && x.props.onExportMaster), words = textOf(tree);
   const names = t ? t.props.selected.map(s => s.fund.name) : [];
-  check('share link with "Hind Rectifiers Ltd." and "HEG Ltd.": Hirect Ltd. and the graphite company load', names.join(' | ') === PAIRS.map(p => p[1]).join(' | ') && t.props.selected[1].fund.isin === 'INE0Y9J01020', names.join(' | '));
+  check('share link with "Hind Rectifiers Ltd." and "HEG Ltd.": Hirect Ltd. and the graphite company load', names.slice().sort().join(' | ') === PAIRS.map(p => p[1]).sort().join(' | ') && t.props.selected.find(s => s.fund.name === PAIRS[1][1]).fund.isin === 'INE0Y9J01020', names.join(' | '));
   check('... with their own share of the corpus', t && t.props.selected.every(s => s.pct === 50), t && t.props.selected.map(s => s.pct).join());
   check('... and no "could not be found" or "similar name" banner', !/could not be found|matched to a similar name/.test(words), words.match(/[^.]*(could not be found|similar name)[^.]*/) + '');
   W.location.hash = '';
