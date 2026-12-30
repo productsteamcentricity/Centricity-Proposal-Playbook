@@ -35,7 +35,7 @@ and the October cycle (TASK-021, expected about 13-17 Nov) also wait for the ans
 
 | Task | Chat | Workstream | Worktree / working directory | Source branch and baseline commit | Task branch | Files and modules being modified | Shared interfaces affected | Dependencies and overlaps | Status | Latest commit | Review and integration status | Blockers | Ownership released? |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| TASK-128: arbitrage only, bucket "Cash"; TASK-127 reverted (D149) | MOD-07 | Analytics / export | own worktree | `origin/main` `e7f790f` | `fix/arbitrage-only` | `site/index.html`, tests, records | `H.ARB_CASH` | none | In force, 30-Dec-2026 | - | Comparison with S55 before the merge | - | - |
+| TASK-129: the Global Private Client line in the company's own script (D150) | MOD-07 | Branding | own worktree | `origin/main` `1e706e1` | `fix/gpc-script` | `site/index.html` (LOGO_PRESETS picture), records | LOGO_PRESETS | none | In force, 30-Dec-2026 | - | Header, deck and size check before the merge | - | - |
 
 TASK-018 (GOV-01) was released at the merge of PR #35 (`ddd0304`, 9-Nov-2026 12:16 UTC): its row moved to section 4 and its contract (v2) stays in section 2 until the register sweep condenses it into the integration log. Every row of section 3 is a forecast and holds nothing. OPS-01 (VERIFIED 17-Nov-2026: worktree `.claude/worktrees/adoring-boyd-7028f6`, task branch `data/2026-09-4` at `ddd0304`, 0 commits, local only) holds no claim: it has made dry runs only and its claim record is not on `origin/main`. That is a coding worktree without a row (section 5 item 5); it is recorded here so that nobody reads the worktree as an active claim.
 
@@ -215,6 +215,7 @@ PRs #31 to #36 changed documents only (VERIFIED 17-Nov-2026: `git diff --stat 32
 
 | Task | Chat | WS | Task branch | PR | Merge (release) commit | Merged (UTC) | Files | Notes |
 |---|---|---|---|---|---|---|---|---|
+| TASK-128: arbitrage only, bucket "Cash"; TASK-127 reverted (D149) | MOD-07 | Analytics / export | `fix/arbitrage-only` | #156 | `1e706e1` | 30-Dec-2026 08:47 | `site/index.html`, `tools/merge_analytics.js`, two test files, records | Comparison with S55: only the label differs; 27 of 27 tests; S56 |
 | TASK-127: hybrid funds as net equity, debt and cash | MOD-07 | Analytics / data | `feat/net-equity` | #155 | `e7f790f` | 30-Dec-2026 08:39 | `site/index.html`, `tools/merge_analytics.js`, two test files, records | High: Gate B GO WITH CONDITIONS, met; publish run cancelled at the owner's correction, never live; reverted by TASK-128 |
 | TASK-126: arbitrage funds count as cash and debt (D148) | MOD-07 | Analytics / export | `fix/arbitrage-cash` | #154 | `49ff8e7` | 30-Dec-2026 07:05 | `site/index.html`, one test file, records | High: Gate B GO WITH CONDITIONS, met; live 8 of 8; S55 |
 | TASK-125: one rule for the headline expected return (D147) | MOD-07 | UI / export | `fix/headline-return` | #153 | `ae9fc48` | 30-Dec-2026 05:20 | `site/index.html`, two test files, records | Material: Gate B GO, its four minor points met; live 8 of 8; S54 |

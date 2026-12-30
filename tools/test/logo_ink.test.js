@@ -42,6 +42,8 @@ check('the presets: OneDigital and Centricity Global Private Client (TASK-114)',
   const png = Buffer.from(String(presets['Centricity Global Private Client'] || '').replace(/^data:image\/png;base64,/, ''), 'base64');
   const w = png.length > 24 ? png.readUInt32BE(16) : 0, h = png.length > 24 ? png.readUInt32BE(20) : 0;
   check('Centricity Global Private Client: a PNG of the same width as OneDigital, wider than tall', w === 1330 && h > 200 && h < 400, w + 'x' + h);
+  // the page header (200 x 40 px, up to 1.4 x the height) is the tightest box: a taller picture would be drawn smaller than the other two logos (D140)
+  check('Centricity Global Private Client: low enough for the full header width', 200 * h / w <= 56, w + 'x' + h);
 }
 {
   const png = Buffer.from(String(presets.OneDigital || '').replace(/^data:image\/png;base64,/, ''), 'base64');
