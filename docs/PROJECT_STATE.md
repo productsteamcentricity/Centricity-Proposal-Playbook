@@ -1,6 +1,6 @@
 # Project state
 
-_Last updated: 30-Dec-2026 (TASK-127) - MOD-07, branch `feat/net-equity`: hybrid funds as net equity, debt and cash (D149; S56 when merged). TASK-126 (PR #154, merge `49ff8e7`) is live 8 of 8, S55. Next free: TASK-128, D150, C173, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (TASK-128) - MOD-07, branch `fix/arbitrage-only`: the arbitrage bucket is called "Cash"; TASK-127 (all hybrid funds, PR #155) reverted before it was published (D149; S56 when merged). TASK-126 (PR #154, merge `49ff8e7`) is live 8 of 8, S55. Next free: TASK-129, D150, C171, EX-04, OPS-17, MOD-08._
 
 _Previous update: 30-Dec-2026 (TASK-126) - MOD-07, branch `fix/arbitrage-cash`: arbitrage funds count as cash and debt (D148). TASK-125 (PR #153, merge `ae9fc48`) is live 8 of 8, S54. Next free: TASK-127, D149, C171, EX-04, OPS-17, MOD-08._
 
