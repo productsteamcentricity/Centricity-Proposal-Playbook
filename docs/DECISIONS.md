@@ -181,6 +181,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D145 | 30-Dec-2026 | The funds of a proposal stand in one category order everywhere; a debt distribution slide from a coupon per investment and one tax rate, 39% to start (TASK-123) | UI / export | Active |
 | D146 | 30-Dec-2026 | The Reckoner's one-pagers are built into the site and attached to the deck in proposal order (TASK-124) | Export / data | Active |
 | D147 | 30-Dec-2026 | An investment without an expected return is left out of every weighted range until the analyst enters one (TASK-125; closes DEC-OPEN-15) | UI / export | Active |
+| D148 | 30-Dec-2026 | Arbitrage funds: shares plus cash count as Cash in the equity analytics and the net allocation, the debt papers as debt (TASK-126) | Analytics / export | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2366,6 +2367,18 @@ and the entry says so. "—" means no date is recorded.
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D148 - Arbitrage funds are cash and debt
+`Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-126) - **owner decision**; where the cash appears in the net allocation is the Moderator's reading
+- **Decision:** the owner: "For arbitrage fund, the gross equity + Cash should be counted as cash as part of equity analytics and rest as debt".
+- **How:** `H.arbitrageCash` = 1 - `db_total` / 100 for a Hybrid fund of sub-category Arbitrage (null for every other fund), read by `H.aggEquityScoped`
+  (bucket and sector "Cash (arbitrage funds)", inside the 100%; no shares listed) and `H.netAllocation`. The holdings file carries no cash row: what is
+  neither a share nor a debt paper is the cash. Debt Analytics already read the debt papers only and is unchanged.
+- **Net Asset Allocation:** the cash is its own card, beside Net Equity and Net Debt (Moderator: the sentence names cash, not equity, and the risk
+  profile check already counts these funds as no equity).
+- **Not covered:** equity savings funds keep the holdings split. The 24 "Income Plus Arbitrage" funds of funds (Hybrid Other) have no holdings record, so the
+  net allocation keeps its assumed 50% equity / 50% debt for them: an open question to the owner (C76).
+- **Source:** the owner's chat message of 30-Dec-2026.
 
 #### D147 - One rule for the headline expected return
 `Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-125; closes DEC-OPEN-15) - **owner decision**; the blank case is the Moderator's

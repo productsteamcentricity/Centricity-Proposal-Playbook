@@ -18,6 +18,13 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Change: arbitrage funds count as cash and debt, not equity (TASK-126, D148; fix/arbitrage-cash)
+
+### Changed
+- Arbitrage funds (40): shares plus cash are shown as "Cash (arbitrage funds)" and only the debt papers as debt, in Equity Analytics (screen, slide,
+  Excel) and in Net Asset Allocation (screen, slide). Their hedged shares no longer appear under market cap, sectors or top stocks. A note says so (C77).
+- Net Asset Allocation has a fourth card and colour when the proposal holds an arbitrage fund. Every other proposal is unchanged.
+
 ## 2026-12-30 - Fix: the headline return follows the analyst's entries (TASK-125, D147; fix/headline-return)
 
 ### Fixed
