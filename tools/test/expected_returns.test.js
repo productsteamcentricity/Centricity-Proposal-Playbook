@@ -75,6 +75,21 @@ try {
     check(`weightedReturns.${k} weights H.effectiveReturn (mid-points included)`, close(wr[k], w ? a / w : null), wr[k] + ' vs ' + (w ? a / w : null));
   }
 
+  // ---- the headline: one rule, and what the analyst enters counts (D147) ----
+  const share = { fund: R('Share', 'Equity', 'Direct Equity', 'Bank', null, null, null, null), pct: 20 }, mf = { fund: SYN.published, pct: 80 };
+  let k = H.computeKPIs([share, mf], 10);
+  check('a share without an expected return is left out, not 0%', close(k.irrLow, 0.11) && close(k.irrHigh, 0.13) && close(k.irrMid, 0.12) && k.totalPct === 100 && k.allocatedCr === 10, JSON.stringify(k));
+  check('and it is named, with the place to enter one', k.noRangePct === 20 && /ZZ TEST Share \(20\.00% of the corpus\).*Section 4/.test(H.noRangeHint(k)) && /leaves out .*20\.00%/.test(H.noRangeNote([share, mf])));
+  k = H.computeKPIs(H.applyOverrides([{ ...share, irrLow: 0.14, irrHigh: 0.16 }, mf]), 10);
+  check('an entered return counts by its weight', Math.abs(k.irrLow - 0.116) < 1e-12 && Math.abs(k.irrHigh - 0.136) < 1e-12 && !k.noRange.length && H.noRangeHint(k) === null);
+  k = H.computeKPIs(H.applyOverrides([{ ...share, irrLow: 0.14 }, mf]), 10);
+  check('half a range does not count yet', close(k.irrLow, 0.11) && close(k.irrHigh, 0.13) && k.noRange.length === 1);
+  k = H.computeKPIs([share], 10); check('nothing with a range: no figure', k.irrLow === null && k.irrMid === null);
+  const kp = H.computeKPIs(entries, 100), tot = H.rollupReturns(entries).total;
+  check('the headline equals the total of the deck', close(kp.irrLow, tot.irr_low) && close(kp.irrHigh, tot.irr_high) && close(kp.r3y, tot.r3y) && close(kp.r5y, tot.r5y));
+  const up = H.keepEntries([{ ...share, irrLow: 0.14, irrHigh: 0.16 }], [{ fund: share.fund, pct: 5 }, mf]);
+  check('an uploaded allocation keeps the entered return', up[0].irrLow === 0.14 && up[0].irrHigh === 0.16 && up[0].pct === 5 && up[1].irrLow === undefined);
+
   // ---- Excel ----
   W.XLSX = XLSX;
   const workbook = sel => {

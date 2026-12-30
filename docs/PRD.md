@@ -703,17 +703,17 @@ Three cards. The changes they make are **session-only**.
 - Lakhs = Cr × 100.
 
 **KPIs** (`H.computeKPIs`)
-- IRR lo/hi = Σ(irr × pct) / Σpct. Missing IRR counts as 0 and is **not** renormalised.
+- IRR lo/hi: `H.weightedReturns`, the average over the investments that have a range; one without is left out and named (D147).
 - Mid = (lo + hi) / 2.
-- 3Y and 5Y are weighted over the funds that have a value, using `effectiveReturn`.
+- 3Y and 5Y: `H.weightedReturns` too.
 
 **`effectiveReturn(fund, key)`**
 - The recorded return, or else the IRR mid-point (flagged as a fallback), or else null.
 
 **Proposal 1Y/3Y/5Y totals** (`H.weightedReturns`; 24-Nov-2026, D112, D114)
 - One rule for Section 4, the Live Output "Investment Proposal" tab and the deck: sum(effectiveReturn * pct) / sum(pct) over the
-  funds that have a figure (the band mid-point counts), for 1Y, 3Y and 5Y. The three show the same totals; their IRR range
-  keeps the KPI rule above (C24).
+  funds that have a figure (the band mid-point counts), for 1Y, 3Y and 5Y. The three show the same totals, and
+  the same IRR range (D147).
 - An expected figure (`H.isExpectedReturn`) is marked "*" in all four outputs, Excel included. The fund performance
   tables show published figures only.
 

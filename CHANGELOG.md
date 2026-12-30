@@ -18,6 +18,14 @@ Dates are commit dates in IST.
 
 ---
 
+## 2026-12-30 - Fix: the headline return follows the analyst's entries (TASK-125, D147; fix/headline-return)
+
+### Fixed
+- An investment without an expected return (every listed share) counted as 0% in the headline tile, the Future Value card and the Live Output total,
+  while Section 4 and the deck left it out. All five now use one rule: it is left out until the analyst enters a return in Section 4, and then counts (C24, C92).
+- The tile and the card name what is left out and where to enter it; the deck and the proposal tables say how much of the corpus it is.
+- An uploaded allocation keeps the returns entered by hand. An emptied range field goes back to the fund's own range (or to blank), not to 0%.
+
 ## 2026-12-30 - Feature: the Reckoner's one-pagers in the PowerPoint (TASK-124, D146; feat/one-pagers)
 
 ### Added

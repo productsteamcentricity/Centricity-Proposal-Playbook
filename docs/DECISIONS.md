@@ -180,6 +180,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D144 | 30-Dec-2026 | A performance figure prints under its own date, per plan and per row; a blank monitor cell clears a debt figure and is zero in a market-cap split; Nippon REIT PMS on Lump Sum with APMI returns (TASK-119) | Data | Active |
 | D145 | 30-Dec-2026 | The funds of a proposal stand in one category order everywhere; a debt distribution slide from a coupon per investment and one tax rate, 39% to start (TASK-123) | UI / export | Active |
 | D146 | 30-Dec-2026 | The Reckoner's one-pagers are built into the site and attached to the deck in proposal order (TASK-124) | Export / data | Active |
+| D147 | 30-Dec-2026 | An investment without an expected return is left out of every weighted range until the analyst enters one (TASK-125; closes DEC-OPEN-15) | UI / export | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2365,6 +2366,15 @@ and the entry says so. "—" means no date is recorded.
   on "STP Route", the default of every PMS, although the deck asks for top-ups of at least Rs 50 lakh; the user can change it.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
+
+#### D147 - One rule for the headline expected return
+`Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-125; closes DEC-OPEN-15) - **owner decision**; the blank case is the Moderator's
+- **Decision:** asked whether the headline should leave out shares that have no expected return, the owner: "The analyst can enter return expectation
+  for them on the dashboard itself". No range is supplied for shares. What the analyst enters in Section 4 counts everywhere.
+- **While nothing is entered** the investment is left out, as the Moderator had recommended, never counted as 0%, and the page says so: by name in the
+  headline tile and the Future Value card, as a share of the corpus under the proposal tables and on the Investment Option slides.
+- **How:** `H.computeKPIs` and the Live Output tab take `H.weightedReturns`; a range with one end only (`H.hasRange`) does not count yet.
+- **Source:** the owner's chat message of 30-Dec-2026.
 
 #### D146 - The Reckoner's one-pagers are attached to the deck
 `Active` - 30-Dec-2026 (the owner's message and answer to the Moderator MOD-07; TASK-124) - **owner decision**

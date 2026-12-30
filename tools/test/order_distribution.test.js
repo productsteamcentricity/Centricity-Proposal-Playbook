@@ -44,7 +44,7 @@ check('equity is never listed; a debt fund without a coupon only on the tab', d.
 check('the note prints the rate used', H.distribution(book, 7, 0.2496).notes[0] === 'Effective tax rate is assumed at 24.96%.');
 
 check('a debt fund left out is said in the notes', /without a coupon are not listed/.test(d.notes[2] || '') && H.distribution(book.filter(s => s.coupon > 0), 7, 0.39).notes.length === 2);
-const kept = H.keepCoupons(book, book.map(s => ({ fund: s.fund, pct: 1 })));
+const kept = H.keepEntries(book, book.map(s => ({ fund: s.fund, pct: 1 })));
 check('an uploaded allocation keeps the coupons', kept.every((s, i) => s.pct === 1 && (s.coupon || 0) === (book[i].coupon || 0)));
 
 // ---- the slide and the sheet ----

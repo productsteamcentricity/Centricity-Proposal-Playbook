@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 30-Dec-2026 (TASK-124) - MOD-07, branch `feat/one-pagers`: the Reckoner's one-pagers in the deck (D146; a seventh data file, `site/Centricity_OnePagers.js`; S53 when merged). TASK-123 (PR #151) is live, S52. Next free: TASK-125, D147, C170, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (TASK-125) - MOD-07, branch `fix/headline-return`: one rule for the headline expected return (D147; S54 when merged). TASK-124 (PR #152, merge `1467b14`) is live 8 of 8, S53. Next free: TASK-126, D148, C170, EX-04, OPS-17, MOD-08._
+
+_Previous update: 30-Dec-2026 (TASK-124) - MOD-07, branch `feat/one-pagers`: the Reckoner's one-pagers in the deck (D146; a seventh data file, `site/Centricity_OnePagers.js`; S53 when merged). TASK-123 (PR #151) is live, S52. Next free: TASK-125, D147, C170, EX-04, OPS-17, MOD-08._
 
 _Previous update: 30-Dec-2026 (TASK-123) - MOD-07, branch `feat/order-distribution` from `origin/main` `0eebd05`: funds in the owner's category order, the Distribution tab/slide/sheet, four PMS moved to their November APMI figures (D145; S52 when merged). Released today: TASK-119 (PR #149, merge `eef3ef6`, S50), TASK-122 (PR #147, merge `b8f0960`, documents only), TASK-121 (PR #148, merge `0eebd05`, S51), each live 7 of 7. TASK-120 (PR #150, merge `d37db6d`, tools only). TASK-124, the Reckoner's one-pagers in the deck, follows on its own branch (D146). Next free: TASK-125, D147, C169, EX-04, OPS-17, MOD-08._
 

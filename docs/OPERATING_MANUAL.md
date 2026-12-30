@@ -421,7 +421,7 @@ note row; C91: the star shows in Excel only). Young mutual funds are included (D
 `H.weightedReturns`. The fund performance tables (screen, Excel sheets 3-8, deck) show published figures only and
 keep "-" (in the code since TASK-093: `H.perfValue`, see the next section). The note behind "*" stands in three places that must say the same: the
 deck's `STAR_NOTE`, the last note row of Excel sheet 1, and the tooltip on the screen cells. It says "Not past performance" and "no after-fee rupee return
-of the fund itself", never that no return is published: the performance tables may show a labelled record for the same period. `H.computeKPIs` still has its own copy of the mid-point rule (C92): change both together.
+of the fund itself", never that no return is published: the performance tables may show a labelled record for the same period. `H.computeKPIs` uses the same function (D147).
 
 **Hand-kept fund terms and records** (3-Dec-2026, TASK-093 groups A and B). No tool refreshes these stores. Re-read them every month (monthly
 process, step 15a), and write them only through `tools/lib/blocklib.js` or a reviewed edit:

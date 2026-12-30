@@ -1747,32 +1747,20 @@ window.linkIdcwToGrowth();
   // ===== Portfolio aggregations =====
   // selected = [{ fund: <masterRow>, pct: 12.34 }]
   // corpus in ₹ Cr
+  // The averages are those of H.weightedReturns, as in Section 4, the Live Output tab and the deck (D147). An investment
+  // without an expected return is left out of the range and named in `noRange`, so that the analyst can enter one.
   function computeKPIs(selected, corpus) {
-    let totalPct = 0;
-    let irrLoSum = 0, irrHiSum = 0;
-    let r3ySum = 0, r3yWt = 0;
-    let r5ySum = 0, r5yWt = 0;
-    for (const s of selected) {
-      const p = s.pct || 0;
-      totalPct += p;
-      irrLoSum += (s.fund.irr_low || 0) * p;
-      irrHiSum += (s.fund.irr_high || 0) * p;
-      // Fallback to IRR mid-point if past return not on file
-      const _r3y = s.fund.r3y != null ? s.fund.r3y : (s.fund.irr_low != null && s.fund.irr_high != null ? (s.fund.irr_low + s.fund.irr_high) / 2 : null);
-      const _r5y = s.fund.r5y != null ? s.fund.r5y : (s.fund.irr_low != null && s.fund.irr_high != null ? (s.fund.irr_low + s.fund.irr_high) / 2 : null);
-      if (_r3y != null) { r3ySum += _r3y * p; r3yWt += p; }
-      if (_r5y != null) { r5ySum += _r5y * p; r5yWt += p; }
-    }
-    const lo = totalPct > 0 ? irrLoSum / totalPct : 0;
-    const hi = totalPct > 0 ? irrHiSum / totalPct : 0;
+    const w = window.H.weightedReturns(selected), noRange = selected.filter(s => s.pct > 0 && !window.H.hasRange(s.fund));
     return {
-      totalPct,
-      allocatedCr: corpus * totalPct / 100,
-      irrLow: lo,
-      irrHigh: hi,
-      irrMid: (lo + hi) / 2,
-      r3y: r3yWt > 0 ? r3ySum / r3yWt : null,
-      r5y: r5yWt > 0 ? r5ySum / r5yWt : null
+      totalPct: w.pct,
+      allocatedCr: corpus * w.pct / 100,
+      irrLow: w.irr_low,
+      irrHigh: w.irr_high,
+      irrMid: w.irr_low == null ? null : (w.irr_low + w.irr_high) / 2,
+      r3y: w.r3y,
+      r5y: w.r5y,
+      noRange: noRange.map(s => s.fund.name.trim()),
+      noRangePct: noRange.reduce((a, s) => a + s.pct, 0)
     };
   }
 
@@ -2463,6 +2451,18 @@ window.linkIdcwToGrowth();
   // The one rule for 1Y/3Y/5Y totals: Section 4, the Live Output Investment Proposal tab and the deck (C59, D112).
   // Weights are renormalised over rows that have a value for the metric so that missing
   // values do not artificially deflate the weighted average.
+  // A half-entered range is no range yet: its one end would pull the average of the lows or of the highs alone.
+  H.hasRange = function(f) { return f.irr_low != null && f.irr_high != null && !isNaN(f.irr_low) && !isNaN(f.irr_high); };
+  // Printed under the proposal tables, on screen and in the deck.
+  H.noRangeNote = function(selected) {
+    var out = selected.filter(function(s){ return s.pct > 0 && !H.hasRange(s.fund); });
+    return out.length ? 'The weighted indicative return range leaves out the investments without one (' + out.reduce(function(a, s){ return a + s.pct; }, 0).toFixed(2) + '% of the corpus).' : null;
+  };
+  // The same in the headline tile and the Future Value card, for the analyst.
+  H.noRangeHint = function(k) {
+    var n = k.noRange || [];
+    return n.length ? 'Leaves out ' + n.slice(0, 3).join(', ') + (n.length > 3 ? ' and ' + (n.length - 3) + ' more' : '') + ' (' + k.noRangePct.toFixed(2) + '% of the corpus): no expected return yet. Enter one in Section 4.' : null;
+  };
   H.weightedReturns = function(entries) {
     const out = { pct: 0, irr_low: null, irr_high: null, r1y: null, r3y: null, r5y: null };
     if (!entries || entries.length === 0) return out;
@@ -2474,7 +2474,7 @@ window.linkIdcwToGrowth();
       out.pct += w;
       for (const k of keys) {
         // Use effectiveReturn for r1y/r3y/r5y; raw irr_low/irr_high values
-        const v = (k === 'r1y' || k === 'r3y' || k === 'r5y') ? H.effectiveReturn(s.fund, k) : s.fund[k];
+        const v = (k === 'r1y' || k === 'r3y' || k === 'r5y') ? H.effectiveReturn(s.fund, k) : H.hasRange(s.fund) ? s.fund[k] : null;
         if (v != null && !isNaN(v) && w > 0) { acc[k] += v * w; wAcc[k] += w; }
       }
     }
@@ -3116,9 +3116,13 @@ window.linkIdcwToGrowth();
       notes: ['Effective tax rate is assumed at ' + (+(tax * 100).toFixed(2)) + '%.', 'Coupon and distribution rates are indicative; actual payouts can differ in amount and timing.']
         .concat(rows.length < all.length ? ['Debt investments without a coupon are not listed and not part of the total.'] : []) };
   };
-  // An uploaded allocation replaces the selection; a fund that stays keeps the coupon entered for it.
-  H.keepCoupons = function(prev, next) {
-    return next.map(function(x){ var o = prev.find(function(s){ return s.fund.name === x.fund.name && s.coupon > 0; }); return o ? Object.assign({}, x, { coupon: o.coupon }) : x; });
+  // An uploaded allocation replaces the selection; a fund that stays keeps the coupon and the returns entered for it.
+  H.keepEntries = function(prev, next) {
+    return next.map(function(x){
+      var o = prev.find(function(s){ return s.fund.name === x.fund.name; }), keep = {};
+      if (o) ['coupon', 'irrLow', 'irrHigh', 'r1yOv', 'r3yOv', 'r5yOv'].forEach(function(k){ if (o[k] != null) keep[k] = o[k]; });
+      return Object.assign({}, x, keep);
+    });
   };
   H.fmtRs = function(v) { return v == null ? '\u2014' : Math.round(v).toLocaleString('en-IN'); };
 
@@ -5832,7 +5836,8 @@ window.mfBenchmarkRows = function(sub) {
       starUsed = false; build(9);
       const ytmNote = H.debtYtmNote(selected);
       const statusNote = H.statusNote(selected);
-      const notes = [H.returnBasisNote(selected)].concat(ytmNote ? [ytmNote] : [], statusNote ? [statusNote] : [], starUsed ? [STAR_NOTE] : []);
+      const rangeNote = H.noRangeNote(selected);
+      const notes = [H.returnBasisNote(selected)].concat(rangeNote ? [rangeNote] : [], ytmNote ? [ytmNote] : [], statusNote ? [statusNote] : [], starUsed ? [STAR_NOTE] : []);
       const fb = footerBlock(notes, null);
       const plan = planTable({
         cols: [{wrap:true, min:0.75}, {wrap:true, min:2.2, prefer:4.0}, {}, {}, {}, {}, {}, {}, {wrap:true, min:1.0, prefer:1.5}, {wrap:true, min:1.6}],
@@ -6561,7 +6566,7 @@ function Kpis({
     className: "value"
   }, H.fmtPct(kpis.irrLow), " \u2013 ", H.fmtPct(kpis.irrHigh)), /*#__PURE__*/React.createElement("div", {
     className: "sub"
-  }, "Mid-point: ", H.fmtPct(kpis.irrMid))), /*#__PURE__*/React.createElement("div", {
+  }, "Mid-point: ", H.fmtPct(kpis.irrMid)), H.noRangeHint(kpis) && /*#__PURE__*/React.createElement("div", { className: "sub", style: { color: "var(--red)" } }, H.noRangeHint(kpis))), /*#__PURE__*/React.createElement("div", {
     className: "kpi"
   }, /*#__PURE__*/React.createElement("div", {
     className: "label"
@@ -7199,7 +7204,8 @@ function AmountInput({
 // Editable percentage cell. `value` is a decimal (0.13 → 13.00); onCommit receives a decimal.
 function PctInput({
   value,
-  onCommit
+  onCommit,
+  onClear   // when given, an emptied field takes the entry back instead of storing 0, and a blank one is shaded
 }) {
   const toDisp = v => v == null ? "" : (v * 100).toFixed(2);   // no figure is an empty cell with a dash, not 0.00 (C131)
   const [text, setText] = useState(toDisp(value));
@@ -7208,6 +7214,7 @@ function PctInput({
   }, [value]);
   const commit = v => {
     let n = parseFloat(v);
+    if (isNaN(n) && onClear) { setText(toDisp(value)); onClear(); return; }
     if (isNaN(n)) { if (value == null) { setText(""); return; } n = 0; }
     n = Math.round(n * 100) / 100;
     onCommit(n / 100);
@@ -7225,7 +7232,7 @@ function PctInput({
       width: "46px",
       textAlign: "right",
       border: "1px solid var(--border)",
-      background: "#fff",
+      background: onClear && value == null ? "#FFF3D6" : "#fff",
       padding: "2px 4px",
       fontFamily: "Cambria, Georgia, serif",
       fontSize: 12
@@ -7498,7 +7505,7 @@ function ReturnBasisNotes({
   const ytmNote = H.debtYtmNote ? H.debtYtmNote(selected) : null, feesNote = H.returnFeesNote(selected), statusNote = H.statusNote(selected);
   return /*#__PURE__*/React.createElement("div", {
     className: "hint return-notes"
-  }, /*#__PURE__*/React.createElement("div", null, H.returnBasisNote(selected)), feesNote && /*#__PURE__*/React.createElement("div", null, feesNote), ytmNote && /*#__PURE__*/React.createElement("div", null, ytmNote), statusNote && /*#__PURE__*/React.createElement("div", null, statusNote));
+  }, /*#__PURE__*/React.createElement("div", null, H.returnBasisNote(selected)), H.noRangeNote(selected) && /*#__PURE__*/React.createElement("div", null, H.noRangeNote(selected)), feesNote && /*#__PURE__*/React.createElement("div", null, feesNote), ytmNote && /*#__PURE__*/React.createElement("div", null, ytmNote), statusNote && /*#__PURE__*/React.createElement("div", null, statusNote));
 }
 // Which of the funds held get a one-pager in the PowerPoint (TASK-124, D146).
 function OnePagerNote({ selected }) {
@@ -7618,7 +7625,7 @@ function SelectedTable({
       if (sum > 0 && sum <= 1.5) { next.forEach(x => { x.pct = x.pct * 100; }); rescaled = true; }
       next.forEach(x => { x.pct = +x.pct.toFixed(4); });
 
-      setSelected(prev => H.keepCoupons(prev, next));   // the sheet has no coupon column
+      setSelected(prev => H.keepEntries(prev, next));   // the sheet has no column for them
       const total = next.reduce((a, b) => a + b.pct, 0);
       setAllocMsg({
         state: (missed.length || ambiguous.length) ? 'err' : 'ok',
@@ -7770,10 +7777,12 @@ function SelectedTable({
       style: { whiteSpace: "nowrap" }
     }, /*#__PURE__*/React.createElement(PctInput, {
       value: s.fund.irr_low,
-      onCommit: v => setIrr(i, 'irrLow', v)
+      onCommit: v => setIrr(i, 'irrLow', v),
+      onClear: () => setIrr(i, 'irrLow', null)
     }), " \u2013 ", /*#__PURE__*/React.createElement(PctInput, {
       value: s.fund.irr_high,
-      onCommit: v => setIrr(i, 'irrHigh', v)
+      onCommit: v => setIrr(i, 'irrHigh', v),
+      onClear: () => setIrr(i, 'irrHigh', null)
     }), "%"), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
       value: strat,
       onChange: e => setStrategy(i, e.target.value),
@@ -7976,7 +7985,7 @@ function FutureValueCard({
   kpis
 }) {
   const [tenure, setTenure] = useState(5);
-  const ret = kpis.irrMid || 0; // weighted IRR mid-point as decimal (e.g. 0.135)
+  const none = kpis.irrMid == null, ret = kpis.irrMid || 0; // weighted IRR mid-point as decimal (e.g. 0.135)
   const futureCr = corpus * Math.pow(1 + ret, tenure);
   const growth = futureCr - corpus;
   const fmt = cr => corpusUnit === 'Lakhs' ? (cr * 100).toFixed(2) + ' L' : cr.toFixed(2) + ' Cr';
@@ -8016,9 +8025,9 @@ function FutureValueCard({
     className: "fv-stat-label"
   }, "Indicative Return (p.a.)"), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-value"
-  }, (ret * 100).toFixed(2), "%"), /*#__PURE__*/React.createElement("div", {
+  }, H.fmtPct(kpis.irrMid)), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-sub"
-  }, "Weighted mid-point of the indicative return ranges")), /*#__PURE__*/React.createElement("div", {
+  }, "Weighted mid-point of the indicative return ranges"), H.noRangeHint(kpis) && /*#__PURE__*/React.createElement("div", { className: "fv-stat-sub", style: { color: "var(--red)" } }, H.noRangeHint(kpis))), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat"
   }, /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-label"
@@ -8032,9 +8041,9 @@ function FutureValueCard({
     className: "fv-stat-label"
   }, "Expected Future Value"), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-value"
-  }, "\u20B9 ", fmt(futureCr)), /*#__PURE__*/React.createElement("div", {
+  }, none ? "\u2014" : "\u20B9 " + fmt(futureCr)), /*#__PURE__*/React.createElement("div", {
     className: "fv-stat-sub"
-  }, "+ \u20B9 ", fmt(growth), " growth (", (growth / corpus * 100).toFixed(2), "%)"))), ret > 0 && /*#__PURE__*/React.createElement("div", {
+  }, none ? "Needs an expected return" : "+ \u20B9 " + fmt(growth) + " growth (" + (growth / corpus * 100).toFixed(2) + "%)"))), ret > 0 && /*#__PURE__*/React.createElement("div", {
     className: "fv-yearly"
   }, /*#__PURE__*/React.createElement("table", {
     className: "fv-table"
@@ -8370,17 +8379,13 @@ function ProposalTab({
   }, [selected, corpus]);
   const totals = useM2(() => {
     let amt = 0,
-      pct = 0,
-      irrLo = 0,
-      irrHi = 0;
+      pct = 0;
     let expSum = 0,
       expW = 0;
     for (const s of selected) {
       const p = s.pct;
       amt += corpus * p / 100;
       pct += p;
-      irrLo += (s.fund.irr_low || 0) * p;
-      irrHi += (s.fund.irr_high || 0) * p;
       if (s.fund.expense != null) {
         expSum += s.fund.expense * p;
         expW += p;
@@ -8390,8 +8395,8 @@ function ProposalTab({
     return {
       amount: amt,
       pct,
-      irrLo: pct ? irrLo / pct : 0,
-      irrHi: pct ? irrHi / pct : 0,
+      irrLo: wr.irr_low,
+      irrHi: wr.irr_high,
       r1y: wr.r1y,
       r3y: wr.r3y,
       r5y: wr.r5y,
