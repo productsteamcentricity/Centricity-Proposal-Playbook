@@ -5647,7 +5647,7 @@ window.mfBenchmarkRows = function(sub) {
         { label: "NET EQUITY", p: eqP, amt: na.equity, fill: COL.gold },
         { label: "NET DEBT", p: dtP, amt: na.debt, fill: COL.black }
       ];
-      if (na.cash > 0.0001) cards.push({ label: "CASH (ARBITRAGE FUNDS)", p: caP, amt: na.cash, fill: COL.brown });
+      if (na.cash > 0.0001) cards.push({ label: "CASH", p: caP, amt: na.cash, fill: COL.brown });
       if (na.commodity > 0.0001) cards.push({ label: "COMMODITY / OTHER", p: coP, amt: na.commodity, fill: COL.greyM });
       const cardW = cards.length > 3 ? (12.5 - gap * 3) / 4 : 3.9;
       cards.forEach((c, i) => {
@@ -5678,7 +5678,7 @@ window.mfBenchmarkRows = function(sub) {
         ["Equity — via Hybrid (analytics split)", na.eqHybrid],
         ["Debt — direct (Debt / Bonds / FD)", na.debtDirect],
         ["Debt — via Hybrid (analytics split)", na.debtHybrid],
-        ["Cash — arbitrage funds (hedged shares and cash)", na.cash],
+        ["Cash", na.cash],
         ["Commodity / Other", na.commodity]
       ];
       bd.forEach(r => { if (r[1] > 0.0001) rowsBk.push([cell(r[0], "left"), cell(dAmt(r[1]), "right"), cell((r[1] / totalNZ * 100).toFixed(2) + "%", "right")]); });
@@ -10124,7 +10124,7 @@ function NetAllocTab({ selected, corpus }) {
     { label: "Equity — via Hybrid (analytics split)", amt: na.eqHybrid },
     { label: "Debt — direct (Debt / Bonds / FD)", amt: na.debtDirect },
     { label: "Debt — via Hybrid (analytics split)", amt: na.debtHybrid },
-    { label: "Cash — arbitrage funds (hedged shares and cash)", amt: na.cash },
+    { label: "Cash", amt: na.cash },
     { label: "Commodity / Other", amt: na.commodity },
   ].filter(r => r.amt > 0.0001);
   const amtUnit = " Cr";
