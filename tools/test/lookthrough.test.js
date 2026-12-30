@@ -143,6 +143,11 @@ check('m-cap / sector / exposure / stock weights match the reference', badShares
   const badNet = net.filter(f => { const r = W.HYBRID_ANALYTICS[f.name], n = r.net, sum = o => Object.values(o).reduce((a, b) => a + b, 0), eq = H.aggEquityScoped([{ fund: f, pct: 100 }], 100, new Set()), s = H.hybridSplit(f);
     return !(n.total < r.eq_total && close(sum(n.mcap), n.total) && Math.abs(sum(n.sector) - n.total) < 0.5 && close(eq.exposure_cr, 100 * (s.equity + s.cash)) && close(eq.mcap.Cash, 100 * s.cash / (s.equity + s.cash)) && close(eq.mcap.Large, n.mcap.Large / eq.exposure_cr * 100)); });
   check('hedged hybrids: net below gross, the look-through shows the net equity plus Cash', net.length >= 10 && badNet.length === 0, net.length + '; ' + badNet.map(f => f.name).slice(0, 3).join(', '));
+  check('every hybrid fund with holdings carries its other assets (gold, REITs, overseas units)', hy.every(f => typeof W.HYBRID_ANALYTICS[f.name].ot_total === 'number'), hy.filter(f => typeof W.HYBRID_ANALYTICS[f.name].ot_total !== 'number').map(f => f.name).join(', '));
+  const dyn = H.netAllocation([{ fund: M.find(f => f.name === '360 One DynaSIF Active Asset Allocator Long-Short Fund'), pct: 100 }], 100);
+  check('360 One DynaSIF: REITs and the like are not cash', close(+dyn.commodity.toFixed(2), 43.90) && close(+dyn.cash.toFixed(2), 7.35));
+  const many = hy.filter(f => f.sub_category === 'Multi Asset Allocation' && !W.HYBRID_ANALYTICS[f.name].net).slice(0, 12).map(f => ({ fund: f, pct: 5 }));
+  check('the gross-equity note names 8 funds at most and skips excluded ones', /and \d+ more:/.test(H.grossEquityNote(many)) && !H.grossEquityNote(many.slice(0, 2), new Set([many[0].fund.name])).includes(many[0].fund.name));
   const ax = M.find(f => f.name === 'Axis Equity Savings Fund-Reg(G)');
   check('Axis Equity Savings: 68.92 gross, 33.95 net', close(+W.HYBRID_ANALYTICS[ax.name].eq_total.toFixed(2), 68.92) && close(+(H.equityFraction(ax) * 100).toFixed(2), 33.95));
 }

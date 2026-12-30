@@ -661,7 +661,7 @@ These minimums are enforced at add time, in the stepper, in the table and at the
 | debt | Debt Analytics | Fund picker. Sectors bar chart. Credit Rating doughnut (7 fixed buckets, fixed colours, always 100%, % shown in the legend). Top 20 Issuers. |
 | amc | AMC & Liquidity | AMC bar chart (MF/Index/ETF only, top 12). Liquidity doughnut. Liquidity detail table. |
 | overlap | Overlap Matrix | Navy panel. AC filter chips. "Pairs ≥" slider (0–50%). Eligible-fund checkboxes. Banded cells. "⬇ Download Overlap as PNG". |
-| netalloc | Net Asset Allocation | Net Equity / Net Debt / Cash / Commodity cards. Stacked bar. Breakdown table. Hybrids split by their analytics equity holding. |
+| netalloc | Net Asset Allocation | Net Equity / Net Debt / Cash / Commodity cards. Stacked bar. Breakdown table. Hybrids split into net equity, debt, other and cash (D149). |
 
 ### 7.9 Section 7: Data Refresh (left rail)
 
@@ -847,7 +847,7 @@ This was verified on all 771 in-scope debt and hybrid funds: each sums to 100. T
 
 **Net allocation**
 - Equity, Global and REIT count as equity. Debt counts as debt. Commodity is separate.
-- A hybrid fund: equity = shares less the positions hedged with futures, debt = `db_total`, Commodity / Other = `ot_total` (gold, silver, REITs, InvITs), Cash = the rest
+- A hybrid fund: equity = shares less the positions hedged with futures, debt = `db_total`, Commodity / Other = `ot_total` (gold, silver, REITs, InvITs, overseas and AIF units), Cash = the rest
   (`H.hybridSplit`, D149). A fund without disclosed hedges stays gross and is named in a note. Without a holdings record the fallback is by category: Aggressive .72, BAF/DAA/MAA .50, Equity Savings .35, Conservative .22, other .50.
 - Arbitrage funds: fully hedged, no equity (D148).
 

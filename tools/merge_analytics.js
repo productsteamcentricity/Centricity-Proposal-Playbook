@@ -136,6 +136,10 @@ const fileOf = p => ({ name: path.basename(p), arrayBuffer: async () => fs.readF
     if (added.length) added.slice(0, 12).forEach(n => console.log('      + ' + n));
     if (mfStale.length) mfStale.slice(0, 20).forEach(n => console.log('      ! ' + n));
 
+    if (k.kind === 'hybrid') {   // hedges come from the "Asset Type" column; without them hedged funds silently go back to gross (D149)
+      const nets = refreshed.concat(added).filter(n => store[n].net).length;
+      console.log('    funds with disclosed hedges  : ' + nets + (nets ? '' : '   *** none: check the workbook\'s "Asset Type" column and its Derivatives-Futures rows'));
+    }
     // sanity: the holdings of every scheme in the workbook sum to something plausible (C147)
     console.log('    GATE holdings total in 30-130%: ' + (totals.ok ? 'PASS' : '*** FAIL') + '   ' + totals.text);
     if (!totals.ok) fail = true;

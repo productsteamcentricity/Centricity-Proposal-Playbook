@@ -2377,8 +2377,10 @@ and the entry says so. "—" means no date is recorded.
 - **How:** the Hybrid Analytics workbook lists the futures sold as negative "Derivatives-Futures" rows. `parseAnalytics` sets them off against the shares held,
   company by company (`net`); a future sold without the share is not a covered position and is left out. `H.hybridSplit` is the one rule, read by
   `H.aggEquityScoped`, `H.equityFraction` and `H.netAllocation`. The Screener's data pack gives the same hedged share within 0.1 for every such fund outside arbitrage.
-- **All hybrids** follow it in the net allocation, hedged or not, as planned on 22-Nov (D110, point 6): cash is no longer called debt. Gold, silver, REITs and
-  InvITs held go to Commodity / Other (Moderator). In Equity Analytics only a hedged fund adds Cash.
+- **All hybrids** follow it in the net allocation, hedged or not, as planned on 22-Nov (D110, point 6): cash is no longer called debt. Gold, silver, REITs,
+  InvITs, overseas and AIF units held go to Commodity / Other (Moderator). In Equity Analytics only a hedged fund adds Cash.
+- **Older holdings:** 19 records come from earlier monthly workbooks (July to October 2026); their other assets were read from the same workbook each came from.
+- **Limits:** units of other domestic funds count as cash, equity ETFs included, and futures bought are not added to equity (C172).
 - **Not disclosed:** most fund houses publish hedges in a separate note that no file of ours carries. Those funds stay gross and are named on the page, the
   slide and the Excel (C171). Nothing is estimated.
 - **Source:** the owner's chat message of 30-Dec-2026.
