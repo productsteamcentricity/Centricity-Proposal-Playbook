@@ -2378,7 +2378,8 @@ and the entry says so. "—" means no date is recorded.
   or the deck is exported. If it does not load, the deck goes without the pages and an alert says so.
 - **Shared converter:** since this change a Market Update chart keeps its own theme override and a background that refers to the theme is accepted, so the
   next Market Update package can differ in those parts; the published one is unchanged.
-- **Compliance:** not answered yet. The branch is not pushed before the owner confirms it.
+- **Compliance:** asked whether compliance has agreed to these one-pagers, private AIF pages included, being public, the owner answered "Yes, publish them"
+  (30-Dec-2026). The branch was not pushed before that answer.
 - **Not covered:** REIT/InvIT units (the Reckoner's Brookfield page), and every fund the Reckoner has no page for; the page names them.
 - **Source:** the owner's chat message and answer of 30-Dec-2026; `tools/test/onepagers.test.js`.
 
