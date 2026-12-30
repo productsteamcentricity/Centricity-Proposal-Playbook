@@ -3,6 +3,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), zlib = require('zlib');
 const XLSX = require('xlsx');
 const B = require('../lib/blocklib'), FL = require('../lib/fund_life'), PPT = require('../lib/pptx'), SB = require('../lib/si_basis');
+const SD = require('../lib/sif_direct'), { buildDirectPerf } = require('../lib/direct_perf'), { evalPage } = require('../lib/page_guard');
 const { holdingTotals } = require('../lib/holding_totals');
 const ROOT = path.join(__dirname, '..', '..'), SITE = path.join(ROOT, 'site');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tool-gates-'));
@@ -108,11 +109,40 @@ const tc = t => `<a:tc><a:p><a:t>${t}</a:t></a:p></a:tc>`, slide = (title, rows)
   const siStash = SB.takeSi(M), stash = FL.takeReturns(M);
   check('blank returns: only the monitor\'s classes are taken', given.r1m === null && pms.r1m === 0.01 && pms.si === 0.2);
   Object.assign(given, { r1m: 0.05, si: 0.3 }); noSi.r1y = 0.12;                    // what the parser writes: Given has no 1 Year, None no figure at all, No SI only 1 Year
-  const dropped = FL.settleReturns(M, stash, siStash); SB.settleMaster(M, siStash, { nav: '2026-11-30', checks: {} });
+  const { dropped, kept } = FL.settleReturns(M, stash, siStash); SB.settleMaster(M, siStash, { nav: '2026-11-30', checks: {} });
   check('blank returns: a blank beside a filled cell drops the older figure, and it is listed', given.r1m === 0.05 && given.r1y === null && noSi.r1m === null && noSi.si === null && dropped.map(d => d.name + '.' + d.field).join() === 'Given.r1y,No SI.r1m,No SI.si', JSON.stringify([M, dropped]));
   check('blank returns: a fund without any return in the file keeps all its figures', none.r1m === 0.01 && none.r1y === 0.1 && none.si === 0.2 && none.si_abs === true, JSON.stringify(none));
+  check('blank returns: such a fund is named', kept.join() === 'None', kept.join());
   const ten = ['MTD', '1 Month', '3 Months', '6 Months', '1 Year', '2 Years', '3 Years', '5 Years', '10 Years', 'SINCE INCEPTION'], gaps = hs => SB.readBasis(book([['Scheme Name'].concat(hs)], 'Large Cap Fund')).gaps;
   check('blank returns: a fund sheet without one of the return columns is named', !gaps(ten).length && gaps(ten.map(x => x === '1 Year' ? '1 Yr' : x)).join() === '"Large Cap Fund": 1 Year');
+}
+
+// ---------- Direct plans: a period without a Direct figure is a dash, never the Regular figure (C155, C166, C167) ----------
+{
+  const W = evalPage(fs.readFileSync(path.join(SITE, 'index.html'), 'utf8')), toDirect = (row, entry) => { W.DIRECT_PERF = { [row.name]: entry }; return W.H.toDirect(row); };
+  const TEN = ['MTD', '1 Month', '3 Months', '6 Months', '1 Year', '2 Years', '3 Years', '5 Years', '10 Years', 'SINCE INCEPTION'], HEAD = ['Scheme Name', 'AUM (Cr.)', 'Inception Date'].concat(TEN);
+  const D = iso => { const [y, m, d] = iso.split('-'); return new Date(+y, m - 1, +d); };
+  const line = (n, o) => [n + '(G)-Direct Plan', 100, D('2015-01-01')].concat(TEN.map(h => (h in o ? o[h] : null)));
+  const rows = ['Axis One Fund', 'Blank Fund', 'Two Row Fund'].map(n => ({ name: n + '-Reg(G)', product_class: 'Mutual Fund', inception: '2015-01-01', r1m: 0.01, r1y: 0.06065, r3y: 0.1, si: 0.11 }));
+  const build = heads => buildDirectPerf(book([heads, line('Axis One Fund', { '1 Month': 1.1, 'SINCE INCEPTION': 12 }), line('Blank Fund', {}), line('Two Row Fund', { '1 Year': 7 }), line('Two Row Fund', {})], 'Large Cap Fund'), rows, { navDate: '2026-12-15' });
+  const rd = build(HEAD), one = toDirect(rows[0], rd.store[rows[0].name]);
+  check('Direct builder: a blank cell beside filled ones is a dash in Direct mode', Math.abs(one.r1m - 0.011) < 1e-12 && one.r1y === null && one.r3y === null && one.si === 0.12 && rows[0].r1y === 0.06065, JSON.stringify(rd.store));
+  check('Direct builder: a plan without a single return is named and gets no nulls; a second, blank row of a plan changes nothing', rd.blankRows.join() === rows[1].name && !('r1y' in rd.store[rows[1].name]) && rd.store[rows[2].name].r1y === 0.07, JSON.stringify([rd.blankRows, rd.store]));
+  const gate = r => { const out = []; return [SB.report('Direct', Object.assign({}, r.basis, { ok: true }), r.si, s => out.push(s)), out.join('\n')]; };
+  const lost = gate(build(HEAD.map(h => (h === '1 Year' ? '1 Yr' : h))));
+  check('Direct builder: a sheet without one of the return columns stops the run', gate(rd)[0] === false && lost[0] === true && /of the Direct Monitor has the ten return columns: \*\*\* FAIL missing "Large Cap Fund": 1 Year/.test(lost[1]), lost[1]);
+
+  const NAV = '2026-12-15', head = ['Scheme Name', 'AUM (Cr.)', 'Inception Date', '1 Month', '3 Months', '6 Months', '1 Year', 'SINCE INCEPTION'], no1Y = r => r.filter((x, i) => i !== 6);
+  const sif = (cut, ...rs) => SB.readSifMonitor(book([[null, null, null, 'Absolute']].concat([head].concat(rs).map(r => (cut ? no1Y(r) : r)))));
+  const reg = ['ZZ Aged Fund-Reg(G)', 100, D('2025-10-01'), 1, 2, 3, 9, 10], dir = y => ['ZZ Aged Fund(G)-Direct Plan', 100, D('2025-10-01'), 1.05, 2.1, 3.2, y, 11];
+  const regular = sif(false, reg), row = { name: 'ZZ Aged Fund', sif_raw: reg[0], product_class: 'Hybrid SIF', inception: '2025-10-01', r1m: 0.01, r3m: 0.02, r6m: 0.03, r1y: 0.09, si: 0.1 };
+  const store = d => { const J = SD.join([row], d.rows, regular.rows); return { st: SD.buildStore(J.pairs, NAV), basis: SD.regularBasis(J.pairs, NAV), table: SD.pairTable(J.pairs, NAV, 2.5) }; };
+  const full = store(sif(false, dir(9.8))), without = store(sif(true, dir(null)));
+  check('SIF Direct: 1 Year is read, tested against the Regular figure and stored', full.st[row.name].r1y === 0.098 && !full.basis.differ.length && full.table.some(l => l.period === '1Y' && l.state === 'pass') && store(sif(false, dir(15))).table.some(l => l.period === '1Y' && l.state === 'FAIL') && !SD.checkStore(full.st, [row]).length, JSON.stringify(full));
+  check('SIF Direct: a Direct file without 1 Year gives a dash, not the Regular figure', without.st[row.name].r1y === null && toDirect(row, without.st[row.name]).r1y === null && !SD.checkStore(without.st, [row]).length && SD.clearStore([row])[row.name].r1y === null, JSON.stringify(without.st));
+  const old = { [row.name]: { r1m: 0.0105, r3m: 0.021, r6m: 0.032, si: null } };
+  check('SIF Direct: a store that lacks a period of its Regular row is refused; without that period it passes', /Regular row has r1y/.test(SD.checkStore(old, [row]).join()) && !SD.checkStore(old, [Object.assign({}, row, { r1y: null })]).length);
+  check('SIF Monitor: a 1 Year cell must fit the launch date; a file without the column passes', SB.checkSifMonitor(regular, NAV).ok && SB.checkSifMonitor(sif(true, reg), NAV).ok && /1 Year is blank/.test(SB.checkSifMonitor(sif(false, reg.map((x, i) => (i === 6 ? null : x))), NAV).fails.join()), JSON.stringify(SB.checkSifMonitor(regular, NAV).fails));
 }
 
 // ---------- name-only joins: A14, C57, C40 ----------

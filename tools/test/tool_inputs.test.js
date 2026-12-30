@@ -85,7 +85,10 @@ for (const t of new Set(CASES.map(c => c[0]))) {
   CASES.push([t, flag + ' without a value', [flag], new RegExp(flag)]);
 }
 for (const [t, a] of [['merge_pms_performance', [ANY, '--as-on', LONG]], ['merge_reckoner', [ANY]], ['pin_pms_alias', []]]) CASES.push([t, 'no --html', a]);
-for (const t of ['merge_pms_performance', 'merge_pms_aif_analytics', 'merge_sif_monitor', 'merge_risk_matrix']) CASES.push([t, 'impossible --as-on', [ANY, '--as-on', '30 Septober', ...(/sif/.test(t) ? NAV : [])]]);
+for (const t of ['merge_pms_performance', 'merge_pms_aif_analytics', 'merge_sif_monitor', 'merge_risk_matrix']) {
+  CASES.push([t, 'impossible --as-on', [ANY, '--as-on', '30 Septober', ...(/sif/.test(t) ? NAV : [])]]);
+  CASES.push([t, 'no --as-on', [ANY, ...(/sif/.test(t) ? NAV : ['--html', path.join(ROOT, 'site', 'index.html')])]]);
+}
 
 let pass = 0, fail = 0;
 const covered = new Set(CASES.map(c => c[0]));

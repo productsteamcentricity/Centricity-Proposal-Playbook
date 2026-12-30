@@ -126,7 +126,7 @@ else {
 
 gate('as-on equals DATA_DATES.sif (the Direct store never sits under another Regular date)', !!ASON && ASON === sifDate && sifHits === 1, `(--as-on ${JSON.stringify(ASON)}, DATA_DATES.sif ${JSON.stringify(sifDate)}, ${sifHits} date line(s))`);
 const storeProblems = SD.checkStore(store, page);
-gate(`store: ${Object.keys(store).length} entries, one per page SIF, keys are SIF row names, fields r1m/r3m/r6m/si/si_abs, returns within +-300%`, !storeProblems.length, storeProblems.slice(0, 6).join(' | '));
+gate(`store: ${Object.keys(store).length} entries, one per page SIF, keys are SIF row names, every period of the Regular row, returns within +-300%`, !storeProblems.length, storeProblems.slice(0, 6).join(' | '));
 gate('DATA_DATES.sifDirect line found exactly once', sifdHits === 1, `(${sifdHits} matches)`);
 
 // ---------- the new sibling, in memory, and run in a sandbox ----------

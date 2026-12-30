@@ -177,13 +177,13 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
   const retBefore = new Map(W.MASTER.map(r => [r.name, FL.RETURN_KEYS.map(k => r[k])]));
   const answers = SB.resolveChecks(require('./data/si_checks.json').checks, W.MASTER);
   if (answers.problems.length) { console.error('*** tools/data/si_checks.json: ' + answers.problems.join('; ')); process.exit(2); }
-  const readReg = SB.readBasis(P.reg), basisReg = SB.checkBasis(readReg, NAV_DATE);
+  const basisReg = SB.checkBasis(SB.readBasis(P.reg), NAV_DATE);
   const stash = SB.takeSi(W.MASTER);                         // every si that is there after the parser came from this Monitor
   const stashRet = FL.takeReturns(W.MASTER);                 // and so did every other return
   const r1 = await W.REFRESH.parseMfMonitor(fileOf(P.reg), { asOn: ASON, rawSi: true });
   console.log(`  parseMfMonitor(Regular): ${r1.ok ? r1.message : 'FAILED ' + r1.error}`);
   if (!r1.ok) process.exit(1);
-  const blanks = FL.settleReturns(W.MASTER, stashRet, stash);
+  const { dropped: blanks, kept } = FL.settleReturns(W.MASTER, stashRet, stash);
   const siReg = SB.settleMaster(W.MASTER, stash, { nav: NAV_DATE, checks: answers.by });
   const added = W.MASTER.filter(r => !mBefore.has(r.name)).map(r => r.name);
   if (added.length) { console.log(`  NEW funds added to MASTER (${added.length}):`); added.forEach(n => console.log(`      + ${n}`)); }
@@ -207,6 +207,9 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
     console.log(`  CHECK MASTER MF/ETF funds on no sheet of this Monitor (kept as they are): ${notListed.length}`);
     notListed.slice(0, 12).forEach(r => console.log(`      - ${r.name}   [${r.product_class} / ${r.sub_category}]`));
     if (notListed.length > 12) console.log(`      ... +${notListed.length - 12} more`);
+    const noReturn = kept.filter(n => onMonitor.has(n));
+    console.log(`  CHECK funds this Monitor lists without a single return (their older returns stay, under the new date): ${noReturn.length}`);
+    noReturn.forEach(n => console.log(`      - ${n}`));
   }
 
   // ---------- 2b. young-fund rule on MASTER (D94) ----------
@@ -247,10 +250,9 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
   W.DIRECT_PERF = rd.store;
   console.log(`  YOUNG-FUND RULE (D94) on DIRECT_PERF, NAV date ${NAV_DATE_DIRECT}: ${rd.cleared.length} field(s) cleared on ${new Set(rd.cleared.map(c => c.key)).size} entr(y/ies)`);
   listClears(rd.cleared, c => c.key);
-  // H.toDirect falls back to the Regular value for a field DIRECT_PERF does not carry.
   const masterByName = new Map(W.MASTER.map(r => [r.name, r]));
   const fallback = rd.cleared.filter(c => { const m = masterByName.get(c.key); return m && m[c.field] != null; });
-  console.log(`  Direct field cleared while the Regular value is non-null (Direct mode shows the Regular value): ${fallback.length}`);
+  console.log(`  Direct field cleared while the Regular value is non-null (Direct mode shows a dash): ${fallback.length}`);
   fallback.forEach(c => console.log(`      - ${c.key}: ${c.field} (Regular ${masterByName.get(c.key)[c.field]})`));
   const dpAfter = new Set(Object.keys(W.DIRECT_PERF));
   const lostDp = [...dpBefore].filter(k => !dpAfter.has(k));
@@ -262,6 +264,8 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
   listKept('kept yearly figures (unmarked) of funds under a year old and not in this file (ask the owner; blank them in tools/data/si_checks.json once decided)', siReg.keptUnmarked);
   console.log(`  DIRECT_PERF: ${before.DP} -> ${Object.keys(W.DIRECT_PERF).length}  (matched ${rd.matched}, unmatched ${rd.unmatched})`);
   if (rd.sampleUnmatched.length) console.log(`    sample unmatched: ${rd.sampleUnmatched.slice(0, 6).join(' | ')}`);
+  console.log(`  CHECK Direct rows without a single return (Direct mode shows the Regular figures): ${rd.blankRows.length}`);
+  rd.blankRows.forEach(x => console.log(`      - ${x}`));
   if (lostDp.length) {
     console.log(`    lose their Direct overlay (${lostDp.length}) -> these fall back to Regular values:`);
     lostDp.slice(0, 12).forEach(n => console.log(`      - ${n}`));
@@ -304,8 +308,6 @@ if (lacks.length) { console.error('*** this page does not label absolute since-i
     ? '*** FAIL (this index.html predates the C19 parser fix and does not report them)'
     : unclRows ? `*** FAIL ${Object.entries(uncl).map(([s, n]) => `"${s}": ${n}`).join(', ')} — add each sheet to SHEET_MAP or REFRESH_ONLY_SHEETS in site/index.html` : 'PASS (0)'}`);
   if (!unclKnown || unclRows) fail = true;
-  console.log(`GATE every fund sheet of the Regular Monitor has the ten return columns: ${readReg.gaps.length ? '*** FAIL missing ' + readReg.gaps.join(' | ') + ' - a renamed heading would blank that return for the whole sheet' : 'PASS'}`);
-  if (readReg.gaps.length) fail = true;
   // ---- since-inception basis (D116) ----
   if (SB.report('Regular', basisReg, siReg, s => console.log(s))) fail = true;
   if (SB.report('Direct', rd.basis, rd.si, s => console.log(s))) fail = true;

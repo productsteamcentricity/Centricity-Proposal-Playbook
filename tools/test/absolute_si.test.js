@@ -70,7 +70,7 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   r = fund({ r1m: -2 }); s = bake(r, { si: 1 }); check('a score that is not a number stops', s.stop.length === 1);
   r = fund(); s = bake(r, { si: -1 }); check('a source at -100% is reported', s.bad.length === 1 && !r.si_abs);
   const gold = { asset_class: 'Commodity', inception: '2026-05-20', r6m: -0.2 };
-  r = fund(gold); s = bake(r, { si: -0.02 }); const lines = [], okB = { ok: true, fails: [], nNav: 30, mNav: 0, nPeriod: 0, mPeriod: null, sheets: 1 };
+  r = fund(gold); s = bake(r, { si: -0.02 }); const lines = [], okB = { ok: true, gaps: [], fails: [], nNav: 30, mNav: 0, nPeriod: 0, mPeriod: null, sheets: 1 };
   check('Commodity between 3.5 and 10: written, and listed by name', s.converted.length === 1 && s.converted[0].look === true && SB.report('Regular', okB, s, l => lines.push(l)) === false && lines.some(l => /LOOK .*: 1$/.test(l)) && lines.some(l => /- F: -?\d+\.\d\d% in 194 days since 2026-05-20/.test(l)), lines.join('\n'));
   r = fund(Object.assign({}, gold, { asset_class: 'Equity' })); s = bake(r, { si: -0.02 }); check('... the same figure stops for any other class', s.stop.length === 1 && SB.report('Regular', okB, s, noop) === true);
   check('report: a failed basis stops the run', SB.report('Regular', Object.assign({}, okB, { ok: false }), { converted: [], held: [], stop: [], bad: [], annualised: 0 }, noop) === true);
@@ -109,7 +109,7 @@ const bake = (rec, fresh, checks, nav) => { const m = [rec], st = SB.takeSi(m); 
   check('Direct: a plan over a year keeps its yearly rate, no flag', g('Both').si === 0.06 && !('si_abs' in g('Both')) && g('Mix').si === 0.064 && !('si_abs' in g('Mix')));
   check('Direct: a young plan is converted with its own launch date', near(g('Young').si, SB.siAbsolute(0.061, '2025-12-16', '2026-10-30')) && g('Young').si_abs === true);
   check('Direct: its launch date is stored whenever it differs, at any age (C121)', g('Young').inception === '2025-12-16' && g('Mix').inception === '2025-07-04' && g('Both').inception === '2024-01-10' && !('inception' in g('Same')) && rd.si.ownInception.map(x => x.young).join() === 'false,true,true', JSON.stringify(rd.si.ownInception));
-  check('Direct: a recorded blank leaves no figure and no flag', !('si' in g('Hold')) && !('si_abs' in g('Hold')) && rd.si.held.length === 1);
+  check('Direct: a recorded blank leaves no figure and no flag', g('Hold').si === null && !('si_abs' in g('Hold')) && rd.si.held.length === 1);
   check('Direct: the builder reports the basis check', rd.basis.ok === false && rd.basis.sheets === 1);
 }
 

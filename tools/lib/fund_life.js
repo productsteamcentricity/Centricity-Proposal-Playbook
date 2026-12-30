@@ -99,7 +99,7 @@ function lifeClears(rec, inception, navIso) {
 // The page's parser never overwrites a figure with a blank cell (D81), so an older month's return would stand under the new date.
 // As in the page's upload (D144): a fund for which this Monitor gives any return keeps only what it gives; a fund for which it gives
 // none keeps all its figures. takeReturns runs before the parser, settleReturns after it and before si_basis.js settles `si`;
-// siStash is what SB.takeSi took. Returns the figures dropped.
+// siStash is what SB.takeSi took. Returns the figures dropped, and the names of the funds that keep older figures.
 const PERIOD_KEYS = PERIODS.map(p => p[0]);
 function takeReturns(master) {
   const stash = new Map();
@@ -110,16 +110,16 @@ function takeReturns(master) {
   return stash;
 }
 function settleReturns(master, stash, siStash) {
-  const dropped = [];
+  const dropped = [], kept = [];
   for (const r of master) {
     if (!MF_CLASSES.has(r.product_class)) continue;
     const had = stash.get(r) || [];
-    if (!RETURN_KEYS.some(k => r[k] != null)) { for (const [k, v] of had) r[k] = v; continue; }
+    if (!RETURN_KEYS.some(k => r[k] != null)) { if (had.length || siStash.has(r)) kept.push(r.name); for (const [k, v] of had) r[k] = v; continue; }
     for (const [k, v] of had) if (r[k] == null) dropped.push({ name: r.name, field: k, value: v });
     const si = siStash.get(r);
     if (si && r.si == null) { dropped.push({ name: r.name, field: 'si', value: si.si }); siStash.delete(r); }
   }
-  return dropped;
+  return { dropped, kept };
 }
 
 const hasReturn = rec => RETURN_KEYS.some(k => rec[k] != null);
