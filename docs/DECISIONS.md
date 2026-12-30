@@ -2376,7 +2376,8 @@ and the entry says so. "—" means no date is recorded.
   neither a share nor a debt paper is the cash. Debt Analytics already read the debt papers only and is unchanged.
 - **Net Asset Allocation:** the cash is its own card, beside Net Equity and Net Debt (Moderator: the sentence names cash, not equity, and the risk
   profile check already counts these funds as no equity).
-- **Not covered:** equity savings funds and the "Income Plus Arbitrage" funds of funds keep the holdings split.
+- **Not covered:** equity savings funds keep the holdings split. The 24 "Income Plus Arbitrage" funds of funds (Hybrid Other) have no holdings record, so the
+  net allocation keeps its assumed 50% equity / 50% debt for them: an open question to the owner (C76).
 - **Source:** the owner's chat message of 30-Dec-2026.
 
 #### D147 - One rule for the headline expected return
