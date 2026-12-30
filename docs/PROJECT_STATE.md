@@ -1,6 +1,8 @@
 # Project state
 
-_Last updated: 30-Dec-2026 (TASK-126) - MOD-07, branch `fix/arbitrage-cash`: arbitrage funds count as cash and debt (D148; S55 when merged). TASK-125 (PR #153, merge `ae9fc48`) is live 8 of 8, S54. Next free: TASK-127, D149, C171, EX-04, OPS-17, MOD-08._
+_Last updated: 30-Dec-2026 (TASK-127) - MOD-07, branch `feat/net-equity`: hybrid funds as net equity, debt and cash (D149; S56 when merged). TASK-126 (PR #154, merge `49ff8e7`) is live 8 of 8, S55. Next free: TASK-128, D150, C172, EX-04, OPS-17, MOD-08._
+
+_Previous update: 30-Dec-2026 (TASK-126) - MOD-07, branch `fix/arbitrage-cash`: arbitrage funds count as cash and debt (D148). TASK-125 (PR #153, merge `ae9fc48`) is live 8 of 8, S54. Next free: TASK-127, D149, C171, EX-04, OPS-17, MOD-08._
 
 _Previous update: 30-Dec-2026 (TASK-125) - MOD-07, branch `fix/headline-return`: one rule for the headline expected return (D147). TASK-124 (PR #152, merge `1467b14`) is live 8 of 8, S53. Next free: TASK-126, D148, C170, EX-04, OPS-17, MOD-08._
 

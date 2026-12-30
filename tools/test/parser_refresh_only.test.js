@@ -61,6 +61,25 @@ const rec = (name, extra) => Object.assign({ name, asset_class: 'Hybrid', produc
     check('refresh-only: unmatched row reported', r.skipped.length === 1 && r.skipped[0].reason === 'not in MASTER' && r.skipped[0].name === 'Brand New FoF-Reg(G)', JSON.stringify(r.skipped));
     check('refresh-only: nothing unclassified', Object.keys(r.unclassified).length === 0);
   }
+  // 1b. The Hybrid Analytics workbook: net equity = shares less the futures sold against them (D149).
+  {
+    const W = load([]); W.HYBRID_ANALYTICS = {};
+    const wb = XLSX.utils.book_new(), row = (s, co, pct, sec, asset, type, cap, io) => [s, co, io, pct, sec, asset, type, null, cap];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Scheme Name', 'Company Name', 'In/Out', 'Holding(%)', 'Sector', 'Asset', 'Asset Type', 'Rating', 'SEBI MCAP Type'],
+      row('H', 'A Ltd.', 40, 'Bank', 'Equity', 'Domestic Equities', 'Large Cap'), row('H', 'B Ltd.', 20, 'IT', 'Equity', 'Domestic Equities', 'Mid Cap'),
+      row('H', 'A Ltd.', -25, 'Others', 'Others', 'Derivatives-Futures', 'Others'), row('H', 'A Ltd.', -5, 'Others', 'Others', 'Derivatives-Futures', 'Others'),
+      row('H', 'B Ltd.', -21, 'Others', 'Others', 'Derivatives-Futures', 'Others'), row('H', 'C Ltd.', -3, 'Others', 'Others', 'Derivatives-Futures', 'Others'),
+      row('H', 'B Ltd.', -9, 'Others', 'Others', 'Derivatives-Futures', 'Others', 'Out'), row('H', 'GOI', 15, 'G-Sec', 'Debt', 'Government Securities', 'Others'),
+      row('H', 'Some Gold ETF', 6, 'Others', 'Others', 'Domestic Mutual Funds Units - Gold', 'Others'), row('H', 'Some Liquid Fund', 4, 'Others', 'Others', 'Domestic Mutual Funds Units', 'Others'),
+      row('H', 'TREPS', 69, 'Others', 'Others', 'Cash & Cash Equivalents and Net Assets', 'Others'), row('N', 'A Ltd.', 70, 'Bank', 'Equity', 'Domestic Equities', 'Large Cap')]), 'Sheet1');
+    const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }), r = await W.REFRESH.parseAnalytics({ name: 'h.xlsx', arrayBuffer: async () => buf }, 'hybrid');
+    const h = W.HYBRID_ANALYTICS.H, n = h && h.net;
+    check('hedges: parsed', r.ok, r.error);
+    check('hedges: gross kept, net is share by share and never below nil', n && h.eq_total === 60 && n.total === 10 && n.mcap.Large === 10 && n.mcap.Mid === 0, JSON.stringify(n));
+    check('hedges: net sectors and stocks', n && JSON.stringify(n.sector) === '{"Bank":10}' && JSON.stringify(n.stocks) === '[{"name":"A Ltd.","pct":10}]', JSON.stringify(n));
+    check('hedges: gold is other, liquid units are not; debt as held', h.ot_total === 6 && h.db_total === 15);
+    check('hedges: no futures, no net record', W.HYBRID_ANALYTICS.N.net === undefined && W.HYBRID_ANALYTICS.N.eq_total === 70);
+  }
   // 2. A fund on a mapped sheet keeps that sheet's figures, even when the mapped sheet comes AFTER
   //    the refresh-only sheet.
   {

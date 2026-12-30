@@ -182,6 +182,7 @@ to run anything. Procedures are in `docs/MONTHLY_UPDATE_PROCESS.md`; the full tr
 | D146 | 30-Dec-2026 | The Reckoner's one-pagers are built into the site and attached to the deck in proposal order (TASK-124) | Export / data | Active |
 | D147 | 30-Dec-2026 | An investment without an expected return is left out of every weighted range until the analyst enters one (TASK-125; closes DEC-OPEN-15) | UI / export | Active |
 | D148 | 30-Dec-2026 | Arbitrage funds: shares plus cash count as Cash in the equity analytics and the net allocation, the debt papers as debt (TASK-126) | Analytics / export | Active |
+| D149 | 30-Dec-2026 | Hybrid funds: equity net of hedged positions, debt as held, cash the rest; bucket "Cash" (TASK-127) | Analytics / export | Active |
 
 Dates are when the change shipped. Where the manual and the commit disagree, the commit date is used
 and the entry says so. "—" means no date is recorded.
@@ -2368,15 +2369,29 @@ and the entry says so. "—" means no date is recorded.
 - **Source:** the owner's chat message of 28-Dec-2026 (MOD-07).
 - **Changed 30-Dec-2026 (D144):** the fund starts on Lump Sum, and its returns, AUM and launch date come from APMI.
 
+#### D149 - Hybrid funds: net equity, debt, cash
+`Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-127; extends D148, closes C73) - **owner decision**
+- **Decision:** the owner: "Rule for all hybrid funds having exposure to equity arbitrage; [...] Net Equity which is nothing but Gross Equity Exposure
+  minus the covered positions taken through arbitrage; if Net Equity is not 0, then we will include it Equities; debt remains part of debt; and cash
+  will increase to make the allocation 100." Arbitrage funds: net equity nil by SEBI's mandate. The bucket is plain "Cash", not "Cash (arbitrage funds)".
+- **How:** the Hybrid Analytics workbook lists the futures sold as negative "Derivatives-Futures" rows. `parseAnalytics` sets them off against the shares held,
+  company by company (`net`); a future sold without the share is not a covered position and is left out. `H.hybridSplit` is the one rule, read by
+  `H.aggEquityScoped`, `H.equityFraction` and `H.netAllocation`. The Screener's data pack gives the same hedged share within 0.1 for every such fund outside arbitrage.
+- **All hybrids** follow it in the net allocation, hedged or not, as planned on 22-Nov (D110, point 6): cash is no longer called debt. Gold, silver, REITs and
+  InvITs held go to Commodity / Other (Moderator). In Equity Analytics only a hedged fund adds Cash.
+- **Not disclosed:** most fund houses publish hedges in a separate note that no file of ours carries. Those funds stay gross and are named on the page, the
+  slide and the Excel (C171). Nothing is estimated.
+- **Source:** the owner's chat message of 30-Dec-2026.
+
 #### D148 - Arbitrage funds are cash and debt
 `Active` - 30-Dec-2026 (the owner's message to the Moderator MOD-07; TASK-126) - **owner decision**; where the cash appears in the net allocation is the Moderator's reading
 - **Decision:** the owner: "For arbitrage fund, the gross equity + Cash should be counted as cash as part of equity analytics and rest as debt".
-- **How:** `H.arbitrageCash` = 1 - `db_total` / 100 for a Hybrid fund of sub-category Arbitrage (null for every other fund), read by `H.aggEquityScoped`
+- **How (since D149 inside `H.hybridSplit`):** 1 - `db_total` / 100 for a Hybrid fund of sub-category Arbitrage (null for every other fund), read by `H.aggEquityScoped`
   (bucket and sector "Cash (arbitrage funds)", inside the 100%; no shares listed) and `H.netAllocation`. The holdings file carries no cash row: what is
   neither a share nor a debt paper is the cash. Debt Analytics already read the debt papers only and is unchanged.
 - **Net Asset Allocation:** the cash is its own card, beside Net Equity and Net Debt (Moderator: the sentence names cash, not equity, and the risk
   profile check already counts these funds as no equity).
-- **Not covered:** equity savings funds keep the holdings split. The 24 "Income Plus Arbitrage" funds of funds (Hybrid Other) have no holdings record, so the
+- **Not covered:** equity savings funds (settled by D149). The 24 "Income Plus Arbitrage" funds of funds (Hybrid Other) have no holdings record, so the
   net allocation keeps its assumed 50% equity / 50% debt for them: an open question to the owner (C76).
 - **Source:** the owner's chat message of 30-Dec-2026.
 
